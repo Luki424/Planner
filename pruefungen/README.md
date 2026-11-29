@@ -52,9 +52,24 @@ Zwei Umgebungsvariablen, falls es hakt:
 | `PLAYWRIGHT_CHROMIUM` | Pfad zu einem Chromium, wenn unter `/opt/pw-browsers` keines liegt |
 
 Playwright ist **keine** Abhängigkeit des Projekts: Der Browser wiegt mehrere
-hundert Megabyte, und wer den Planer nur bauen will, braucht ihn nicht. Diese
-Skripte laufen deshalb auch nicht in der CI – sie laufen vor einer Änderung,
-von Hand, und ihr Ergebnis steht in der Beschreibung des Pull Requests.
+hundert Megabyte, und wer den Planer nur bauen will, braucht ihn nicht.
+
+## In der CI
+
+Der Workflow „Prüfen und veröffentlichen" hat einen eigenen Job **Prüfungen im
+Browser**. Er holt Playwright nur für den Lauf (`npm install --no-save`),
+startet den Entwicklungsserver auf 5178 und lässt jedes Skript in diesem Ordner
+laufen (außer `testdaten.mjs`) – auch dann weiter, wenn eines fällt. Die
+Zusammenfassung des Laufs zeigt jede Prüfung mit Ergebnis und Dauer; fällt
+eine, liegen Protokolle und Bildschirmfotos als Artefakt `pruefungen` am Lauf.
+
+Ein neues Skript hier läuft also automatisch mit. Es muss nur bei einem Fehler
+mit einem Code ungleich 0 enden.
+
+Der Job läuft bei Pull Requests und auf `main`, hält das Veröffentlichen aber
+nicht auf: Der Deploy hängt nur an „Prüfen und bauen". Von Hand laufen lassen
+lohnt sich trotzdem – vor allem gegen den alten Stand (siehe unten), das kann
+die CI nicht.
 
 ## Die Regel
 
