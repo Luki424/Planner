@@ -29,6 +29,7 @@ node pruefungen/speicher-voll.mjs
 | `zeitachse.mjs` | dass die Zeitachse bei „jetzt" bzw. beim ersten Termin aufgeht, auch an Tagen mit Ganztägigem |
 | `kalender-einlesen.mjs` | Kalender einlesen über Datei und über eingefügten Text |
 | `speicher-voll.mjs` | die Warnung, wenn der Browser nichts mehr speichert |
+| `notspur.mjs` | dass die letzte Änderung beim Wegwischen auch mit vielen Belegen gerettet wird, samt Bildern |
 | `abgleich.mjs` | verschobene und entfallene Termine beim erneuten Einlesen |
 | `grossansicht.mjs` | Großansicht am Handy (was verschwindet, was bleibt, Höhe der Zeitachse, Titel im Monat) und die aufklappbaren Abschnitte unter Mehr |
 | `doppelte.mjs` | doppelt eingelesene Termine aufräumen, und dass erneutes Einlesen keine neuen anlegt |
