@@ -1,0 +1,639 @@
+/* --------------------------------------------------------------- Belege */
+
+.receipt-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.receipt-have {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
+.receipt-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+/*
+ * Der Daumennagel zeigt nur, *dass* ein Beleg da ist. Ein Kassenbon ist lang
+ * und schmal; `object-fit: cover` schneidet ihn auf ein ruhiges Rechteck,
+ * statt die Zeile mit einem Papierstreifen auseinanderzuziehen.
+ */
+.receipt-thumb {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-elev-2);
+  cursor: pointer;
+}
+
+.receipt-thumb.small {
+  width: 40px;
+  height: 40px;
+}
+
+.receipt-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.receipt-thumb:hover {
+  border-color: var(--accent-ui);
+}
+
+/*
+ * Vollbild zum Lesen. Dunkler Grund in beiden Erscheinungsbildern: Ein Foto
+ * steht auf Dunkel ruhiger, und die Umgebung soll nicht mit dem Papier um
+ * die Aufmerksamkeit streiten.
+ */
+.receipt-full {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+  background: rgb(0 0 0 / 0.86);
+}
+
+.receipt-full img {
+  max-width: 100%;
+  /* Platz für die Knöpfe darunter bleibt frei. */
+  max-height: calc(100% - 80px);
+  object-fit: contain;
+  border-radius: var(--r-sm);
+}
+
+/* --------------------------------------------------------------- Reisen */
+
+.absence-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.absence-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--bg-elev-2);
+  border-left: 3px solid var(--accent, var(--accent-ui));
+  border-radius: var(--r-sm);
+}
+
+.absence-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.absence-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--bg-elev-2);
+  border-radius: var(--radius);
+}
+
+.trip-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.trip-title {
+  font-size: var(--fs-lg);
+  font-weight: 650;
+}
+
+.inline-price {
+  width: 104px;
+}
+
+/*
+ * Am Handy müssen 31 Tage nebeneinander passen, sonst scrollt das Jahresband
+ * seitwärts und verfehlt seinen Zweck, das Jahr auf einen Blick zu zeigen.
+ *
+ * Dieser Block steht bewusst am Dateiende: die Basisregeln des Jahresbands
+ * kommen weiter oben, und bei gleicher Spezifität gewinnt die spätere Regel.
+ * Aus demselben Grund stehen hier auch Wochenraster und Auslastungsbalken.
+ */
+@media (max-width: 860px) {
+  /*
+   * Sieben Spalten auf einem Handybildschirm lassen von jedem Termin nur
+   * einen senkrechten Streifen übrig – Uhrzeit und Titel sind dann nicht
+   * mehr zu lesen. Untereinander ist die Woche lesbar; man scrollt, statt
+   * zu raten. Leere Tage bleiben dabei flach.
+   */
+  .week {
+    grid-template-columns: 1fr;
+    gap: var(--sp-2);
+    /* Jede Karte so hoch wie ihr Inhalt, statt den Platz gleichmäßig zu teilen. */
+    align-content: start;
+  }
+  /*
+   * `min-height: 0` aus .panel erlaubt dem Raster, die Karte unter ihren
+   * Inhalt zu stauchen, sobald die sieben Karten zusammen höher sind als
+   * der Bildschirm – die Termine würden dann abgeschnitten. Untereinander
+   * soll stattdessen gescrollt werden.
+   */
+  .week-day {
+    min-height: auto;
+    padding: var(--sp-3) var(--sp-4);
+  }
+  /*
+   * Ein Tag ohne Termine braucht keine volle Karte. Vier leere Karten
+   * hintereinander drängen sonst genau das aus dem Bild, wofür man die
+   * Wochenansicht öffnet.
+   */
+  /*
+   * Ohne Abblendung.
+   *
+   * Hier stand `opacity: 0.7`. Das blasst nicht nur die Karte ab, sondern
+   * auch das Datum darauf – und das Datum ist der Knopf, mit dem man den Tag
+   * öffnet. Nachgemessen kam es damit auf 3,22:1 statt der 4,5:1, die überall
+   * sonst gelten. Das Zurücktreten trägt schon die flache Fläche von
+   * `.week-day.is-empty`, dieselbe Lösung wie bei den Randtagen im Monat.
+   */
+  .week-day.is-empty {
+    padding: var(--sp-2) var(--sp-4);
+  }
+  .week-day.is-empty .load-bar,
+  .week-day.is-empty .member-loads {
+    display: none;
+  }
+  .week-day.is-empty .week-empty {
+    padding: 0;
+  }
+  /*
+   * Titel und Uhrzeit sind für sieben Spalten nebeneinander bemessen. Am
+   * Handy steht ein Termin auf einer 360 px breiten Karte – dort war der
+   * Titel kleiner als der Fließtext ringsum und die Uhrzeit kaum lesbar.
+   */
+  .week-block {
+    gap: var(--sp-3);
+    padding: var(--sp-3) var(--sp-3);
+    border-left-width: 4px;
+  }
+  .week-block-title {
+    font-size: var(--fs-md);
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+  .week-block-time {
+    font-size: var(--fs-sm);
+  }
+  /*
+   * Am Handy scrollt die Wochenliste als Ganzes, nicht jede Tageskarte für
+   * sich. Das ist nicht nur bequemer: `overflow-y: auto` setzt die
+   * Mindesthöhe der Liste auf 0, und ohne die Desktop-Mindesthöhe der Karte
+   * fiele sie samt ihrer Termine auf wenige Pixel zusammen.
+   */
+  .week-blocks {
+    overflow: visible;
+  }
+  /* Der Auslastungsbalken nimmt die Restbreite statt fester 180px. */
+  .load-bar.wide {
+    flex: 1;
+    width: auto;
+  }
+
+  .year-month {
+    gap: 5px;
+  }
+  .year-month-name {
+    width: 24px;
+    font-size: var(--fs-xs);
+  }
+  .year-days {
+    gap: 1px;
+  }
+  .year-day {
+    width: 9px;
+    height: 24px;
+  }
+}
+
+/*
+ * Auf breiten Bildschirmen teilen sich sieben Tage den Platz neben dem
+ * Aufgabenpool. Griff und Innenabstand fallen dort schmaler aus, damit
+ * „09:00–10:00" vollständig in die Spalte passt.
+ *
+ * Auch dieser Block steht am Dateiende – siehe Hinweis beim Jahresband.
+ */
+@media (min-width: 861px) {
+  /*
+   * Vorher verteilten sich die sieben Spalten die ganze Resthöhe – fünf
+   * leere Tage standen als 330 px hohe Kästen da und drängten den einen
+   * Tag mit Terminen optisch an den Rand. Jetzt ist die Zeile so hoch wie
+   * ihr vollster Tag.
+   */
+  .week {
+    align-content: start;
+  }
+  /*
+   * Ohne die verteilte Höhe braucht die Terminliste kein eigenes Scrollen
+   * mehr – und `overflow-y: auto` setzt ihre Mindesthöhe auf null, wodurch
+   * sie samt Terminen zusammenfiele. Gescrollt wird die ganze Ansicht.
+   */
+  .week-blocks {
+    overflow: visible;
+  }
+  .week-day {
+    padding: var(--sp-3);
+  }
+  /* Startzeit, Kürzel und Titel müssen nebeneinander passen – die Endzeit
+     steht im Tooltip und in der Tagesansicht. */
+  .week-block-end {
+    display: none;
+  }
+  .week-block {
+    gap: 5px;
+    padding: var(--sp-2) 7px;
+  }
+  /*
+   * Seit die Woche die volle Breite hat, sind es 130 px je Titel statt 75 –
+   * die kleinere Stufe von vorher ist nicht mehr nötig.
+   */
+  .week-block-title {
+    font-size: var(--fs-base);
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+  /* Der Griff nahm 17 von 164 Pixeln; schmaler bleibt er greifbar. */
+  .week-block .grip {
+    width: 8px;
+  }
+}
+
+/* ------------------------------------------------------- Wer macht was */
+
+/*
+ * Zuständigkeiten. Die farbigen Kürzel stehen überall dort, wo ein Eintrag
+ * auftaucht – im Pool, auf der Zeitachse und in der Woche. Ohne Zuordnung
+ * wird nichts gezeigt: eine leere Fläche sagt hier mehr als ein Platzhalter.
+ */
+
+.member-dots {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+  align-items: center;
+}
+
+.member-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent, var(--accent-ui));
+}
+
+.member-dot.lettered {
+  width: 19px;
+  height: 19px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1;
+  /* Weiß auf jeder Personenfarbe – die Farben sind durchweg dunkel genug. */
+  color: #fff;
+}
+
+/* Titel und Kürzel in einer Zeile, der Titel darf schrumpfen. */
+.task-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.task-title-row .task-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.block-head .member-dots {
+  margin-left: auto;
+}
+
+/* In der Woche sitzt das Kürzel rechts in der Zeitzeile. */
+.week-block-time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.week-block-time .member-dots {
+  margin-left: auto;
+}
+
+.week-block-time .member-dot.lettered {
+  width: 18px;
+  height: 18px;
+  font-size: var(--fs-xs);
+}
+
+/* Auf der Zeitachse teilen sich parallele Termine die Breite – dort zählt
+   jeder Pixel, den das Kürzel nicht braucht. */
+.block-head .member-dot.lettered {
+  width: 18px;
+  height: 18px;
+  font-size: var(--fs-xs);
+}
+
+/* Personenfilter eckig, Bereichsfilter rund – so sind die beiden Reihen
+   auch ohne Beschriftung auseinanderzuhalten. */
+.chip.person {
+  border-radius: var(--r-sm);
+}
+
+/* Auslastung je Person im Wochenkopf. */
+.member-loads {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.member-load {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.member-load-name {
+  flex: none;
+  max-width: 62px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-load .load-bar {
+  flex: 1;
+  min-width: 0;
+}
+
+.member-load-value {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------- Kalenderdateien */
+
+.ics-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--bg-elev-2);
+  border-radius: var(--radius);
+}
+
+.ics-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: var(--fs-base);
+}
+
+.ics-skipped summary {
+  cursor: pointer;
+}
+
+.ics-skipped .ics-list {
+  margin-top: var(--sp-2);
+}
+
+/* --------------------------------------------------------------- Essen */
+
+.meals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+/*
+ * Sieben Tage nebeneinander, am Handy untereinander. Anders als in der
+ * Wochenübersicht steht hier je Tag nur ein kurzer Name, deshalb reichen
+ * schmale Spalten.
+ */
+.meal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+.meal-day {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--sp-3);
+  background: var(--bg-elev-2);
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+}
+
+.meal-day.is-today {
+  border-color: var(--accent-ui);
+}
+
+.meal-day-head {
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.meal-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-start;
+  text-align: left;
+  padding: var(--sp-3) var(--sp-3);
+  min-height: 62px;
+  border: 1px dashed var(--border);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-dim);
+}
+
+.meal-slot:hover {
+  border-color: var(--accent-ui);
+}
+
+.meal-slot.filled {
+  border-style: solid;
+  background: var(--bg-elev);
+  color: var(--text);
+}
+
+.meal-slot-label {
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+}
+
+.meal-slot-value {
+  font-size: var(--fs-base);
+  font-weight: 550;
+  overflow-wrap: break-word;
+}
+
+.meal-slot-servings {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.meal-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--bg-elev-2);
+  border-radius: var(--radius);
+}
+
+.recipe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.recipe-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.check-field.small {
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+/*
+ * Am Handy stehen die Tage des Essensplans untereinander – sieben Spalten
+ * ließen von "Ofengemüse" nur zwei Buchstaben übrig.
+ *
+ * Steht am Dateiende, damit die spätere Regel gewinnt; siehe Jahresband.
+ */
+@media (max-width: 860px) {
+  .meal-grid {
+    grid-template-columns: 1fr;
+  }
+  .meal-day {
+    flex-direction: row;
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+  .meal-day-head {
+    flex: 1 0 100%;
+  }
+  .meal-slot {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* --------------------------------------------------------- Haushaltskasse */
+
+.budget {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.budget-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.budget-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: var(--fs-base);
+}
+
+.budget-bar-name {
+  flex: none;
+  width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-dim);
+  text-align: left;
+}
+
+button.budget-bar-name {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.budget-bar.current .budget-bar-name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.budget-bar .load-bar {
+  flex: 1;
+  min-width: 0;
+  height: 9px;
+}
+
+.budget-bar-value {
+  flex: none;
+  min-width: 74px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Deutliche Abweichung zwischen Schätzung und Bon. */
+.warn-text {
+  color: var(--warn);
+}
+
+/* ----------------------------------------------------- Erscheinungsbild */
+
+/*
+ * Der Umschalter zeigt, wohin es geht: bei dunkler Ansicht die Sonne, bei
+ * heller den Mond. Das Zeichen steht für das Ziel, nicht für den Zustand –
+ * so ist ohne Beschriftung klar, was ein Tippen bewirkt.
+ */
+.theme-toggle {
+  font-size: var(--fs-md);
+  line-height: 1;
+}

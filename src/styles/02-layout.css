@@ -1,0 +1,603 @@
+/* ------------------------------------------------------------------ Layout */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/*
+ * Die Kopfleiste umbricht, statt aus dem Bild zu laufen.
+ *
+ * Nachgemessen brauchte sie 1110 px: Marke, sechs Reiter, Suche,
+ * Synchron-Anzeige, Themenschalter und Hilfe nebeneinander. Darunter stand
+ * die Synchron-Anzeige mitten im Wort abgeschnitten am Rand, Themenschalter
+ * und „?" lagen ganz außerhalb, und die ganze Seite ließ sich seitwärts
+ * schieben. Betroffen war jede Breite zwischen 861 und 1110 px – also der
+ * gesamte Bereich, in dem das Rechner-Layout überhaupt greift, bevor ein
+ * üblicher Bildschirm anfängt.
+ *
+ * Umbruch statt fester Zahlen: So kann die Leiste bei keiner Breite
+ * überlaufen, auch nicht bei einer, an die ich nicht gedacht habe.
+ */
+.topbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-3) var(--sp-5);
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border);
+  /*
+   * `viewport-fit=cover` lässt die Seite unter die Systemleisten laufen. Was
+   * dort landet, ist verdeckt – deshalb hier der Abstand, den das Gerät
+   * meldet. Auf einem Bildschirm ohne Aussparungen ist er null.
+   */
+  padding-top: calc(var(--sp-4) + env(safe-area-inset-top));
+  padding-left: calc(var(--sp-5) + env(safe-area-inset-left));
+  padding-right: calc(var(--sp-5) + env(safe-area-inset-right));
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.logo {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-sm);
+  background: linear-gradient(150deg, var(--warn), var(--accent-ui));
+}
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  background: var(--bg-elev-2);
+  padding: 3px;
+  border-radius: var(--r-sm);
+}
+
+.tab {
+  border: 0;
+  background: transparent;
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--r-sm);
+  color: var(--text-dim);
+}
+
+.tab.on {
+  background: var(--bg-elev);
+  color: var(--text);
+  /* Tiefe über die Fläche, nicht über einen Schatten – im Dunkelmodus wäre
+     der ohnehin kaum zu sehen. */
+  box-shadow: inset 0 0 0 1px var(--border-soft);
+}
+
+.topbar-right {
+  margin-left: auto;
+}
+
+.subbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4) var(--sp-5);
+  flex-wrap: wrap;
+  padding: var(--sp-3) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  /* Aussparungen des Geräts, siehe .topbar. */
+  padding-left: calc(var(--sp-5) + env(safe-area-inset-left));
+  padding-right: calc(var(--sp-5) + env(safe-area-inset-right));
+}
+
+/*
+ * In der Liste gibt es keinen betrachteten Tag – dort trägt die Leiste nur
+ * das Mikrofon und die Bereichsfilter.
+ */
+.subbar.bare {
+  gap: var(--sp-3) var(--sp-4);
+}
+
+/*
+ * Auch die Datumszeile umbricht.
+ *
+ * Auf einem 320 px schmalen Gerät standen „‹ Heute ›", das ausgeschriebene
+ * Datum und die Marke „heute" in einer starren Reihe und ragten 16 px über
+ * den Rand. Solche Geräte sind selten geworden, aber es gibt sie – und die
+ * Reihe kostet nichts, wenn sie umbrechen darf.
+ */
+/*
+ * Am Rechner gibt es diesen Streifen nicht: `display: contents` lässt seine
+ * beiden Gruppen direkte Kinder der Leiste bleiben, das Layout ist unverändert.
+ * Erst am Handy wird er zu einer eigenen Reihe – siehe Dateiende.
+ */
+.filter-strip {
+  display: contents;
+}
+
+.date-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.current-date {
+  margin-left: 6px;
+  font-weight: 600;
+}
+
+.badge {
+  background: var(--accent-ui);
+  color: var(--on-accent);
+  border-radius: var(--r-full);
+  padding: 2px var(--sp-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.filters {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.day-stats {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5);
+  /* Aussparungen des Geräts, siehe .topbar. Ohne Rundung ist der Wert null. */
+  padding-left: calc(var(--sp-5) + env(safe-area-inset-left));
+  padding-right: calc(var(--sp-5) + env(safe-area-inset-right));
+}
+
+.content.view-day {
+  grid-template-columns: minmax(300px, 370px) 1fr;
+}
+
+/*
+ * Woche und Monat nehmen die volle Breite – siehe App.tsx. Bewusst nicht in
+ * der Gruppe darunter: die begrenzt auf 900 px, was für sieben Spalten viel
+ * zu schmal wäre.
+ */
+.content.view-week {
+  grid-template-columns: minmax(0, 1fr);
+  /* Eine volle Woche darf über den Bildschirm wachsen und gescrollt werden. */
+  overflow: auto;
+}
+
+.content.view-todo,
+.content.view-settings,
+.content.view-shopping,
+.content.view-vacation {
+  grid-template-columns: minmax(0, 900px);
+  justify-content: center;
+  /*
+   * Diese Ansichten sind Fließtext und wachsen über den Bildschirm hinaus –
+   * ohne eigenes Scrollen läge ihr unteres Ende hinter der Navigationsleiste.
+   * Jede neue Ansicht dieser Art gehört hier hinein.
+   */
+  overflow: auto;
+}
+
+.day-column {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: var(--sp-3);
+}
+
+.day-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+/* Der Umbruchpunkt entspricht dem, was App.tsx per useMediaQuery abfragt. */
+@media (max-width: 860px) {
+  .content.view-day {
+    grid-template-columns: 1fr;
+  }
+  .content {
+    padding: var(--sp-3);
+  }
+  .hide-narrow {
+    display: none;
+  }
+  .topbar {
+    padding: var(--sp-3) var(--sp-4);
+  }
+  .subbar {
+    padding: var(--sp-3) var(--sp-4);
+    gap: var(--sp-3) var(--sp-4);
+  }
+  .day-stats {
+    width: 100%;
+    margin-left: 0;
+  }
+  /*
+   * Die Regeln für Wochenraster und Auslastungsbalken stehen am Dateiende:
+   * ihre Basisregeln kommen weiter unten, und bei gleicher Spezifität
+   * gewinnt die spätere.
+   */
+  .panel.wide {
+    padding: var(--sp-4) var(--sp-4) var(--sp-7);
+  }
+}
+
+/* ------------------------------------------------------------------ Panels */
+
+/*
+ * Karten liegen jetzt eine Spur über dem Grund.
+ *
+ * Vorher trennte sie nur eine Linie – bei sieben Wochentagen nebeneinander
+ * ergab das ein Gitter aus lauter gleich starken Strichen, und das Auge fand
+ * keinen Anfang. Der Schatten ist bewusst kaum zu benennen: Er soll die
+ * Karte anheben, nicht auffallen. Im Dunkelmodus wird daraus eine Lichtkante
+ * (siehe --lift), weil ein Schatten auf dunklem Grund nichts tut.
+ */
+.panel {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel.wide {
+  padding: var(--sp-5) var(--sp-6) var(--sp-7);
+  gap: var(--sp-5);
+  height: fit-content;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.panel.wide > .panel-head {
+  padding: 0 0 var(--sp-4);
+}
+
+/* ----------------------------------------------------------------- Buttons */
+
+.btn {
+  border: 1px solid var(--border);
+  background: var(--bg-elev-2);
+  border-radius: var(--r-sm);
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.btn:hover {
+  border-color: var(--accent-ui);
+}
+
+.btn.primary {
+  background: var(--accent-ui);
+  border-color: var(--accent-ui);
+  color: var(--on-accent);
+}
+
+.btn.ghost {
+  background: transparent;
+}
+
+.btn.danger {
+  color: var(--danger);
+  border-color: transparent;
+}
+
+.btn.tiny {
+  padding: 5px var(--sp-3);
+  font-size: var(--fs-sm);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.icon-btn {
+  border: 1px solid var(--border);
+  background: transparent;
+  border-radius: var(--r-sm);
+  width: 38px;
+  height: 38px;
+  line-height: 1;
+  font-size: 21px;
+}
+
+.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent-ui);
+  text-decoration: underline;
+}
+
+.link.strong {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  border-radius: var(--r-full);
+  padding: 7px var(--sp-4);
+  font-size: var(--fs-base);
+  color: var(--text-dim);
+}
+
+/*
+ * Ein gewählter Filter bekommt Fläche.
+ *
+ * Vorher unterschied nur die Randfarbe „an" von „aus" – bei vier Schaltern
+ * nebeneinander eine Reihe bunter Umrisse, bei der man zweimal hinsieht, um
+ * den Zustand zu erkennen. Gefüllt ist es eine Aussage statt einer Nuance.
+ */
+.chip.on {
+  color: var(--text);
+  border-color: var(--accent, var(--accent-ui));
+  background: color-mix(in srgb, var(--accent, var(--accent-ui)) 16%, var(--bg));
+}
+
+.chip .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent, var(--accent-ui));
+  opacity: 0.9;
+}
+
+.chip:not(.on) .dot {
+  opacity: 0.3;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/*
+ * Ein geschätzter Preis muss als solcher zu erkennen sein.
+ *
+ * Gestrichelt unterstrichen statt nur blass: Blässe allein liest sich als
+ * „unwichtig", nicht als „unsicher" – und wer eine Summe im Laden abgleicht,
+ * muss wissen, welche Posten nur geraten sind.
+ */
+.geschaetzt {
+  text-decoration: underline dashed;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--border);
+}
+
+.muted {
+  color: var(--text-dim);
+}
+
+.small {
+  font-size: var(--fs-sm);
+}
+
+.empty {
+  padding: var(--sp-6) var(--sp-4);
+  color: var(--text-dim);
+  font-size: var(--fs-base);
+}
+
+.hint {
+  color: var(--text-dim);
+  font-size: var(--fs-base);
+  margin: 0;
+}
+
+.hint.warn {
+  color: var(--warn);
+}
+
+kbd {
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: var(--fs-sm);
+  font-family: inherit;
+}
+
+/* ----------------------------------------------------------------- Backlog */
+
+.backlog {
+  overflow: hidden;
+}
+
+/* Kein Kind darf das Panel über seine Grid-Spalte hinaus aufdrücken. */
+.backlog > * {
+  min-width: 0;
+}
+
+.quick-add {
+  display: grid;
+  /* minmax(0, …) statt 1fr: sonst erzwingt die Mindestbreite des Inputs
+     ein Panel, das breiter ist als seine Spalte. */
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.quick-add input {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.quick-add select {
+  padding: var(--sp-3) 6px;
+  min-width: 0;
+}
+
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: var(--sp-3);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+/*
+ * Inhalt zuerst, Handlung darunter.
+ *
+ * Nebeneinander blieben dem Titel in der 344 px breiten Karte nur 149 px –
+ * Griff, Häkchen und „Einplanen" belegten zusammen mehr als der Text.
+ * „Steuererklärung" brach dann mitten im Wort. Über zwei Zeilen bekommt der
+ * Titel die volle Breite, und der Knopf steht dort, wo man ihn nach dem
+ * Lesen sucht.
+ */
+.task-card {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--sp-3);
+  row-gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-3);
+  /*
+   * Die Fläche trägt jetzt die Bereichsfarbe mit, nicht nur die Kante.
+   *
+   * Früher trugen die Karten Rahmen, farbige Kante und eigene Fläche
+   * zugleich – drei Signale für dieselbe Aussage. Der Rahmen ist weg, die
+   * Kante geblieben. Was fehlte, war Farbe auf Fläche: Ein Bildschirm voller
+   * Karten mit je drei farbigen Pixeln am Rand sieht grau aus, obwohl das
+   * Programm sechs Farben kennt. Zwölf Prozent sind wenig genug, dass die
+   * Schrift darauf ihren Abstand behält – nachgemessen im Prüflauf
+   * „Gestaltung" –, und genug, dass man beruflich von privat auf einen Blick
+   * unterscheidet, ohne die Kante zu suchen.
+   */
+  background: color-mix(in srgb, var(--accent, var(--accent-ui)) 12%, var(--bg-elev-2));
+  border-left: 3px solid var(--accent, var(--accent-ui));
+  border-radius: var(--r-sm);
+  cursor: grab;
+}
+
+/* Griff und Häkchen gehören auf die Höhe des Titels, nicht in die Mitte
+   der ganzen Karte – dort stünden sie neben nichts. */
+.task-card > .grip,
+.task-card > .check {
+  grid-row: 1;
+  align-self: center;
+}
+
+.task-main {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.task-card > .btn {
+  grid-column: 3;
+  grid-row: 2;
+  justify-self: start;
+}
+
+.task-card:active {
+  cursor: grabbing;
+}
+
+.task-card.overdue {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 45%, transparent);
+}
+
+.task-main {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.task-title {
+  font-weight: 550;
+  /*
+   * Zwei Zeilen statt einer abgeschnittenen: „Steuererklärung vorbereiten"
+   * endete sonst schon nach dem ersten Wort.
+   */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  /*
+   * „Steuererklärung" passt in keine Poolspalte. Statt es blind zu brechen,
+   * trennt der Browser es – das Dokument ist als Deutsch ausgezeichnet, also
+   * kennt er die Regeln. „Steuer-erklärung" liest sich, „Steuererklärun g"
+   * nicht. `break-word` bleibt als Notnagel für Wörter ohne Trennstelle.
+   */
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.task-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.task-meta .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent, var(--accent-ui));
+}
+
+.check {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  border-radius: 5px;
+  /*
+   * Nicht die Linienfarbe. `--border` ist für feine Trennlinien gemacht und
+   * soll zurücktreten – auf den farbig getönten Karten im Pool kam der
+   * Rahmen damit auf 1,03 : 1 und war schlicht unsichtbar. Ein Häkchen ist
+   * ein Bedienelement; man muss sehen, wo man tippen kann (WCAG verlangt
+   * dafür 3 : 1).
+   */
+  border: 1.5px solid var(--text-dim);
+  background: transparent;
+  padding: 0;
+}
+
+.check:hover {
+  border-color: var(--accent-ui);
+}
+
+.done .check {
+  background: var(--accent-ui);
+  border-color: var(--accent-ui);
+}

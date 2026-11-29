@@ -1,0 +1,624 @@
+/* ------------------------------------------------------- Aufgabenliste */
+
+.todo {
+  gap: var(--sp-4);
+}
+
+.todo-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--sp-2);
+}
+
+.todo-add select {
+  max-width: 160px;
+}
+
+.todo-filters {
+  align-items: center;
+}
+
+.todo-due {
+  padding: var(--sp-4) var(--sp-4);
+  background: var(--bg-elev-2);
+  border-radius: var(--radius);
+  border-left: 3px solid var(--warn);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.todo-due h3 {
+  color: var(--warn);
+}
+
+.todo-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.todo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.todo-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent, var(--accent-ui));
+  border-radius: var(--r-sm);
+}
+
+.todo-row.overdue {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+}
+
+.todo-row.done {
+  opacity: 0.55;
+}
+
+.todo-row.done .todo-title {
+  text-decoration: line-through;
+  hyphens: auto;
+}
+
+.todo-main {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.todo-title {
+  font-weight: 550;
+  /* Zwei Zeilen statt hartem Abschneiden – siehe Aufgabenpool. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+
+.todo-list-picker {
+  flex: none;
+  max-width: 150px;
+  padding: 6px var(--sp-2);
+  font-size: var(--fs-sm);
+}
+
+/* ----------------------------------- Aufgabenpool über der Wochenansicht */
+
+.week-pool-toggle {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/*
+ * Als Streifen liegen die Karten nebeneinander statt untereinander. So
+ * nimmt der Pool der Woche keine Breite weg – nur etwas Höhe, und die auch
+ * nur, solange er offen ist.
+ */
+.backlog.strip {
+  flex: none;
+  max-height: 40vh;
+}
+
+.backlog.strip .task-list {
+  flex-direction: row;
+  align-items: stretch;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: var(--sp-2);
+}
+
+.backlog.strip .task-card {
+  flex: 0 0 250px;
+  align-content: start;
+}
+
+/* Der Streifen ist niedrig – die leere Meldung darf ihn nicht aufblähen. */
+.backlog.strip .empty {
+  padding: var(--sp-2) 0;
+}
+
+/*
+ * Im Panel steht das Eingabefeld über Bereich und Dauer, weil die Spalte
+ * schmal ist. Der Streifen ist so breit wie die Woche – dort passt alles in
+ * eine Zeile, und der Pool bleibt flach genug, um die Woche nicht zu
+ * verdrängen.
+ */
+.backlog.strip .quick-add {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  padding: var(--sp-3);
+}
+
+.backlog.strip .quick-add input {
+  grid-column: auto;
+}
+
+.backlog.strip > .panel-head {
+  padding: var(--sp-3);
+}
+
+/* Der Umschalter nennt die Ansicht schon – die Überschrift wäre doppelt. */
+.backlog.strip > .panel-head h2 {
+  font-size: var(--fs-base);
+  color: var(--text-dim);
+}
+
+@media (max-width: 860px) {
+  .backlog.strip .task-card {
+    flex-basis: 220px;
+  }
+}
+
+/* ------------------------------------------------------- Monatsansicht */
+
+.week-wrap {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: var(--sp-3);
+}
+
+/* Ohne Pool daneben nimmt der Monat die volle Breite. */
+.week-wrap.is-month {
+  grid-column: 1 / -1;
+}
+
+.week-tabs {
+  flex: none;
+  max-width: 320px;
+}
+
+.month {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 6px;
+}
+
+/*
+ * Acht Spalten, nicht sieben: vorn steht die Kalenderwoche.
+ *
+ * Sie bekommt eine feste, schmale Breite – als Anteil würde sie mit den
+ * Tagen mitwachsen und für zwei Ziffern viel zu breit.
+ */
+.month-head,
+.month-grid {
+  display: grid;
+  grid-template-columns: 34px repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.month-week {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: var(--r-sm);
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.month-week:hover {
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.month-head-cell {
+  padding: 2px 4px;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/*
+ * Sechs Zeilen passen nicht immer auf den Bildschirm. Das Raster scrollt
+ * deshalb in sich – die Wochentage darüber bleiben dabei stehen, sonst
+ * wüsste man nach zwei Zeilen nicht mehr, welche Spalte welcher Tag ist.
+ */
+.month-grid {
+  flex: 1;
+  min-height: 0;
+  align-content: start;
+  overflow-y: auto;
+}
+
+.month-day {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 104px;
+  padding: 7px var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-elev);
+  color: var(--text);
+  text-align: left;
+  overflow: hidden;
+}
+
+.month-day.is-weekend {
+  background: var(--bg-elev-2);
+}
+
+/*
+ * Die Randtage gehören zum Bild, nicht zum Monat.
+ *
+ * Vorher stand hier `opacity: 0.45`. Das hat zwei Dinge angerichtet, die
+ * beide erst beim Nachmessen auffielen:
+ *
+ * 1. Deckkraft blasst die Schrift mit ab. Nachgerechnet kam die Tageszahl auf
+ *    3,79:1, ein Eintragstitel auf 3,63:1 und die Uhrzeit davor auf 2,16:1 –
+ *    die App hält sich sonst überall an 4,5:1. Gemerkt hat es niemand, weil
+ *    der Kontrastprüfer die Deckkraft nicht mitgerechnet hat; er sah die
+ *    vollen Farbwerte.
+ * 2. Die Abblendung hat sich mit dem Wochenende aufgehoben. 45 Prozent von
+ *    --bg-elev-2 ergeben genau --bg-elev – ein Samstag im Nachbarmonat sah
+ *    also aus wie ein ganz gewöhnlicher Dienstag des laufenden Monats.
+ *
+ * Jetzt trägt die Fläche das Zurücktreten: der Randtag liegt auf dem Grund
+ * der Seite, wie ein leerer Wochentag in der Wochenansicht. Die Schrift
+ * bleibt bei voller Deckkraft, nur gedämpft. Steht nach `.is-weekend`, weil
+ * es die Wochenendfläche überstimmen muss – bei gleicher Spezifität gewinnt
+ * die spätere Regel.
+ */
+.month-day.is-other {
+  background: var(--bg);
+  border-color: var(--border-soft);
+  color: var(--text-dim);
+}
+
+/*
+ * Ein Eintrag an einem Randtag darf nicht über seiner eigenen Zelle liegen.
+ * Sonst leuchtet der Termin vom Nachbarmonat heller als der Tag, an dem er
+ * hängt.
+ */
+.month-day.is-other .month-item {
+  background: var(--bg-elev);
+}
+
+.month-day.is-today {
+  border-color: var(--accent-ui);
+  border-width: 2px;
+}
+
+.month-day.is-holiday .month-day-number {
+  color: var(--warn);
+}
+
+.month-day-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.month-day-number {
+  font-weight: 650;
+  font-size: var(--fs-base);
+  font-variant-numeric: tabular-nums;
+}
+
+.month-day-mark {
+  font-size: var(--fs-sm);
+  line-height: 1;
+}
+
+.month-holiday,
+.month-more {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.month-day-items {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.month-item {
+  display: flex;
+  gap: 5px;
+  min-width: 0;
+  padding: 2px 5px;
+  border-left: 3px solid var(--accent, var(--accent-ui));
+  border-radius: 4px;
+  background: var(--bg-elev-2);
+  font-size: var(--fs-xs);
+}
+
+.month-item.allday {
+  background: var(--accent, var(--accent-ui));
+  border-left-color: transparent;
+  color: var(--on-accent);
+}
+
+.month-item.done .month-item-title {
+  text-decoration: line-through;
+  color: var(--text-dim);
+}
+
+.month-item-time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}
+
+.month-item.allday .month-item-time {
+  color: inherit;
+}
+
+.month-item-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.month-load {
+  margin-top: auto;
+}
+
+/* ------------------------------------------------- Ganztägige Einträge */
+
+/*
+ * Über der Zeitachse, nicht darauf. Ein Eintrag ohne Uhrzeit quer über den
+ * ganzen Tag gezeichnet verdeckte alles andere – und stünde trotzdem an
+ * einer Stelle, die nichts bedeutet.
+ */
+.allday-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elev-2);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.allday-label {
+  flex: none;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.allday-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+
+.allday-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 6px var(--sp-3);
+  border: 0;
+  border-left: 4px solid var(--accent, var(--accent-ui));
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--accent, var(--accent-ui)) 12%, var(--bg-elev));
+  color: var(--text);
+  font-size: var(--fs-base);
+  text-align: left;
+}
+
+.allday-item.small {
+  padding: 4px var(--sp-3);
+  font-size: var(--fs-sm);
+}
+
+.allday-item.done .allday-title {
+  text-decoration: line-through;
+  color: var(--text-dim);
+}
+
+.allday-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.week-allday {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+/* ------------------------------------- Geburtstage und Jahrestage */
+
+.notice-tag.anniversary {
+  border-color: var(--accent-ui);
+  gap: 7px;
+}
+
+.notice-tag.anniversary em {
+  font-style: normal;
+  color: var(--text-dim);
+}
+
+.anniversary-list {
+  list-style: none;
+  margin: 0 0 var(--sp-3);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+/*
+ * Eine Zeile mit fünf Dingen darin: Symbol, Anlass, wen es betrifft, wann
+ * angekündigt wird, und Löschen.
+ *
+ * Als Flex-Reihe ging das am Handy vollständig kaputt – nachgesehen auf einem
+ * Pixel 7: Der Titel brach wortweise um („TÜV / am / Auto"), die
+ * Personen-Schalter lagen über dem Text, und das Auswahlfeld ragte aus dem
+ * Bild. Ein Raster mit benannten Feldern kann dagegen umsortieren, statt zu
+ * quetschen: am Rechner eine Reihe, am Handy drei.
+ *
+ * `minmax(0, 1fr)` für den Anlass ist der Kern – ohne die Null als Untergrenze
+ * wächst die Spalte über ihren Inhalt hinaus und schiebt den Rest hinaus.
+ */
+.anniversary-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas: 'symbol anlass wer vorlauf weg';
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--bg-elev-2);
+  border-radius: var(--radius);
+}
+
+.anniversary-icon {
+  grid-area: symbol;
+}
+
+.anniversary-main {
+  grid-area: anlass;
+}
+
+.anniversary-who {
+  grid-area: wer;
+}
+
+.anniversary-lead {
+  grid-area: vorlauf;
+}
+
+.anniversary-del {
+  grid-area: weg;
+}
+
+.anniversary-icon {
+  font-size: 21px;
+  line-height: 1;
+}
+
+.anniversary-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.anniversary-who {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chip.tiny {
+  padding: 4px var(--sp-3);
+  font-size: var(--fs-sm);
+}
+
+.anniversary-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-4);
+  background: var(--bg-elev-2);
+  border-radius: var(--radius);
+  margin-bottom: var(--sp-3);
+}
+
+/* ------------------------------------------------- Warnung vor dem Beitreten */
+
+.join-warning {
+  margin-top: var(--sp-3);
+  padding: var(--sp-4) var(--sp-4);
+  border: 1px solid var(--warn);
+  border-radius: var(--radius);
+  background: var(--bg-elev-2);
+}
+
+.join-warning p {
+  margin: 0 0 var(--sp-2);
+}
+
+/* -------------------------------------------------------- Aufgabenliste */
+
+.todo-tabs {
+  margin-bottom: 4px;
+}
+
+/*
+ * Die Liste ist die einzige Ansicht, die zwei Kinder ins Raster legt
+ * (Karteikarten und Inhalt). Ohne diese Zeile verteilt das Raster die
+ * übrige Höhe auf beide Zeilen und die Karteikarten werden bildschirmhoch.
+ * Steht nach `.content.view-todo`, damit die spätere Regel gewinnt.
+ */
+.content.view-todo {
+  align-content: start;
+}
+
+/*
+ * Die Anzahl gehört sichtbar zum Namen und nicht daneben – sonst liest sich
+ * „Ohne Liste 2" wie der Name einer zweiten Liste.
+ */
+.chip-count {
+  padding: 1px 7px;
+  border-radius: var(--r-full);
+  background: var(--bg-elev-2);
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Ein aktiver Filter bleibt durchsichtig und wird nur umrandet – das Badge
+ * behält deshalb seinen Grund und wird lediglich deutlicher geschrieben.
+ */
+.chip.on .chip-count {
+  color: var(--text);
+}
+
+/*
+ * Am Handy hat eine Aufgabenzeile keinen Platz für die Listenauswahl neben
+ * Titel, Kürzel und Knopf. Die Liste ändert man dort über den Dialog.
+ *
+ * Steht am Dateiende, damit die spätere Regel gewinnt; siehe Jahresband.
+ */
+@media (max-width: 860px) {
+  .todo-list-picker {
+    display: none;
+  }
+  .todo-add {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .todo-add select {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+}

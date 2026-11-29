@@ -1,0 +1,914 @@
+/*
+ * Der Monat am Handy.
+ *
+ * Sieben Spalten auf 412 px lassen je Feld rund 50 px – dort passt kein
+ * Titel und keine Uhrzeit mehr hinein, ohne unlesbar zu werden. Statt Text
+ * bleibt deshalb ein farbiger Strich je Eintrag: er sagt "hier ist etwas"
+ * und in welchem Bereich, und das ist genau die Frage, wegen der man auf
+ * den Monat schaut. Antippen öffnet den Tag mit allen Einzelheiten.
+ *
+ * Steht am Dateiende, damit die spätere Regel gewinnt; siehe Jahresband.
+ */
+@media (max-width: 860px) {
+  .month-head,
+  .month-grid {
+    gap: 4px;
+  }
+  .month-day {
+    min-height: 62px;
+    gap: 3px;
+    padding: 4px 3px;
+    border-radius: var(--r-sm);
+  }
+  .month-day.is-today {
+    border-width: 1px;
+    outline: 2px solid var(--accent-ui);
+    outline-offset: -2px;
+  }
+  .month-day-number {
+    font-size: var(--fs-sm);
+  }
+  .month-item {
+    height: 4px;
+    padding: 0;
+    border-left: 0;
+    border-radius: 2px;
+    background: var(--accent, var(--accent-ui));
+  }
+  .month-item-time,
+  .month-item-title {
+    display: none;
+  }
+  .month-holiday {
+    display: none;
+  }
+  .month-day-mark {
+    font-size: var(--fs-xs);
+  }
+  .week-tabs {
+    max-width: none;
+  }
+}
+
+/*
+ * Ganztägiges in der Woche am Handy.
+ *
+ * `.allday-item.small` ist für die schmalen Wochenspalten am Bildschirm
+ * bemessen. Am Handy steht dasselbe Band auf einer 360 px breiten Karte und
+ * darf lesbar sein.
+ *
+ * Steht am Dateiende, weil die Basisregel weiter oben dieselbe Genauigkeit
+ * hat – siehe Jahresband.
+ */
+@media (max-width: 860px) {
+  .week-allday .allday-item.small {
+    padding: var(--sp-3) var(--sp-3);
+    font-size: var(--fs-base);
+  }
+}
+
+/*
+ * Kalenderwochen und Wochenblick am Handy.
+ *
+ * Die KW-Spalte darf schmaler werden – auf 360 px zählt jeder Pixel für die
+ * sieben Tagesfelder. Der Wochenblick steht dort untereinander statt in
+ * einer Zeile, sonst bricht er unlesbar um.
+ *
+ * Steht am Dateiende, weil die Basisregeln weiter oben dieselbe Genauigkeit
+ * haben – siehe Jahresband.
+ */
+@media (max-width: 860px) {
+  .month-head,
+  .month-grid {
+    grid-template-columns: 22px repeat(7, minmax(0, 1fr));
+  }
+  .week-summary {
+    padding: var(--sp-3);
+    row-gap: var(--sp-2);
+  }
+  .week-summary-kw {
+    font-size: var(--fs-lg);
+  }
+  .week-summary-figures {
+    font-size: var(--fs-base);
+  }
+  /* Der Balken teilt sich die Zeile nicht mehr – er bekommt die volle. */
+  .week-summary-bar {
+    width: 100%;
+    order: 3;
+  }
+  .week-summary .spacer {
+    display: none;
+  }
+}
+
+/*
+ * Die Suche am Handy.
+ *
+ * Sie nimmt den ganzen Schirm ein – auf 360 px ist ein schwebender Kasten mit
+ * Rand ringsum nur verschenkte Fläche. Die Artangabe verliert dabei ihre
+ * feste Spalte, damit dem Titel die volle Breite bleibt.
+ *
+ * Steht am Dateiende, weil die Basisregeln weiter oben dieselbe Genauigkeit
+ * haben – siehe Jahresband.
+ */
+@media (max-width: 860px) {
+  .search-backdrop {
+    padding: 0;
+  }
+  .search-panel {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+    padding: var(--sp-3);
+  }
+  .search-kind {
+    width: auto;
+  }
+  .search-kind .small {
+    display: none;
+  }
+  .search-hit {
+    padding: var(--sp-3) var(--sp-2);
+  }
+}
+
+/*
+ * Die Bilanz am Handy.
+ *
+ * Die Aufteilung steht dort zweizeilig: Name und Wert nebeneinander, der
+ * Balken darunter über die volle Breite. In einer Zeile blieben für den
+ * Balken auf 360 px keine 60 px übrig, und ein Balken, den man nicht
+ * vergleichen kann, ist nur Farbe.
+ *
+ * Steht am Dateiende, weil die Basisregeln weiter oben dieselbe Genauigkeit
+ * haben – siehe Jahresband.
+ */
+@media (max-width: 860px) {
+  .balance-split li {
+    flex-wrap: wrap;
+    row-gap: var(--sp-2);
+  }
+  .balance-split-name {
+    width: auto;
+    flex: 1;
+  }
+  .balance-split-value {
+    width: auto;
+  }
+  .balance-split-bar {
+    flex: none;
+    width: 100%;
+    order: 3;
+  }
+  .balance-figures {
+    gap: var(--sp-4);
+    padding: var(--sp-3);
+  }
+  .balance-bar {
+    height: 70px;
+  }
+}
+
+/*
+ * Papierkorb am Handy.
+ *
+ * Der Rückgängig-Streifen muss über der Navigationsleiste bleiben, sonst
+ * verdeckt er sie – und die Zeile im Papierkorb bricht um, weil Bezeichnung
+ * und zwei Knöpfe nebeneinander auf 360 px nicht ausgehen.
+ *
+ * Steht am Dateiende, weil die Basisregeln weiter oben dieselbe Genauigkeit
+ * haben – siehe Jahresband.
+ */
+@media (max-width: 860px) {
+  .undo-bar {
+    justify-content: space-between;
+  }
+  .trash-row {
+    flex-wrap: wrap;
+    row-gap: var(--sp-2);
+  }
+  .trash-main {
+    flex: 1 1 100%;
+  }
+  .trash-row .btn {
+    flex: none;
+  }
+}
+
+/*
+ * Der Assistent am Handy.
+ *
+ * Der Deckel ist dort ohnehin bildschirmfüllend, die feste Höhe von 680 px
+ * muss also weichen. Die Blasen dürfen breiter werden – 85 % lassen auf
+ * 360 px einen Rand stehen, der nichts trägt.
+ *
+ * Steht am Dateiende, weil die Basisregeln weiter oben dieselbe Genauigkeit
+ * haben – siehe Jahresband.
+ */
+@media (max-width: 860px) {
+  .search-panel.assistant {
+    height: 100%;
+  }
+  .chat-bubble {
+    max-width: 92%;
+  }
+  /*
+   * Der Vorschlag steht zweizeilig: Text über die volle Breite, der Knopf
+   * darunter rechts. Nebeneinander bleiben dem Text auf 360 px zwanzig
+   * Zeichen – „Aufgabe: Reifen wechseln lassen bei der Werkstatt" wird
+   * dann zu einer Säule.
+   */
+  .chat-proposal-text {
+    flex: 1 1 100%;
+  }
+  .chat-proposal .btn {
+    margin-left: auto;
+  }
+  /*
+   * Eingabe über die volle Breite, Mikrofon und „Fragen" darunter.
+   *
+   * Nebeneinander blieben dem Feld auf 412 px keine 200 px – der
+   * Platzhalter brach dreizeilig um und wurde unten abgeschnitten. Das
+   * Mikrofon ist bewusst der größere Knopf: Es ist unterwegs der Weg, den
+   * man nimmt.
+   */
+  .chat-add {
+    flex-wrap: wrap;
+  }
+  .chat-add textarea {
+    flex: 1 1 100%;
+  }
+  .chat-add .btn.mic {
+    margin-left: auto;
+  }
+  /*
+   * Über der Navigationsleiste, nicht auf ihr. Die Leiste ist rund 60 px
+   * hoch; darunter läge die Blase auf „Mehr" und man träfe beides.
+   * Beschriftung weg – auf 412 px zählt der Daumen, nicht das Wort.
+   */
+  /*
+   * Am Handy der auffälligste Knopf auf dem Schirm – so gemeldet gewünscht.
+   * Mit Wort statt nur Symbol: Ein Symbol allein wurde beim Mikrofon schon
+   * einmal für Verzierung gehalten.
+   */
+  .assistant-fab {
+    min-height: 56px;
+    padding: var(--sp-3) var(--sp-4);
+    font-size: var(--fs-xl);
+  }
+}
+
+/*
+ * Der Erinnerungsstreifen.
+ *
+ * Wie der Rückgängig-Streifen unten am sichtbaren Ausschnitt, aber
+ * auffälliger: Rückgängig ist ein Angebot, eine Erinnerung ist eine
+ * Nachricht. Deshalb die Akzentfarbe und eine Umrandung, die man im
+ * Augenwinkel bemerkt.
+ */
+.reminder-bar {
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--accent-ui);
+  border-radius: var(--r-md);
+  background: var(--bg-elev);
+  color: var(--text);
+  font-size: var(--fs-lg);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.22);
+}
+
+.reminder-texts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.reminder-text {
+  overflow-wrap: anywhere;
+}
+
+/*
+ * Der Erinnerungsstreifen am Handy.
+ *
+ * Der Knopf bricht um, statt den Text auf eine Spalte zu quetschen – „In
+ * 15 Minuten: Zahnarzt Dr. Berger" ist der Satz, auf den es ankommt.
+ *
+ * Steht am Dateiende, weil die Basisregeln weiter oben dieselbe Genauigkeit
+ * haben – siehe Jahresband.
+ */
+@media (max-width: 860px) {
+  .reminder-bar {
+    flex-wrap: wrap;
+    row-gap: var(--sp-2);
+  }
+  /*
+   * Wecker und Satz bleiben zusammen, nur der Knopf bricht um. Bei voller
+   * Breite stand der Wecker allein auf der ersten Zeile und sah verloren aus.
+   */
+  .reminder-texts {
+    flex: 1 1 60%;
+  }
+  .reminder-bar .btn {
+    margin-left: auto;
+  }
+}
+
+/*
+ * Handy-Feinschliff, nach Messung.
+ *
+ * Ein Prüfblick über alle Ansichten am Pixel 7 hat aufgelistet, was unter
+ * den üblichen Schwellen liegt: Tippziele unter 44 px, Schrift unter 13 px,
+ * und drei Knöpfe, die über den rechten Rand hinausragten. Was hier steht,
+ * ist die Antwort darauf – Zeile für Zeile ein gemessener Befund, keine
+ * Geschmacksfrage.
+ *
+ * Steht am Dateiende, weil die Basisregeln weiter oben dieselbe Genauigkeit
+ * haben – siehe Jahresband.
+ */
+@media (max-width: 860px) {
+  /*
+   * 38 px waren zu klein: Lupe, Erscheinungsbild, Hilfe und die Pfeile zum
+   * Blättern. Ein Daumen trifft rund 44 px zuverlässig, darunter wird es
+   * Glückssache – und geblättert wird hier ständig.
+   */
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  /*
+   * Das Häkchen ist der meistbenutzte Knopf der ganzen App: abhaken im
+   * Laden, abhaken auf der Liste. Mit 21 px war es das kleinste Ziel
+   * überhaupt – und sitzt einen Daumen neben dem Kreuz zum Löschen.
+   */
+  .check {
+    width: 28px;
+    height: 28px;
+  }
+  input[type='checkbox'] {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* Die kleinen Knöpfe: „Einplanen", „Löschen", „Listen verwalten" – 33 px. */
+  .btn.tiny {
+    min-height: 44px;
+  }
+
+  /* Die Wochentags-Auswahl im Urlaub und in den Serien: 31 px hoch. */
+  .chip.tiny {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+
+  /*
+   * Der Name im Einkauf öffnet die Bearbeitung – bei 26 px Höhe trifft man
+   * ihn im Laden mit einer Hand nicht.
+   */
+  .shopping-main,
+  .shopping-price {
+    min-height: 44px;
+  }
+
+  /*
+   * Und der Befund, der wirklich wehtat: „Hinzufügen" bei Personen und
+   * Bereichen endete bei 421 von 412 Pixeln, „Alles zurücksetzen" bei 474 –
+   * 62 Pixel außerhalb des Bildes. Beide Reihen brechen jetzt um.
+   */
+  .inline-form,
+  .button-row {
+    flex-wrap: wrap;
+    row-gap: var(--sp-2);
+  }
+  .inline-form input {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  /*
+   * Nach rechts nur, wenn etwas davor steht. Ohne das `:not` rutschte auch
+   * ein einzelner Knopf an den rechten Rand – „Bild wählen" stand plötzlich
+   * allein rechts, ohne dass sich an der Zeile etwas geändert hätte.
+   *
+   * Und nur der *letzte*. Vorher rückte jeder Knopf außer dem ersten nach
+   * rechts; bei drei Knöpfen, die umbrechen, entstand eine Treppe –
+   * „Kalenderdatei wählen" links, „Text einfügen" rechts darunter, „Eigene
+   * Termine ausgeben" rechts darunter. Bei Paaren ändert sich nichts.
+   */
+  .inline-form .btn:last-child:not(:first-child),
+  .button-row .btn:last-child:not(:first-child) {
+    margin-left: auto;
+  }
+
+  /* Fußnotengröße nur da, wo es wirklich eine Fußnote ist. */
+  .badge,
+  .tab-badge {
+    font-size: var(--fs-sm);
+  }
+
+  /*
+   * Platz unter dem letzten Eintrag, damit die Blase nichts dauerhaft
+   * verdeckt. Ein schwebender Knopf am unteren Rand liegt zwangsläufig auf
+   * dem Inhalt – aber was darunter liegt, muss sich wenigstens
+   * darüberschieben lassen.
+   */
+  .content {
+    padding-bottom: 76px;
+  }
+}
+
+/*
+ * Zweiter Durchgang, wieder nach Messung.
+ *
+ * Steht am Dateiende, weil die Basisregeln weiter oben dieselbe Genauigkeit
+ * haben – siehe Jahresband.
+ */
+@media (max-width: 860px) {
+  /* Die Bereichsfilter standen bei 39 px, knapp unter der Daumengrenze. */
+  .chip {
+    min-height: 44px;
+  }
+
+  /*
+   * Der Tageskopf in der Wochenansicht springt auf den Tag – ein Ziel von
+   * 26 px Höhe für den Griff, mit dem man dorthin kommt.
+   */
+  /*
+   * Fläche statt Höhe. Ein `min-height` von 40 px machte jeden leeren
+   * Wochentag um vierzehn Pixel höher – siebenmal, und die Woche war
+   * wieder so hoch wie vor dem Aufräumen. Der Griff wird stattdessen nach
+   * außen erweitert; sichtbar ändert sich nichts.
+   */
+  /*
+   * Innenabstand plus negativer Außenabstand: Der Griff wird größer, die
+   * Zeile bleibt gleich hoch. Ein aufgesetztes `::after` half hier nicht –
+   * die Kopfzeile richtet an der Schriftlinie aus, und die Fläche lag
+   * daneben statt darüber.
+   */
+  .week-day-head .link {
+    padding: 8px 6px;
+    margin: -8px -6px;
+  }
+
+  /*
+   * Häkchen bleiben optisch klein, bekommen aber eine Zeile, die man trifft:
+   * Die Fläche zählt, nicht der Kasten.
+   */
+  .check-field {
+    min-height: 44px;
+  }
+
+  /* Die Stundenmarken auf der Zeitachse waren Fußnotengröße. */
+  .hour-label {
+    font-size: var(--fs-sm);
+  }
+}
+
+/*
+ * Der Farbtupfer am Bereich, überall.
+ *
+ * Er hat `width: 40px`, wurde in der engen Zeile aber auf 14 px
+ * zusammengedrückt: In einem Flex-Container schrumpft ein Element unter
+ * seine Breite, wenn man es nicht festhält. Ein Farbwähler von vierzehn
+ * Pixeln ist mit dem Finger nicht zu treffen.
+ */
+.context-row input[type='color'] {
+  flex: none;
+}
+
+/*
+ * Dritter Durchgang. Was danach noch übrig blieb.
+ *
+ * Steht am Dateiende, weil die Basisregeln weiter oben dieselbe Genauigkeit
+ * haben – siehe Jahresband.
+ */
+@media (max-width: 860px) {
+  /*
+   * Die Bereichszeile: Farbtupfer, Name, „Löschen". Nebeneinander endete
+   * „Löschen" bei 419 von 412 Pixeln. Jetzt bricht es um – Farbe und Name
+   * oben, „Löschen" rechts darunter.
+   */
+  .context-row {
+    flex-wrap: wrap;
+    row-gap: var(--sp-2);
+  }
+  .context-row input:not([type='color']) {
+    flex: 1 1 60%;
+    min-width: 0;
+  }
+  .context-row .btn {
+    margin-left: auto;
+  }
+  .context-row input[type='color'] {
+    height: 44px;
+  }
+
+  /*
+   * Das Häkchen bleibt optisch klein, bekommt aber eine Fläche, die man
+   * trifft. Ein sichtbares Feld von 44 px stünde neben der Zeile wie ein
+   * Kasten; hier zählt die Fläche, nicht der Kasten.
+   */
+  .check {
+    position: relative;
+  }
+  .check::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+
+  /* Häkchen schrumpfen in engen Zeilen sonst zu Strichen – siehe Farbtupfer. */
+  input[type='checkbox'] {
+    flex: none;
+  }
+
+  /* Die Marke „jetzt" sagt, wo man im Tag steht. Nicht in Fußnotengröße. */
+  .now-line span {
+    font-size: var(--fs-sm);
+  }
+}
+
+/* Die Kalenderadresse ist lang und hat keine Leerzeichen – sie muss brechen dürfen. */
+.feed-url {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-sm);
+}
+
+/*
+ * Wo seid ihr.
+ *
+ * Das Alter steht neben dem Namen und in Lesegröße, nicht als Fußnote: Ein
+ * Punkt auf der Karte ohne Zeitangabe wird für „jetzt" gehalten, und genau
+ * daran scheitern solche Anzeigen im Ernstfall.
+ */
+.place-list {
+  list-style: none;
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.place-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-elev-2);
+}
+
+.place-name {
+  font-weight: 600;
+  flex: none;
+}
+
+.place-age {
+  font-size: var(--fs-base);
+  color: var(--text-dim);
+}
+
+/* Frisch heißt: darauf kann man sich gerade verlassen. */
+.place-age.frisch {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.place-row a {
+  margin-left: auto;
+}
+
+/*
+ * Am Handy bricht die Zeile um: Name und Alter oben, der Kartenlink rechts
+ * darunter. Nebeneinander bliebe für „vor 3 Stunden" nichts übrig.
+ *
+ * Steht am Dateiende, weil die Basisregeln weiter oben dieselbe Genauigkeit
+ * haben – siehe Jahresband.
+ */
+@media (max-width: 860px) {
+  .place-row {
+    flex-wrap: wrap;
+    row-gap: var(--sp-2);
+  }
+  .place-row a {
+    margin-left: auto;
+  }
+}
+
+/*
+ * Ein Hinweis, der wirklich gelesen werden muss.
+ *
+ * `.hint.warn` färbt den Text in der Signalfarbe – bei einem einzelnen
+ * kurzen Satz geht das, bei einem Absatz nicht: gemessen 4,10 statt der
+ * nötigen 4,5. Ausgerechnet der Satz, dass diese Funktion für einen Notfall
+ * nicht genügt, wäre damit der am schlechtesten lesbare gewesen.
+ *
+ * Deshalb hier andersherum: Text in normaler Farbe, das Signal übernehmen
+ * Rahmen und Grund.
+ */
+.hint.achtung {
+  color: var(--text);
+  background: var(--bg-elev-2);
+  border-left: 3px solid var(--danger);
+  border-radius: var(--r-sm);
+  padding: var(--sp-3);
+}
+
+/* Standardmäßig steht die volle Zeitangabe im Block. */
+.block-meta-kurz {
+  display: none;
+}
+
+/*
+ * Gleichzeitige Termine auf dem Handy.
+ *
+ * Nachgemessen auf einem Pixel 7: Bei drei gleichzeitigen Terminen ist ein
+ * Block 99 px breit. Davon gehen 3 px an die Farbkante, 30 px an den Platz
+ * für den Ziehgriff und 12 px an den rechten Rand – für den Titel bleiben
+ * 54 px. „Zahnarzt" braucht 76, „Elternabend" 103, „Team-Besprechung" 161.
+ * Übrig blieb „Z…", „Elte…", „T…".
+ *
+ * Dazu kam die Zeitangabe: „09:00–10:00 · 1 h" brach in einem so schmalen
+ * Block auf drei Zeilen um und war 56 px hoch – bei einer Blockhöhe von 78.
+ * Sie hat also den Titel verdrängt, den sie erklären sollte.
+ *
+ * Am Rechner tritt nichts davon auf: dort ist selbst bei vier Spalten jeder
+ * Titel vollständig zu lesen. Deswegen steht das alles hier und nur hier.
+ *
+ * Dieser Block steht am Dateiende, weil bei gleicher Spezifität die spätere
+ * Regel gewinnt.
+ */
+@media (max-width: 860px) {
+  /*
+   * Der Titel darf umbrechen, statt abgeschnitten zu werden. Zwei Zeilen,
+   * nicht mehr: Ein Block ist so hoch, wie der Termin lang ist, und was
+   * darüber hinausgeht, würde nur wieder verdeckt.
+   */
+  .block.eng .block-title {
+    white-space: normal;
+    /*
+     * Getrennt wird nach den Regeln der Sprache, wo der Browser sie kennt.
+     * Das Dokument ist als deutsch ausgezeichnet, dann kann er „Zahn-arzt"
+     * trennen statt „Zahnarz / t".
+     *
+     * Verlassen darf man sich darauf nicht: Ob ein Trennwörterbuch vorhanden
+     * ist, entscheidet der Browser. Im Prüfbrowser hier ist keines dabei –
+     * `hyphens: auto` wird unterstützt und bewirkt nichts. Deshalb muss die
+     * Breite auch ohne Trennung reichen, und `break-word` fängt den Rest.
+     */
+    hyphens: auto;
+    overflow-wrap: break-word;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    /*
+     * Die Zeilenzahl kommt aus der Blockhöhe und wird im Bauteil gerechnet –
+     * eine feste Zahl ließe eine zweistündige Besprechung abgeschnitten,
+     * obwohl darunter leerer Block steht.
+     */
+    -webkit-line-clamp: var(--titel-zeilen, 2);
+    line-height: var(--lh-tight);
+  }
+
+  /* Nur der Anfang; das Ende steht an der Achse daneben. */
+  .block.eng .block-meta-lang {
+    display: none;
+  }
+
+  .block.eng .block-meta-kurz {
+    display: inline;
+  }
+
+  .block.eng .block-meta {
+    white-space: nowrap;
+  }
+
+  /*
+   * Bei zwei Spalten bleibt der Griff, wird aber schmaler: 18 statt 26 px.
+   * Er ist so hoch wie der Block, und Ziehen ist eine bewusste Geste – die
+   * Fläche ist damit weiter zu treffen. Die zehn gewonnenen Pixel bringen
+   * den Titel von 106 auf 116 px, und das ist genau die Schwelle, ab der
+   * „Team-Besprechung" in zwei Zeilen vollständig hineinpasst.
+   */
+  .block.eng .block-grip {
+    width: 18px;
+  }
+
+  .block.eng {
+    padding-left: var(--sp-5);
+  }
+
+  /*
+   * Ab drei Spalten weicht der Griff ganz. Er kostet 30 px von 99 – fast ein
+   * Drittel des Blocks für eine Geste, die in einer dreispaltigen Stunde auf
+   * einem Handy ohnehin niemand trifft. Verschieben geht weiter über den
+   * Termin selbst: antippen, Zeit ändern.
+   */
+  .block.sehr-eng {
+    padding-left: var(--sp-2);
+    padding-right: var(--sp-2);
+  }
+
+  .block.sehr-eng .block-grip {
+    display: none;
+  }
+}
+
+/*
+ * Höhe sparen, wo sie nichts trägt.
+ *
+ * Gemessen auf einem Pixel 7 in der Tagesansicht: Von 839 Zeilen gingen
+ * 535 an Leisten – 64 Prozent –, für den Tagesplan blieben 304. Die
+ * Unterleiste allein brauchte 286 Zeilen in fünf Reihen: Mikrofon, Datum,
+ * Bereichsfilter, Personenfilter, Auslastung.
+ *
+ * Zwei Reihen davon waren Filter. Sie in eine seitlich schiebbare Reihe zu
+ * legen kostet nichts – Filter ändert man selten, und die vier Schalter
+ * bleiben zu 90 Prozent sichtbar, der angeschnittene Rand zeigt, dass es
+ * weitergeht.
+ *
+ * Die Tippziele bleiben unangetastet bei 44 Pixeln; kleiner wird nur, was
+ * zwischen ihnen liegt. Das ist der Unterschied zwischen „kompakter" und
+ * „schlechter bedienbar", und der Prüflauf „Handy-Maße" wacht darüber.
+ *
+ * Dieser Block steht am Dateiende, weil bei gleicher Spezifität die spätere
+ * Regel gewinnt.
+ */
+@media (max-width: 860px) {
+  .filter-strip {
+    display: flex;
+    /* Volle Breite, damit die Reihe für sich steht und nichts danebenrutscht. */
+    flex: 1 1 100%;
+    gap: var(--sp-2);
+    /*
+     * Drei Pixel oben und unten für den Überstand der Trefferflächen.
+     *
+     * `overflow-x: auto` lässt laut Spezifikation auch senkrecht beschneiden –
+     * ohne dieses Polster schnitt der Streifen den Überstand der Schalter ab,
+     * und der Prüflauf meldete sie prompt als zu klein. Die Reihe bleibt damit
+     * so hoch wie vorher; kleiner aussehen sollen nur die Schalter darin.
+     */
+    padding-block: 3px;
+    overflow-x: auto;
+    /*
+     * Die Reihe schiebt sich waagerecht, die Seite darunter nicht senkrecht
+     * mit – sonst zuckt beim Wischen der ganze Plan.
+     */
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    /* Damit der Rand des letzten Schalters nicht am Bildrand klebt. */
+    padding-right: var(--sp-2);
+  }
+
+  .filter-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  /*
+   * Ein Hinweis, dass es weitergeht. Ohne Bildlaufleiste endete die Reihe
+   * hart am Rand – „Svenja" stand dort als „Sven", und nichts sagte, dass
+   * man wischen kann. Der Rand blendet jetzt aus. Das Polster am Ende sorgt
+   * dafür, dass der letzte Schalter ganz am Ende des Wischens wieder voll zu
+   * sehen ist und nicht in der Blende hängen bleibt.
+   */
+  .filter-strip {
+    padding-inline-end: 28px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+
+  .filter-strip .filters {
+    flex: none;
+  }
+
+  /* Zwischen den Reihen reichen acht Pixel; sechzehn waren für den Rechner gedacht. */
+  .subbar {
+    row-gap: var(--sp-2);
+    padding-top: var(--sp-2);
+    padding-bottom: var(--sp-2);
+  }
+
+  .topbar {
+    padding-top: calc(var(--sp-2) + env(safe-area-inset-top));
+    padding-bottom: var(--sp-2);
+  }
+
+  .content {
+    padding-top: var(--sp-2);
+  }
+}
+
+/*
+ * Jahrestage am Handy: drei Reihen statt einer.
+ *
+ * Symbol und Anlass oben, darunter wen es betrifft, darunter Ankündigung und
+ * Löschen nebeneinander. Der Anlass bekommt damit die volle Breite, statt
+ * sich fünf Dinge mit vier anderen zu teilen.
+ *
+ * Dieser Block steht am Dateiende, weil bei gleicher Spezifität die spätere
+ * Regel gewinnt.
+ */
+@media (max-width: 860px) {
+  .anniversary-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'symbol anlass anlass'
+      'wer wer wer'
+      'vorlauf vorlauf weg';
+    align-items: start;
+    row-gap: var(--sp-2);
+  }
+
+  /* Ohne Einträge bliebe sonst eine leere Zeile im Raster stehen. */
+  .anniversary-who:empty {
+    display: none;
+  }
+
+  .anniversary-lead {
+    width: 100%;
+  }
+
+  .anniversary-del {
+    justify-self: end;
+  }
+}
+
+/*
+ * Sichtbar kleiner, antippbar gleich groß.
+ *
+ * Rückmeldung nach dem Umstieg auf die Handy-Ansicht: „etwas zu groß
+ * dargestellt". Nachgemessen war der gewöhnliche Knopf 52 Pixel hoch, das
+ * Mikrofon ebenso, die Filterschalter 44. Das kam nicht von ungefähr – 44
+ * Pixel sind die Untergrenze für einen Daumen, und die gilt weiter.
+ *
+ * Aber die Untergrenze gilt für die *Trefferfläche*, nicht für das, was man
+ * sieht. Ein aufgesetztes `::after` streckt die Fläche nach oben und unten
+ * über den sichtbaren Rand hinaus; `document.elementFromPoint` liefert dort
+ * weiterhin den Knopf selbst, und der Prüflauf „Handy-Maße" bemerkt keinen
+ * Unterschied. Gestreckt wird nur senkrecht: Waagerecht stehen die Knöpfe
+ * dicht nebeneinander, und sich überlappende Trefferflächen wären genau das
+ * Vertippen, gegen das die 44 Pixel gedacht sind. Zwischen den Reihen liegen
+ * acht Pixel, drei davon nimmt die Streckung – zwei bleiben frei.
+ *
+ * Dieser Block steht am Dateiende, weil bei gleicher Spezifität die spätere
+ * Regel gewinnt.
+ */
+@media (max-width: 860px) {
+  .btn,
+  .chip,
+  .icon-btn,
+  .segmented button {
+    position: relative;
+  }
+
+  .btn::after,
+  .chip::after,
+  .icon-btn::after,
+  .segmented button::after {
+    content: '';
+    position: absolute;
+    inset: -3px 0;
+    /*
+     * Kein `pointer-events: none` – die Fläche *soll* den Tipp fangen. Mit
+     * der Sperre lieferte `elementFromPoint` dort nicht mehr den Knopf, und
+     * der Prüflauf meldete die Schalter prompt als zu klein. Sie gehört zum
+     * Knopf, ein Tipp darauf löst ihn also aus.
+     */
+  }
+
+  /* 52 waren es, 42 sieht man, 48 trifft man. */
+  .btn {
+    padding: var(--sp-2) var(--sp-4);
+    min-height: 42px;
+  }
+
+  .btn.mic {
+    min-height: 44px;
+  }
+
+  .chip {
+    padding: 5px var(--sp-4);
+    min-height: 38px;
+  }
+
+  .icon-btn {
+    min-height: 40px;
+    min-width: 44px;
+  }
+
+  .segmented button {
+    padding: var(--sp-2) var(--sp-3);
+    min-height: 40px;
+  }
+}
