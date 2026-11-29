@@ -12,6 +12,7 @@ import { UndoBar } from './components/UndoBar';
 import { ReminderBar } from './components/ReminderBar';
 import { UpdateBanner } from './components/UpdateBanner';
 import { NeuVomAnderen } from './components/NeuVomAnderen';
+import { HeuteKarte } from './components/HeuteKarte';
 import { VacationView } from './components/VacationView';
 import { VoiceCapture } from './components/VoiceCapture';
 import { type Dialog, type TodoPane, type View, type WeekPane } from './app/typen';
@@ -681,6 +682,18 @@ export default function App() {
           </div>
         )}
 
+        {/* In der Großansicht gehört der Platz der Zeitachse. */}
+        {!gross && (
+          <HeuteKarte
+            state={state}
+            today={today}
+            onOpen={(ziel) => {
+              setView(ziel.view);
+              if (ziel.view === 'day') setDate(today);
+              if (ziel.view === 'shopping') setShoppingKarte(ziel.karte);
+            }}
+          />
+        )}
         <NeuVomAnderen
           state={state}
           ich={sync.displayName}

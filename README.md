@@ -19,7 +19,7 @@ verwechseln lässt. Wie warm sie wirklich sind, wird nachgerechnet: siehe
 ## Inhalt
 
 - **Loslegen:** [Starten](#starten) · [Ansichten](#ansichten) · [Am Handy](#am-handy) · [Tastatur](#tastatur)
-- **Planen:** [Suchen](#suchen) · [Assistent](#assistent) · [Erinnerungen](#erinnerungen) · [Zu erledigen](#zu-erledigen) · [Bucketlist](#bucketlist) · [Monat](#monat) · [Kalenderwoche](#kalenderwoche) · [Bilanz](#bilanz--wo-geht-die-zeit-hin) · [Ganztägig](#ganztägig) · [Jahrestage](#geburtstage-und-jahrestage) · [Wer macht was](#wer-macht-was) · [Urlaub](#urlaub)
+- **Planen:** [Heute](#heute) · [Suchen](#suchen) · [Assistent](#assistent) · [Erinnerungen](#erinnerungen) · [Zu erledigen](#zu-erledigen) · [Bucketlist](#bucketlist) · [Monat](#monat) · [Kalenderwoche](#kalenderwoche) · [Bilanz](#bilanz--wo-geht-die-zeit-hin) · [Ganztägig](#ganztägig) · [Jahrestage](#geburtstage-und-jahrestage) · [Wer macht was](#wer-macht-was) · [Urlaub](#urlaub)
 - **Haushalt:** [Einkauf und Richtwerte](#richtwerte-für-preise) · [Gänge im Laden](#gänge-im-laden) · [Haushaltskasse](#haushaltskasse) · [Essensplan](#essensplan) · [Wo seid ihr](#wo-seid-ihr)
 - **Termine von außen:** [Kalender](#kalender) · [Spracheingabe](#spracheingabe)
 - **Daten:** [Papierkorb](#papierkorb) · [Gemeinsame Nutzung](#gemeinsame-nutzung) · [Wenn etwas schiefgeht](#wenn-etwas-schiefgeht) · [Ohne Netz](#ohne-netz)
@@ -105,6 +105,24 @@ die wiederkommt.
 
 **Mehr** – Personen, Bereiche, Tageszeiten, Kapazität, geteilte Nutzung,
 Export/Import.
+
+## Heute
+
+Beim ersten Öffnen des Tages steht oben eine Karte: wer nicht da ist,
+Geburtstage und Jahrestage, der nächste Termin, fällige Aufgaben, was es zu
+essen gibt und wie viel auf der Einkaufsliste steht. Jede Zeile führt
+dorthin, wo sie herkommt.
+
+| Fall | Verhalten |
+| --- | --- |
+| *Gelesen* oder eine Zeile angetippt | die Karte ist weg bis morgen – **je Gerät**: Wer am Handy draufgeschaut hat, sieht sie am Laptop trotzdem |
+| Nichts steht an | keine Karte; eine leere wäre nur ein Hindernis |
+| Termine schon vorbei | zählen nicht mehr mit, „als Nächstes" rückt minütlich weiter |
+| Erledigte Aufgabe im Tagesplan | taucht nicht auf |
+
+Vorbild ist die Tagesagenda, die Cozi morgens per Mail verschickt. Eine Mail
+geht ohne Server nicht – die Karte beim Öffnen ist das, was davon ehrlich
+machbar ist.
 
 ## Suchen
 
