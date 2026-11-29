@@ -985,9 +985,20 @@ anlegen, die Regeln aus [`firestore.rules`](./firestore.rules) einspielen,
 Konfiguration in den Einstellungen einfügen. Danach legt eine Person einen
 Haushalt an und gibt den Code weiter; die andere tritt damit bei.
 
-Jeder Eintrag ist ein eigenes Dokument, deshalb kommen sich zwei Personen bei
-gleichzeitigen Änderungen nicht in die Quere. Firestore puffert offline – im
-Laden ohne Empfang lässt sich weiter abhaken.
+Jeder Eintrag ist ein eigenes Dokument, und hochgeladen werden nur die Felder,
+die sich geändert haben. Hakt eine Person einen Einkauf ab, während die andere
+am selben Eintrag die Menge ändert, bleibt beides stehen; nur wer *dasselbe*
+Feld ändert, überschreibt den anderen. Im Preisgedächtnis zählt jeder Artikel
+einzeln. Löscht eine Person einen Eintrag, den die andere gerade ändert, gewinnt
+das Löschen.
+
+Firestore puffert offline – im Laden ohne Empfang lässt sich weiter abhaken.
+Jede Änderung geht sofort in diesen Puffer, auch wenn die vorige noch nicht
+bestätigt ist; bis hierher wartete die App auf die Bestätigung, und was
+danach ohne Netz geändert wurde, konnte verloren gehen. Weist der Server einen
+Schreibvorgang zurück, erscheint der rote Streifen, und die App schickt die
+Änderung mit wachsendem Abstand (5 Sekunden bis 5 Minuten) erneut, solange sie
+offen ist.
 
 ## Wo seid ihr
 
@@ -1945,9 +1956,6 @@ In den Einstellungen genügen dann Platzhalterwerte (`apiKey: demo-key`,
   nicht) oder das [wöchentliche Outlook-Skript](#aus-outlook-woche-für-woche)
   herein. Zurück geht es nur als
   `.ics`-Ausgabe; Änderungen im Planer erreichen Outlook nicht von selbst.
-- **Die Notsicherung beim Schließen greift bei Belegfotos nicht.** Sie schreibt
-  den ganzen Stand nach localStorage, und mit Bildern passt der dort nicht
-  hinein (siehe [Wenn der Speicher voll ist](#wenn-der-speicher-voll-ist)).
 - **Die Zuordnung privat/beruflich kennt nur Stichwörter.** Was mit keinem
   davon gesagt ist, folgt der Vorgabe – das ist gewollt und lässt sich pro
   Termin von Hand ändern.

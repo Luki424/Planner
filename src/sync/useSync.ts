@@ -18,7 +18,6 @@ import {
   arrayUnion,
   collection,
   connectFirestoreEmulator,
-  deleteDoc,
   doc,
   getDoc,
   initializeFirestore,
@@ -45,6 +44,8 @@ import {
   saveConfig,
   type FirebaseConfig,
 } from './config';
+import { schluessel, schreibvorgaenge, wartezeit, type Schreibvorgang } from './aenderungen';
+import { schreibeVorgang } from './schreiben';
 
 export type SyncStatus =
   | 'unconfigured'
@@ -171,9 +172,6 @@ export function useSync(ready: boolean): SyncApi {
 
   /** Zustand, von dem bekannt ist, dass er dem Server entspricht. */
   const baselineRef = useRef<AppState | null>(null);
-  const pushingRef = useRef(false);
-  /** Während eines Schreibvorgangs eingetroffene Änderung, noch nachzuholen. */
-  const pendingRef = useRef(false);
 
   /* --------------------------------------------------------- Anmeldung */
 
@@ -303,40 +301,91 @@ export function useSync(ready: boolean): SyncApi {
     let cancelled = false;
 
     /*
-     * Immer nur ein Schreibvorgang gleichzeitig – sonst überholen sich die
-     * Aufrufe. Was währenddessen passiert, wird gemerkt und danach
-     * nachgeholt: einfach zu verwerfen hieße, eine Änderung zu verlieren,
-     * die auf dem Bildschirm längst steht.
+     * Jede Änderung geht sofort an Firestore, ohne auf die Bestätigung des
+     * vorigen Schreibvorgangs zu warten.
+     *
+     * Bis hierher wurde immer nur ein Schreibvorgang gleichzeitig abgesetzt.
+     * Ohne Netz kommt aber keine Bestätigung – und alles, was danach
+     * geändert wurde, lag nur in der Ablage der App, nicht im Puffer von
+     * Firestore. Kam dann ein Stand vom Server herein oder wurde die App
+     * geschlossen, war es weg: im Laden abgehakt, zu Hause wieder offen.
+     * Firestore hält die Reihenfolge der Schreibvorgänge eines Geräts selbst
+     * ein; überholen kann sich nichts.
      */
     const pump = () => {
       if (cancelled) return;
-      if (pushingRef.current) {
-        pendingRef.current = true;
-        return;
-      }
       const baseline = baselineRef.current;
       const current = getState();
       if (!baseline || baseline === current) return;
-
-      pushingRef.current = true;
       baselineRef.current = current;
-      void pushChanges(db, householdId, baseline, current)
-        .catch((error) => {
-          setStatus('error');
-          setMessage(errorText(error));
-        })
-        .finally(() => {
-          pushingRef.current = false;
-          if (pendingRef.current) {
-            pendingRef.current = false;
-            pump();
+      for (const vorgang of schreibvorgaenge(baseline, current)) senden(vorgang);
+    };
+
+    /*
+     * Weist der Server einen Schreibvorgang zurück, nimmt Firestore ihn auch
+     * auf dem Gerät zurück – die Änderung verschwindet vom Bildschirm. Früher
+     * blieb es dabei. Jetzt wird sie gemerkt und mit wachsendem Abstand
+     * erneut geschickt, bis sie ankommt. Spätere Änderungen am selben
+     * Eintrag reihen sich dahinter ein, damit ein Neuversuch sie nicht mit
+     * einem älteren Stand überschreibt.
+     */
+    const warteschlangen = new Map<string, Schreibvorgang[]>();
+    let versuch = 0;
+    let wecker: ReturnType<typeof setTimeout> | null = null;
+    /** Ein Nachholen läuft gerade – ein zweites darf nicht daneben starten. */
+    let laeuft = false;
+
+    const senden = (vorgang: Schreibvorgang) => {
+      const wartend = warteschlangen.get(schluessel(vorgang));
+      if (wartend) {
+        wartend.push(vorgang);
+        return;
+      }
+      schreibeVorgang(db, householdId, vorgang).catch((error) => {
+        if (cancelled) return;
+        const k = schluessel(vorgang);
+        warteschlangen.set(k, [vorgang, ...(warteschlangen.get(k) ?? [])]);
+        fehlgeschlagen(error);
+      });
+    };
+
+    const fehlgeschlagen = (error: unknown) => {
+      setStatus('error');
+      setMessage(errorText(error));
+      if (wecker || laeuft) return;
+      versuch += 1;
+      wecker = setTimeout(nachholen, wartezeit(versuch));
+    };
+
+    const nachholen = async () => {
+      wecker = null;
+      laeuft = true;
+      while (warteschlangen.size > 0) {
+        const [k, vorgaenge] = warteschlangen.entries().next().value!;
+        while (vorgaenge.length > 0) {
+          if (cancelled) return;
+          try {
+            await schreibeVorgang(db, householdId, vorgaenge[0]);
+            vorgaenge.shift();
+          } catch (error) {
+            laeuft = false;
+            fehlgeschlagen(error);
+            return;
           }
-        });
+        }
+        warteschlangen.delete(k);
+      }
+      laeuft = false;
+      if (cancelled) return;
+      versuch = 0;
+      setStatus('live');
+      setMessage(null);
     };
 
     const unsubscribe = subscribeToStore(pump);
     return () => {
       cancelled = true;
+      if (wecker) clearTimeout(wecker);
       unsubscribe();
     };
   }, [ready, config, user, householdId]);
@@ -510,40 +559,4 @@ async function pushCollection(
     batch.set(doc(db, 'households', householdId, name, entity.id), entity);
   }
   await batch.commit();
-}
-
-/** Vergleicht zwei Zustände und schreibt nur, was sich geändert hat. */
-async function pushChanges(
-  db: Firestore,
-  householdId: string,
-  baseline: AppState,
-  current: AppState,
-) {
-  const tasks: Array<Promise<unknown>> = [];
-
-  for (const name of SYNCED_COLLECTIONS) {
-    const before = baseline[name] as Array<{ id: string }>;
-    const after = current[name] as Array<{ id: string }>;
-    if (before === after) continue;
-
-    const beforeById = new Map(before.map((entity) => [entity.id, entity]));
-    const afterIds = new Set(after.map((entity) => entity.id));
-
-    for (const entity of after) {
-      // Objektgleichheit genügt: der Store ersetzt geänderte Einträge.
-      if (beforeById.get(entity.id) === entity) continue;
-      tasks.push(setDoc(doc(db, 'households', householdId, name, entity.id), entity));
-    }
-    for (const entity of before) {
-      if (!afterIds.has(entity.id)) {
-        tasks.push(deleteDoc(doc(db, 'households', householdId, name, entity.id)));
-      }
-    }
-  }
-
-  if (baseline.settings !== current.settings) {
-    tasks.push(setDoc(doc(db, 'households', householdId, 'meta', 'settings'), current.settings));
-  }
-
-  await Promise.all(tasks);
 }
