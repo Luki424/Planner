@@ -34,7 +34,7 @@ export function schluessel(vorgang: Schreibvorgang): string {
  * eine Ebene tiefer verglichen: Kauft Svenja Milch und Luki gleichzeitig
  * Brot, sollen beide Preise im Gedächtnis landen, nicht nur einer.
  */
-const TIEFER_VERGLICHEN = new Set(['priceMemory']);
+const TIEFER_VERGLICHEN = new Set(['priceMemory', 'gangMemory', 'ausgleiche']);
 
 /**
  * Felder an Einträgen, die ebenfalls eine Ebene tiefer verglichen werden:

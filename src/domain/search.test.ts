@@ -36,6 +36,7 @@ function planer(patch: Partial<AppState> = {}): AppState {
       slotMin: 15,
       capacityMin: 480,
       priceMemory: {},
+      gangMemory: {},
       personalPhoto: null,
       personalCaption: '',
       bundesland: 'NW',

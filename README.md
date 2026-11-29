@@ -18,9 +18,9 @@ verwechseln lässt. Wie warm sie wirklich sind, wird nachgerechnet: siehe
 
 ## Inhalt
 
-- **Loslegen:** [Starten](#starten) · [Ansichten](#ansichten) · [Am Handy](#am-handy) · [Tastatur](#tastatur)
-- **Planen:** [Suchen](#suchen) · [Assistent](#assistent) · [Erinnerungen](#erinnerungen) · [Zu erledigen](#zu-erledigen) · [Bucketlist](#bucketlist) · [Monat](#monat) · [Kalenderwoche](#kalenderwoche) · [Bilanz](#bilanz--wo-geht-die-zeit-hin) · [Ganztägig](#ganztägig) · [Jahrestage](#geburtstage-und-jahrestage) · [Wer macht was](#wer-macht-was) · [Kommentare](#kommentare) · [Urlaub](#urlaub)
-- **Haushalt:** [Einkauf und Richtwerte](#richtwerte-für-preise) · [Haushaltskasse](#haushaltskasse) · [Essensplan](#essensplan) · [Wo seid ihr](#wo-seid-ihr)
+- **Loslegen:** [Starten](#starten) · [Ansichten](#ansichten) · [Am Handy](#am-handy) · [Schnellzugriffe und Teilen](#schnellzugriffe-und-teilen) · [Tastatur](#tastatur)
+- **Planen:** [Heute](#heute) · [Suchen](#suchen) · [Assistent](#assistent) · [Erinnerungen](#erinnerungen) · [Zu erledigen](#zu-erledigen) · [Bucketlist](#bucketlist) · [Monat](#monat) · [Kalenderwoche](#kalenderwoche) · [Bilanz](#bilanz--wo-geht-die-zeit-hin) · [Ganztägig](#ganztägig) · [Jahrestage](#geburtstage-und-jahrestage) · [Wer macht was](#wer-macht-was) · [Kommentare](#kommentare) · [Urlaub](#urlaub)
+- **Haushalt:** [Einkauf und Richtwerte](#richtwerte-für-preise) · [Gänge im Laden](#gänge-im-laden) · [Haushaltskasse](#haushaltskasse) · [Essensplan](#essensplan) · [Wo seid ihr](#wo-seid-ihr)
 - **Termine von außen:** [Kalender](#kalender) · [Spracheingabe](#spracheingabe)
 - **Daten:** [Papierkorb](#papierkorb) · [Gemeinsame Nutzung](#gemeinsame-nutzung) · [Wenn etwas schiefgeht](#wenn-etwas-schiefgeht) · [Ohne Netz](#ohne-netz)
 - **Aussehen:** [Gestaltung](#gestaltung) · [Hell oder dunkel](#hell-oder-dunkel) · [Euer Bild](#euer-bild)
@@ -105,6 +105,24 @@ die wiederkommt.
 
 **Mehr** – Personen, Bereiche, Tageszeiten, Kapazität, geteilte Nutzung,
 Export/Import.
+
+## Heute
+
+Beim ersten Öffnen des Tages steht oben eine Karte: wer nicht da ist,
+Geburtstage und Jahrestage, der nächste Termin, fällige Aufgaben, was es zu
+essen gibt und wie viel auf der Einkaufsliste steht. Jede Zeile führt
+dorthin, wo sie herkommt.
+
+| Fall | Verhalten |
+| --- | --- |
+| *Gelesen* oder eine Zeile angetippt | die Karte ist weg bis morgen – **je Gerät**: Wer am Handy draufgeschaut hat, sieht sie am Laptop trotzdem |
+| Nichts steht an | keine Karte; eine leere wäre nur ein Hindernis |
+| Termine schon vorbei | zählen nicht mehr mit, „als Nächstes" rückt minütlich weiter |
+| Erledigte Aufgabe im Tagesplan | taucht nicht auf |
+
+Vorbild ist die Tagesagenda, die Cozi morgens per Mail verschickt. Eine Mail
+geht ohne Server nicht – die Karte beim Öffnen ist das, was davon ehrlich
+machbar ist.
 
 ## Suchen
 
@@ -396,6 +414,21 @@ Beides kommt ohne Schweben aus – auf einem Handy gibt es das nicht.
 | Termin anlegen | „frei" bzw. der Streifen unter den Terminen | der Fußstreifen der Zelle |
 | am Handy | die ganze Tageskarte | der Fußstreifen |
 
+## Gänge im Laden
+
+Die offene Einkaufsliste steht nach Gängen sortiert da – Obst & Gemüse,
+Brot, Kühlregal, Fleisch, Nudeln & Konserven, Frühstück & Süßes, Getränke,
+Drogerie, zuletzt Tiefkühl, damit nichts antaut. So läuft man einmal durch
+den Laden statt hin und her.
+
+| Fall | Verhalten |
+| --- | --- |
+| Neuer Artikel | der Gang wird aus dem Namen erraten: „Vollmilch" endet auf „milch", also Kühlregal; „Butterkeks" ist ein Keks, keine Butter |
+| Falsch geraten | am Eintrag antippen, Gang wählen. Das gilt dann **für diesen Artikel**, auch beim nächsten Einkauf und für beide im Haushalt – gemerkt wie der Preis |
+| Nichts passt | landet unter „Sonstiges" |
+| Lieber wie eingetippt | der Knopf *Nach Gängen* schaltet die Sortierung ab – **nur auf diesem Gerät** |
+| Im Wagen | bleibt ungeteilt; dort sucht man nichts mehr |
+
 ## Richtwerte für Preise
 
 Das Preisgedächtnis kennt nur, was ihr schon einmal gekauft habt. Beim ersten
@@ -604,6 +637,22 @@ dieser Unterschied macht die Schätzungen mit der Zeit besser.
 | Gemeinsam getragene Ausgabe | wird auf die Beteiligten **geteilt**; die Anteile ergeben zusammen den Betrag |
 | Ausgabe ohne Zuordnung | zählt als gemeinsam |
 | Verlauf | sechs Monate; ein Klick auf einen Monat öffnet ihn |
+
+### Ausgleich
+
+Wer hat mehr ausgelegt? Unter den Ausgaben steht, wer wem wie viel gibt –
+„Svenja gibt Lukas 36,05 €" – und daneben *Erledigt*, wenn das Geld geflossen
+ist. Gerechnet wird über alle einzeln erfassten Ausgaben, nicht nur über den
+gezeigten Monat.
+
+| Fall | Verhalten |
+| --- | --- |
+| Eine Person hat bezahlt | sie bekommt den Anteil der anderen zurück; jede Ausgabe gilt für alle gleich |
+| Beide stehen als Zahler da | jeder hat seine Hälfte bezahlt – nichts offen |
+| Niemand angegeben | aus der gemeinsamen Kasse, zählt nicht |
+| Feste Kosten (Miete, Strom) | zählen nicht – die sind meist per Dauerauftrag geregelt und würden den Ausgleich jeden Monat um Hunderte Euro verschieben |
+| *Erledigt* getippt | als Zahlung festgehalten; versehentlich? Unter *Bisherige Ausgleiche* zurücknehmen |
+| Nur eine Person angelegt | kein Ausgleich |
 
 ### Belege
 
@@ -1087,6 +1136,30 @@ Der volle Titel steht immer im Termin selbst, ein Tipp entfernt.
 **Sichtbar kleiner, antippbar gleich groß.** Manche Bedienelemente sehen
 kleiner aus als 44 px, ihre Trefferfläche ist trotzdem mindestens 44 px hoch. Die Filter für
 Bereiche und Personen liegen am Handy in einer seitlich schiebbaren Reihe.
+
+## Schnellzugriffe und Teilen
+
+Ist der Planer auf dem Startbildschirm, öffnet ein **langer Druck aufs
+App-Symbol** vier Abkürzungen: *Einkaufsliste*, *Neuer Termin* (zur nächsten
+Viertelstunde), *Neue Aufgabe* und *Heute*. Man lässt sie auch als eigenes
+Symbol auf den Startbildschirm ziehen. Echte Widgets kann eine Web-App nicht
+– das hier kommt ihnen am nächsten.
+
+Der Planer steht außerdem im **Teilen-Menü** anderer Apps. Was dort ankommt,
+landet nicht stillschweigend irgendwo, sondern in einem Dialog:
+
+| Fall | Verhalten |
+| --- | --- |
+| Einkaufszettel aus einer Notiz-App | *Auf die Einkaufsliste*: jede Zeile eine Position, Striche, Punkte und Kästchen fallen weg, „2 Liter Milch" wird wie beim Diktieren zerlegt |
+| Link (Rezept, Bestellung) | *Als Aufgabe anlegen*: Titel ist vorbelegt und änderbar, Text und Link stehen in der Notiz |
+| Link im Text versteckt | Android schickt ihn oft als Text („Schau mal: https://…"); er wird herausgelöst |
+| Falsch geteilt | *Verwerfen* – nichts wird angelegt |
+
+Beides braucht den installierten Planer („Zum Startbildschirm hinzufügen")
+und Android mit Chrome; iPhone und Safari kennen weder Schnellzugriffe noch
+das Teilen an Web-Apps. Nach einer Änderung am Manifest kann es dauern, bis
+Android die neuen Einträge zeigt – notfalls den Planer einmal vom
+Startbildschirm nehmen und neu hinzufügen.
 
 ## Gestaltung
 

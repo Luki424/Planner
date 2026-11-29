@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { formatEuro, type Parsed } from '../domain/voice';
 import { collectDisplayNames, recallPrice, suggestItems } from '../domain/prices';
 import { formatQuantity } from '../domain/meals';
+import { GAENGE, gangFuer, istGang, nachGaengen, type GangGedaechtnis } from '../domain/gaenge';
 import { RICHTWERT_QUELLE, RICHTWERT_STAND, itemPrice, shoppingSum } from '../domain/reference';
 import type { AppState, PriceMemoryEntry, ShoppingItem } from '../domain/types';
 import {
@@ -9,6 +10,7 @@ import {
   addShoppingItems,
   clearDoneShoppingItems,
   deleteShoppingItem,
+  setShoppingGang,
   toggleShoppingItem,
   updateShoppingItem,
 } from '../storage/store';
@@ -43,6 +45,29 @@ function parsePrice(value: string): number | null | undefined {
   return Math.round(normalized * 100);
 }
 
+const NACH_GAENGEN = 'planner:einkauf-nach-gaengen';
+
+/*
+ * Ob nach Gängen sortiert wird, entscheidet jedes Gerät für sich: Im Laden
+ * will man die Gänge, am Rechner beim Eintippen vielleicht lieber sehen,
+ * was zuletzt dazukam.
+ */
+function ladeNachGaengen(): boolean {
+  try {
+    return localStorage.getItem(NACH_GAENGEN) !== 'nein';
+  } catch {
+    return true;
+  }
+}
+
+function speichereNachGaengen(an: boolean) {
+  try {
+    localStorage.setItem(NACH_GAENGEN, an ? 'ja' : 'nein');
+  } catch {
+    // ohne Ablage gilt die Wahl bis zum Schließen
+  }
+}
+
 function formatPriceInput(cents: number | null): string {
   return cents === null ? '' : (cents / 100).toFixed(2).replace('.', ',');
 }
@@ -64,6 +89,7 @@ export function ShoppingView({
   const [draft, setDraft] = useState('');
   const [draftPrice, setDraftPrice] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
+  const [gaengeAn, setGaengeAn] = useState(ladeNachGaengen);
 
   const { open, done } = useMemo(() => {
     // Nach Erfassungszeit, damit die Liste bei beiden gleich aussieht und
@@ -74,6 +100,12 @@ export function ShoppingView({
       done: byCreated.filter((item) => item.done),
     };
   }, [items]);
+
+  const gangMemory: GangGedaechtnis = state.settings.gangMemory;
+  const gruppen = useMemo(
+    () => (gaengeAn ? nachGaengen(open, gangMemory) : null),
+    [gaengeAn, open, gangMemory],
+  );
 
   const displayNames = useMemo(() => collectDisplayNames(items), [items]);
   const suggestions = useMemo(
@@ -255,17 +287,55 @@ export function ShoppingView({
             </div>
           )}
 
-          <ul className="shopping-list">
-            {open.map((item) => (
-              <ShoppingRow
-                key={item.id}
-                item={item}
-                editing={editing === item.id}
-                onEdit={() => setEditing(editing === item.id ? null : item.id)}
-                onDone={() => setEditing(null)}
-              />
-            ))}
-          </ul>
+          {open.length > 1 && (
+            <div className="shopping-sort">
+              <button
+                type="button"
+                className={`chip${gaengeAn ? ' on' : ''}`}
+                aria-pressed={gaengeAn}
+                onClick={() => {
+                  speichereNachGaengen(!gaengeAn);
+                  setGaengeAn(!gaengeAn);
+                }}
+                title="Sortiert die Liste nach dem Weg durch den Laden. Gilt nur auf diesem Gerät."
+              >
+                Nach Gängen
+              </button>
+            </div>
+          )}
+
+          {gruppen ? (
+            gruppen.map(({ gang, items: imGang }) => (
+              <section key={gang.id} className="shopping-gang" aria-label={gang.name}>
+                <h4 className="shopping-gang-name">{gang.name}</h4>
+                <ul className="shopping-list">
+                  {imGang.map((item) => (
+                    <ShoppingRow
+                      key={item.id}
+                      item={item}
+                      gang={gang.id}
+                      editing={editing === item.id}
+                      onEdit={() => setEditing(editing === item.id ? null : item.id)}
+                      onDone={() => setEditing(null)}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ))
+          ) : (
+            <ul className="shopping-list">
+              {open.map((item) => (
+                <ShoppingRow
+                  key={item.id}
+                  item={item}
+                  gang={gangFuer(item.name, gangMemory)}
+                  editing={editing === item.id}
+                  onEdit={() => setEditing(editing === item.id ? null : item.id)}
+                  onDone={() => setEditing(null)}
+                />
+              ))}
+            </ul>
+          )}
 
           {open.length === 0 && (
             <p className="empty">
@@ -305,6 +375,7 @@ export function ShoppingView({
                   <ShoppingRow
                     key={item.id}
                     item={item}
+                    gang={gangFuer(item.name, gangMemory)}
                     editing={editing === item.id}
                     onEdit={() => setEditing(editing === item.id ? null : item.id)}
                     onDone={() => setEditing(null)}
@@ -321,11 +392,13 @@ export function ShoppingView({
 
 function ShoppingRow({
   item,
+  gang: gangBisher,
   editing,
   onEdit,
   onDone,
 }: {
   item: ShoppingItem;
+  gang: string;
   editing: boolean;
   onEdit: () => void;
   onDone: () => void;
@@ -343,6 +416,7 @@ function ShoppingRow({
     item.quantity === null ? '' : String(item.quantity).replace('.', ','),
   );
   const [unit, setUnit] = useState(item.unit);
+  const [gang, setGang] = useState(gangBisher);
 
   const priceValue = parsePrice(price);
   const priceInvalid = priceValue === undefined;
@@ -356,6 +430,9 @@ function ShoppingRow({
       quantity: parsedQuantity !== null && Number.isFinite(parsedQuantity) ? parsedQuantity : null,
       unit: unit.trim(),
     });
+    // Unter dem neuen Namen merken: wer „Milch" in „Hafermilch" ändert und
+    // den Gang mit, meint den neuen Artikel.
+    if (istGang(gang) && gang !== gangBisher) setShoppingGang(name.trim(), gang);
     onDone();
   };
 
@@ -399,6 +476,16 @@ function ShoppingRow({
               aria-label="Geschätzter Preis"
             />
           </div>
+          <label className="field-row tight shopping-gang-wahl">
+            <span className="muted small">Gang</span>
+            <select value={gang} onChange={(e) => setGang(e.target.value)} aria-label="Gang im Laden">
+              {GAENGE.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          </label>
           {priceInvalid && <p className="hint warn">Preis bitte als Zahl, z.B. 2,49</p>}
           <div className="button-row">
             {/*
