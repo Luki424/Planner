@@ -11,6 +11,7 @@ import { TripView } from './components/TripView';
 import { UndoBar } from './components/UndoBar';
 import { ReminderBar } from './components/ReminderBar';
 import { UpdateBanner } from './components/UpdateBanner';
+import { NeuVomAnderen } from './components/NeuVomAnderen';
 import { VacationView } from './components/VacationView';
 import { VoiceCapture } from './components/VoiceCapture';
 import { type Dialog, type TodoPane, type View, type WeekPane } from './app/typen';
@@ -680,6 +681,15 @@ export default function App() {
           </div>
         )}
 
+        <NeuVomAnderen
+          state={state}
+          ich={sync.displayName}
+          onOpen={(ziel) => {
+            setView(ziel.view);
+            if (ziel.view === 'day') setDate(ziel.date);
+            if (ziel.view === 'shopping') setShoppingKarte('liste');
+          }}
+        />
         <main className={`content view-${view}`}>
           {view === 'day' && (
             <Tagesansicht

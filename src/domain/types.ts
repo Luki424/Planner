@@ -58,6 +58,12 @@ export type Task = {
   icsUid?: string;
   /** Zugehörige Liste; null heißt "ohne Liste". */
   listId?: ID | null;
+  /**
+   * Anzeigename der Person, die die Aufgabe von Hand angelegt hat. Fehlt bei
+   * allem, was der Planer selbst erzeugt (Serien, Kalenderimport) – das hat
+   * niemand „eingetragen", und ein Hinweis darauf wäre Lärm.
+   */
+  createdBy?: string | null;
 };
 
 /**
@@ -99,6 +105,10 @@ export type Block = {
    * derselbe Kalender ein zweites Mal eingelesen wird.
    */
   icsUid?: string;
+  /** Wann der feste Termin von Hand angelegt wurde. Ältere Blöcke haben das nicht. */
+  createdAt?: string;
+  /** Wer ihn angelegt hat; wie bei der Aufgabe nur bei Handeinträgen gesetzt. */
+  createdBy?: string | null;
 };
 
 export type RecurrencePattern =

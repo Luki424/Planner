@@ -284,7 +284,11 @@ export function useLastDeletion(): { id: ID; at: number } | null {
   );
 }
 
-/** Wer gerade angemeldet ist – gesetzt von der Sync-Schicht, sonst null. */
+/**
+ * Wer gerade angemeldet ist – gesetzt von der Sync-Schicht, sonst null.
+ * Steht am Papierkorb-Eintrag und an allem, was von Hand angelegt wird
+ * (Aufgaben, feste Termine, Einkäufe), damit der andere sieht, was neu ist.
+ */
 let wer: string | null = null;
 export function setTrashAuthor(name: string | null) {
   wer = name;
@@ -379,6 +383,7 @@ export function addTask(input: NewTaskInput): Task {
     seriesDate: null,
     memberIds: input.memberIds ?? [],
     listId: input.listId ?? null,
+    createdBy: wer,
   };
   set((s) => ({ ...s, tasks: [...s.tasks, task] }));
   return task;
@@ -539,6 +544,8 @@ export function addFixedBlock(input: {
     notes: input.notes ?? '',
     contextId: input.contextId,
     memberIds: input.memberIds ?? [],
+    createdAt: new Date().toISOString(),
+    createdBy: wer,
   };
   set((s) => ({ ...s, blocks: [...s.blocks, block] }));
   return block;
@@ -1207,7 +1214,7 @@ export function addShoppingItem(input: NewShoppingInput): ShoppingItem {
     note: input.note ?? '',
     createdAt: new Date().toISOString(),
     doneAt: null,
-    createdBy: input.createdBy ?? null,
+    createdBy: input.createdBy ?? wer,
   };
   set((s) => ({
     ...s,

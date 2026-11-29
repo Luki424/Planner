@@ -10,7 +10,7 @@ import { platzText, speicherplatz } from '../storage/dauerhaft';
  * nächsten Neuladen da. Die App sah dabei aus wie immer: Termine standen im
  * Plan, Häkchen blieben gesetzt, nichts deutete darauf hin, dass all das in
  * einer Stunde weg sein würde. (Aufgefallen beim Nachgehen einer Meldung,
- * die am Ende einen anderen Grund hatte – siehe README, „Wenn der Speicher
+ * die am Ende einen anderen Grund hatte – siehe WERKSTATTBUCH.md, „Wenn der Speicher
  * voll ist".)
  *
  * Deshalb dieser Streifen. Er verschwindet nicht von selbst und er
