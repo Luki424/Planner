@@ -1091,13 +1091,13 @@ export function importCalendar({
   for (const b of state.blocks) if (b.icsUid) bekannt.add(b.icsUid);
   for (const t of state.tasks) if (t.icsUid) bekannt.add(t.icsUid);
   /*
-   * Zweites Erkennungsmerkmal neben der Kennung: derselbe Termin aus
-   * derselben Quelle, am selben Tag zur selben Zeit. Kam ein Termin früher
-   * unter einer anderen Kennung herein, stünde er sonst zweimal da. Nur
-   * gegen das, was schon im Plan steht – zwei gleiche Termine in einer
+   * Zweites Erkennungsmerkmal neben der Kennung: derselbe Titel am selben
+   * Tag zur selben Zeit. Kam ein Termin früher unter einer anderen Kennung
+   * herein oder wurde er von Hand eingetragen, stünde er sonst zweimal da.
+   * Nur gegen das, was schon im Plan steht – zwei gleiche Termine in einer
    * Datei sind zwei Termine.
    */
-  const schonDa = new Set(state.blocks.filter((b) => b.icsUid).map(inhaltsSchluessel));
+  const schonDa = new Set(state.blocks.map(inhaltsSchluessel));
 
   const neueBloecke: Block[] = [];
   // Ganztägige Termine wurden früher zu Aufgaben; seit es ganztägige Einträge

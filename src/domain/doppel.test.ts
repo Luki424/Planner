@@ -38,23 +38,24 @@ test('auch ein verschobenes Doppel mit gleicher Kennung zählt', () => {
   );
 });
 
-test('verschiedene Kennungen, gleicher Inhalt aus derselben Quelle: doppelt', () => {
+test('verschiedene Kennungen, gleicher Inhalt: doppelt – auch aus einer anderen Quelle', () => {
   const weg = doppelteTermine([
     block({ id: 'a', icsUid: 'alt-1@beispiel.kal', title: 'Jour fixe ' }),
     block({ id: 'b', icsUid: 'neu-1@beispiel.kal', title: 'jour  fixe' }),
+    block({ id: 'c', icsUid: 'x@anderer.kal', durationMin: 90 }),
+  ]);
+  assert.deepEqual(weg.map((b) => b.id).sort(), ['b', 'c']);
+});
+
+test('ein eingelesener neben einem eigenen gleichen Eintrag: der eingelesene geht', () => {
+  const weg = doppelteTermine([
+    block({ id: 'a', icsUid: 'zahnarzt-1@beispiel.kal', title: 'Zahnarzt' }),
+    block({ id: 'z', title: 'Zahnarzt' }),
   ]);
   assert.deepEqual(
     weg.map((b) => b.id),
-    ['b'],
+    ['a'],
   );
-});
-
-test('gleicher Inhalt aus verschiedenen Quellen bleibt beides', () => {
-  const weg = doppelteTermine([
-    block({ id: 'a', icsUid: 'x@beispiel.kal' }),
-    block({ id: 'b', icsUid: 'x@anderer.kal' }),
-  ]);
-  assert.equal(weg.length, 0);
 });
 
 test('ganztägig und mit Uhrzeit am selben Tag sind zwei Einträge', () => {

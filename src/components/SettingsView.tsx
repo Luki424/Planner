@@ -424,6 +424,7 @@ export function SettingsView({
           </button>
         </div>
         {message && <p className="hint">{message}</p>}
+        <p className="muted small">Version vom {import.meta.env.VITE_STAND ?? 'unbekannt'}</p>
       </div>
     </section>
   );

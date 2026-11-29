@@ -120,6 +120,19 @@ pruefe(
   nachher.slice(0, 160),
 );
 pruefe('der Hinweis ist weg', !nachher.includes('doppelt im Plan'));
+pruefe(
+  'stattdessen steht da, dass keine mehr da sind',
+  nachher.includes('Doppelte Termine: keine gefunden'),
+);
+const version = await page
+  .locator('text=/Version vom \\d/')
+  .innerText()
+  .catch(() => '');
+pruefe(
+  'unter Mehr steht, welche Version läuft',
+  /Version vom \d+\.\d+\.\d{4}/.test(version),
+  version,
+);
 
 const stand = await page.evaluate(
   () =>

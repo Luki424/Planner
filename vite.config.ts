@@ -1,8 +1,39 @@
 import react from '@vitejs/plugin-react';
+import { execSync } from 'node:child_process';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+/**
+ * Welcher Stand gebaut wurde – unter Mehr sichtbar. Neue Fassungen lädt der
+ * Planer erst auf Zuruf („Jetzt laden"); ohne Anzeige ließ sich am Handy
+ * nicht erkennen, ob eine Änderung schon angekommen ist.
+ */
+function stand(): string {
+  const tag = new Intl.DateTimeFormat('de-DE', {
+    timeZone: 'Europe/Berlin',
+    day: 'numeric',
+    month: 'numeric',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date());
+  let commit = process.env.GITHUB_SHA?.slice(0, 7);
+  if (!commit) {
+    try {
+      commit = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+        .toString()
+        .trim();
+    } catch {
+      commit = '';
+    }
+  }
+  return commit ? `${tag} (${commit})` : tag;
+}
+
 export default defineConfig({
+  define: {
+    'import.meta.env.VITE_STAND': JSON.stringify(stand()),
+  },
   plugins: [
     react(),
     VitePWA({

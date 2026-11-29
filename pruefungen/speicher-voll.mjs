@@ -15,6 +15,7 @@
  *   NODE_PATH=/opt/node-tools/node_modules node pruefungen/speicher-voll.mjs
  */
 import { createRequire } from 'node:module';
+import { BROWSER, ZIEL } from './testdaten.mjs';
 
 /*
  * Playwright liegt in dieser Umgebung nicht im Projekt, sondern global. Ein
@@ -38,10 +39,6 @@ const { chromium, devices } = await (async () => {
   }
   throw new Error('Playwright nicht gefunden. Setze PLAYWRIGHT_PACKAGE auf den Pfad des Pakets.');
 })();
-
-const ZIEL = process.env.PLANER_URL ?? 'http://localhost:5178/';
-const BROWSER =
-  process.env.PLAYWRIGHT_CHROMIUM ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 
 const browser = await chromium.launch({ executablePath: BROWSER });
 
