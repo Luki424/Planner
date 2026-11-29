@@ -1912,10 +1912,17 @@ In den Einstellungen genügen dann Platzhalterwerte (`apiKey: demo-key`,
 - **Der erste Aufruf braucht Netz.** Danach läuft alles offline.
 - **Der Haushalts-Code ist das Geheimnis.** Wer ihn kennt, kann beitreten. Er
   lässt sich nicht ändern – notfalls einen neuen Haushalt anlegen.
-- **Bündelgröße** rund 860 kB (255 kB komprimiert), überwiegend Firebase. Der
+- **Bündelgröße** rund 1,07 MB (318 kB komprimiert), überwiegend Firebase. Der
   Service Worker lädt das genau einmal.
-- **Keine Anbindung an Outlook oder Google Kalender.** Feste Termine werden von
-  Hand oder per Sprache erfasst.
+- **Kein laufender Abgleich mit Outlook oder Google Kalender.** Termine kommen
+  über eine `.ics`-Datei, eingefügten Text, das [Abo](#abonnieren-statt-einlesen)
+  (nur wenn der Anbieter den Abruf aus dem Browser erlaubt, Outlook meist
+  nicht) oder das [wöchentliche Outlook-Skript](#aus-outlook-woche-für-woche)
+  herein. Zurück geht es nur als
+  `.ics`-Ausgabe; Änderungen im Planer erreichen Outlook nicht von selbst.
+- **Die Notsicherung beim Schließen greift bei Belegfotos nicht.** Sie schreibt
+  den ganzen Stand nach localStorage, und mit Bildern passt der dort nicht
+  hinein (siehe [Wenn der Speicher voll ist](#wenn-der-speicher-voll-ist)).
 - **Die Zuordnung privat/beruflich kennt nur Stichwörter.** Was mit keinem
   davon gesagt ist, folgt der Vorgabe – das ist gewollt und lässt sich pro
   Termin von Hand ändern.
