@@ -64,3 +64,11 @@
     margin: var(--sp-3) var(--sp-3) 0;
   }
 }
+
+/* Am Handy teilt sich die Karte die Höhe mit Zeitachse und Pool. Ohne
+   Grenze drückt ein voller Tag beide auf ein paar Pixel zusammen – dann
+   lieber in der Karte scrollen. */
+.app.compact .heute-karte {
+  max-height: 28vh;
+  overflow-y: auto;
+}

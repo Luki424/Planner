@@ -682,15 +682,18 @@ export default function App() {
           </div>
         )}
 
-        <HeuteKarte
-          state={state}
-          today={today}
-          onOpen={(ziel) => {
-            setView(ziel.view);
-            if (ziel.view === 'day') setDate(today);
-            if (ziel.view === 'shopping') setShoppingKarte(ziel.karte);
-          }}
-        />
+        {/* In der Großansicht gehört der Platz der Zeitachse. */}
+        {!gross && (
+          <HeuteKarte
+            state={state}
+            today={today}
+            onOpen={(ziel) => {
+              setView(ziel.view);
+              if (ziel.view === 'day') setDate(today);
+              if (ziel.view === 'shopping') setShoppingKarte(ziel.karte);
+            }}
+          />
+        )}
         <NeuVomAnderen
           state={state}
           ich={sync.displayName}
