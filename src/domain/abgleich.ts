@@ -1,3 +1,4 @@
+import { quelle } from './doppel';
 import type { IcsEvent, Zeitraum } from './ics';
 import type { Block } from './types';
 
@@ -32,13 +33,6 @@ export type Abgleich = {
 };
 
 const LEER: Abgleich = { verschoben: [], entfallen: [] };
-
-/** „…@outlook.bvd|2026-10-26" → „outlook.bvd". */
-function quelle(uid: string): string {
-  const ohneTag = uid.split('|')[0];
-  const at = ohneTag.lastIndexOf('@');
-  return at >= 0 ? ohneTag.slice(at + 1).toLowerCase() : '';
-}
 
 const titelSchluessel = (t: string) => t.trim().replace(/\s+/g, ' ').toLowerCase();
 

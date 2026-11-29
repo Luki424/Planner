@@ -29,6 +29,8 @@ node pruefungen/speicher-voll.mjs
 | `zeitachse.mjs` | dass die Zeitachse bei „jetzt" bzw. beim ersten Termin aufgeht, auch an Tagen mit Ganztägigem |
 | `kalender-einlesen.mjs` | Kalender einlesen über Datei und über eingefügten Text |
 | `speicher-voll.mjs` | die Warnung, wenn der Browser nichts mehr speichert |
+| `abgleich.mjs` | verschobene und entfallene Termine beim erneuten Einlesen |
+| `doppelte.mjs` | doppelt eingelesene Termine aufräumen, und dass erneutes Einlesen keine neuen anlegt |
 
 `testdaten.mjs` hält den gemeinsamen Planer mit vollen Daten. Leere Ansichten
 zeigen keine Darstellungsfehler; die meisten, die der Rundgang fand, sah man erst
@@ -46,7 +48,7 @@ Zwei Umgebungsvariablen, falls es hakt:
 | --- | --- |
 | `PLANER_URL` | andere Adresse als `http://localhost:5178/` |
 | `PLAYWRIGHT_PACKAGE` | Pfad zum Playwright-Paket, wenn es nicht im Projekt liegt |
-| `PLAYWRIGHT_CHROMIUM` | Pfad zu einem Chromium, wenn der voreingestellte fehlt |
+| `PLAYWRIGHT_CHROMIUM` | Pfad zu einem Chromium, wenn unter `/opt/pw-browsers` keines liegt |
 
 Playwright ist **keine** Abhängigkeit des Projekts: Der Browser wiegt mehrere
 hundert Megabyte, und wer den Planer nur bauen will, braucht ihn nicht. Diese
