@@ -356,3 +356,16 @@ export function zustand() {
     },
   };
 }
+
+/**
+ * Klappt einen Abschnitt unter *Mehr* auf – mit einem echten Tipp auf seine
+ * Zeile, so wie man es am Handy tut. Ist er schon offen, bleibt er es.
+ */
+export async function oeffneAbschnitt(page, id) {
+  const abschnitt = page.locator(`#mehr-${id}`);
+  await abschnitt.waitFor({ state: 'attached' });
+  if (!(await abschnitt.evaluate((d) => d.open))) {
+    await abschnitt.locator('summary').click();
+    await page.waitForTimeout(200);
+  }
+}
