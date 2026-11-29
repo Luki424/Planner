@@ -1,4 +1,5 @@
 import { aenderung, aendertEtwas } from '../../domain/geaendert';
+import { merkeGang, type GangId } from '../../domain/gaenge';
 import { rememberPrice } from '../../domain/prices';
 import type { ID, ShoppingItem } from '../../domain/types';
 import { newId, set, inDenPapierkorb, sammle, wer } from './kern';
@@ -63,6 +64,20 @@ export function updateShoppingItem(id: ID, patch: Partial<ShoppingItem>) {
       settings:
         learned === s.settings.priceMemory ? s.settings : { ...s.settings, priceMemory: learned },
     };
+  });
+}
+
+/**
+ * Ordnet einen Artikel einem Gang zu. Gemerkt wird je Artikel, nicht je
+ * Eintrag: Wer „Hafermilch" einmal zu den Getränken legt, findet sie dort
+ * auch beim nächsten Einkauf – und die andere Person ebenso.
+ */
+export function setShoppingGang(name: string, gang: GangId) {
+  set((s) => {
+    const gangMemory = merkeGang(s.settings.gangMemory, name, gang);
+    return gangMemory === s.settings.gangMemory
+      ? s
+      : { ...s, settings: { ...s.settings, gangMemory } };
   });
 }
 

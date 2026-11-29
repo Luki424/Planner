@@ -1,4 +1,5 @@
 import type { ID, Expense, RecurringExpense, RecurringInterval, Receipt } from '../../domain/types';
+import type { Ausgleich } from '../../domain/ausgleich';
 import { newId, state, set, inDenPapierkorb, sammle } from './kern';
 import { clearDoneShoppingItems } from './einkauf';
 
@@ -231,4 +232,29 @@ function shiftMonthKey(key: string, delta: number): string {
     jahr += 1;
   }
   return `${jahr}-${String(monat).padStart(2, '0')}`;
+}
+
+/* ------------------------------------------------------------- Ausgleich */
+
+/** Hält fest, dass eine Person der anderen Geld gegeben hat. */
+export function addAusgleich(input: { vonId: ID; anId: ID; cents: number; date: string }) {
+  if (input.cents <= 0 || input.vonId === input.anId) return;
+  const eintrag: Ausgleich = { id: newId(), ...input, createdAt: new Date().toISOString() };
+  set((s) => ({
+    ...s,
+    settings: {
+      ...s.settings,
+      ausgleiche: { ...(s.settings.ausgleiche ?? {}), [eintrag.id]: eintrag },
+    },
+  }));
+}
+
+/** Nimmt einen versehentlich erfassten Ausgleich zurück. */
+export function deleteAusgleich(id: ID) {
+  set((s) => {
+    const alle = s.settings.ausgleiche ?? {};
+    if (!(id in alle)) return s;
+    const { [id]: _weg, ...rest } = alle;
+    return { ...s, settings: { ...s.settings, ausgleiche: rest } };
+  });
 }

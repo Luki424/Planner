@@ -66,6 +66,8 @@ export type Task = {
   createdBy?: string | null;
   /** Letzte Änderung von Hand – siehe `domain/geaendert.ts`. */
   geaendert?: import('./geaendert').Aenderung;
+  /** Kommentare nach Kennung – siehe `domain/kommentare.ts`. */
+  kommentare?: import('./kommentare').Kommentare;
 };
 
 /**
@@ -113,6 +115,11 @@ export type Block = {
   createdBy?: string | null;
   /** Letzte Änderung von Hand – siehe `domain/geaendert.ts`. */
   geaendert?: import('./geaendert').Aenderung;
+  /**
+   * Kommentare am festen Termin. Hängt der Block an einer Aufgabe, stehen
+   * sie dort – wie die Notizen.
+   */
+  kommentare?: import('./kommentare').Kommentare;
 };
 
 export type RecurrencePattern =
@@ -188,6 +195,18 @@ export type Settings = {
    * Sammlung mit eigenem Abgleich werden muss.
    */
   priceMemory: Record<string, PriceMemoryEntry>;
+  /**
+   * Gang im Laden je Artikel, nach vereinheitlichtem Namen – nur dort, wo
+   * von Hand korrigiert wurde. Alles andere errät `domain/gaenge.ts`.
+   */
+  gangMemory: Record<string, string>;
+  /**
+   * Ausgleichszahlungen zwischen den Personen, nach Kennung. Liegt bei den
+   * Einstellungen wie das Preisgedächtnis: wenige Einträge, keine eigene
+   * Sammlung nötig, und eine Ebene tiefer abgeglichen, damit zwei
+   * gleichzeitige Einträge sich nicht überschreiben. Siehe `domain/ausgleich.ts`.
+   */
+  ausgleiche?: Record<string, import('./ausgleich').Ausgleich>;
   /**
    * Persönliches Foto als Data-URL, gezeigt beim Start und in den
    * Einstellungen. Liegt bei den Einstellungen und wird damit im Haushalt

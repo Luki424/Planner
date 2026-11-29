@@ -36,6 +36,17 @@ describe('Was hochgeladen wird', () => {
     assert.deepEqual(schreibvorgaenge(vorher, nachher), []);
   });
 
+  it('schreibt einen neuen Kommentar als eigenes Feld', () => {
+    const k1 = { id: 'k1', text: 'Ich hol sie', von: 'Svenja', am: '2026-11-29T10:00:00Z' };
+    const k2 = { id: 'k2', text: 'Gut', von: 'Luki', am: '2026-11-29T10:01:00Z' };
+    const t = { id: 't', title: 'Kita', kommentare: { k1 } };
+    const vorher = stand({ tasks: [t] });
+    const nachher = stand({ tasks: [{ ...t, kommentare: { k1, k2 } }] });
+    assert.deepEqual(schreibvorgaenge(vorher, nachher), [
+      { art: 'aendern', sammlung: 'tasks', id: 't', felder: [{ pfad: ['kommentare', 'k2'], wert: k2 }] },
+    ]);
+  });
+
   it('löscht ein Feld, das es nicht mehr gibt', () => {
     const felder = feldaenderungen({ id: 'x', a: 1, b: 2 }, { id: 'x', a: 1 }, new Set());
     assert.deepEqual(felder, [{ pfad: ['b'], wert: ENTFERNT }]);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { geaendertVomAnderen } from '../domain/geaendert';
-import { anzahlText, neuVomAnderen, seitText } from '../domain/neuVomAnderen';
+import { neueKommentare } from '../domain/kommentare';
+import { anzahlText, neuVomAnderen, seitText, type NeuVonPerson } from '../domain/neuVomAnderen';
 import type { AppState } from '../domain/types';
 
 /** Wann auf diesem Gerät zuletzt „Gesehen" getippt wurde. */
@@ -52,7 +53,21 @@ export function NeuVomAnderen({
     setSeit(jetzt);
   }, [ich, seit]);
 
-  const personen = neuVomAnderen(state, ich, seit);
+  const eintraege = neuVomAnderen(state, ich, seit);
+  const kommentare = neueKommentare(state, ich, seit);
+  // Wer nur kommentiert hat, soll trotzdem eine Zeile bekommen.
+  const personen: Array<NeuVonPerson & { kommentare: typeof kommentare }> = eintraege.map((p) => ({
+    ...p,
+    kommentare: [],
+  }));
+  for (const k of kommentare) {
+    let p = personen.find((x) => x.name.toLocaleLowerCase('de') === k.von.toLocaleLowerCase('de'));
+    if (!p) {
+      p = { name: k.von, einkaeufe: 0, aufgaben: 0, termine: 0, ersterTermin: null, kommentare: [] };
+      personen.push(p);
+    }
+    p.kommentare.push(k);
+  }
   const geaendert = geaendertVomAnderen(state, ich, seit);
   if (!seit || personen.length + geaendert.length === 0) return null;
 
@@ -74,6 +89,8 @@ export function NeuVomAnderen({
             teile.push({ text: termine, ziel: { view: 'day', date: p.ersterTermin } });
           const aufgaben = anzahlText(p.aufgaben, 'Aufgabe', 'Aufgaben');
           if (aufgaben) teile.push({ text: aufgaben, ziel: { view: 'todo' } });
+          const kommentiert = anzahlText(p.kommentare.length, 'Kommentar', 'Kommentare');
+          if (kommentiert) teile.push({ text: kommentiert, ziel: p.kommentare[0].ziel });
           return (
             <p key={p.name}>
               <strong>{p.name}</strong> hat {seitText(seit, new Date())} eingetragen:{' '}
