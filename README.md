@@ -669,6 +669,24 @@ viermal „Zwiebeln" auf der Liste haben, sondern einmal die Summe.
 Ein gelöschtes Gericht reißt keine Lücke in den Plan: Die geplanten Mahlzeiten
 behalten den Namen als Freitext. An dem Tag wurde ja etwas gekocht.
 
+### Rezept einfügen
+
+Unter den Gerichten steht *Rezept einfügen …*: Auf einer Rezeptseite Titel
+und Zutaten markieren, kopieren, hier einfügen. Der Planer erkennt Namen,
+Portionen und Zutaten und zeigt sie vor dem Übernehmen an. Eine Zeile
+antippen nimmt sie heraus.
+
+Erkannt werden „200 g Mehl", „200g Mehl", „1/2 TL Salz", „½ Zwiebel",
+„1-2 Knoblauchzehen" (die obere Zahl), „3 Eier (Größe M)", „Speck, gewürfelt"
+und Menge und Zutat in zwei Zeilen untereinander. Steht im Text „Zutaten" und
+„Zubereitung", zählt nur, was dazwischen steht. Fehlt die Überschrift, nur
+Zeilen, die mit einer Menge beginnen. Salz, Pfeffer, Öl, Brühe und ähnliches
+werden als Vorrat markiert und landen nicht von selbst auf der Einkaufsliste.
+
+Einen Link direkt abrufen kann der Planer nicht: Der Browser verbietet einer
+Seite, fremde Seiten zu lesen, und einen eigenen Server gibt es nicht.
+Kopieren und Einfügen geht ohne Netz und kostet nichts.
+
 ## Kalender
 
 Unter *Mehr → Kalender* lässt sich eine `.ics`-Datei einlesen – so wandert der
