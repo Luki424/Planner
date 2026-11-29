@@ -1,6 +1,6 @@
 import { rememberPrice } from '../../domain/prices';
 import type { ID, ShoppingItem } from '../../domain/types';
-import { newId, set, inDenPapierkorb, sammle } from './kern';
+import { newId, set, inDenPapierkorb, sammle, wer } from './kern';
 
 /* ------------------------------------------------------------- Einkaufsliste */
 
@@ -24,7 +24,7 @@ export function addShoppingItem(input: NewShoppingInput): ShoppingItem {
     note: input.note ?? '',
     createdAt: new Date().toISOString(),
     doneAt: null,
-    createdBy: input.createdBy ?? null,
+    createdBy: input.createdBy ?? wer,
   };
   set((s) => ({
     ...s,

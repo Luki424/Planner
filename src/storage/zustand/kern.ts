@@ -254,8 +254,12 @@ export function useLastDeletion(): { id: ID; at: number } | null {
   );
 }
 
-/** Wer gerade angemeldet ist – gesetzt von der Sync-Schicht, sonst null. */
-let wer: string | null = null;
+/**
+ * Wer gerade angemeldet ist – gesetzt von der Sync-Schicht, sonst null.
+ * Steht am Papierkorb-Eintrag und an allem, was von Hand angelegt wird
+ * (Aufgaben, feste Termine, Einkäufe), damit der andere sieht, was neu ist.
+ */
+export let wer: string | null = null;
 export function setTrashAuthor(name: string | null) {
   wer = name;
 }

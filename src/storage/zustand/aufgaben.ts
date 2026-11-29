@@ -1,7 +1,7 @@
 import { seriesOccursOn } from '../../domain/recurrence';
 import { findFreeSlot } from '../../domain/scheduling';
 import type { Block, Context, ID, Series, Task, TaskList } from '../../domain/types';
-import { newId, state, hydrated, set, byName, inDenPapierkorb, sammle } from './kern';
+import { newId, state, hydrated, set, byName, inDenPapierkorb, sammle, wer } from './kern';
 
 /* ------------------------------------------------------------------ Aufgaben */
 
@@ -32,6 +32,7 @@ export function addTask(input: NewTaskInput): Task {
     seriesDate: null,
     memberIds: input.memberIds ?? [],
     listId: input.listId ?? null,
+    createdBy: wer,
   };
   set((s) => ({ ...s, tasks: [...s.tasks, task] }));
   return task;
@@ -192,6 +193,8 @@ export function addFixedBlock(input: {
     notes: input.notes ?? '',
     contextId: input.contextId,
     memberIds: input.memberIds ?? [],
+    createdAt: new Date().toISOString(),
+    createdBy: wer,
   };
   set((s) => ({ ...s, blocks: [...s.blocks, block] }));
   return block;
