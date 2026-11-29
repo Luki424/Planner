@@ -1,0 +1,34 @@
+/* ------------------------------------------------ Neu vom anderen */
+
+.neu-hinweis {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  flex: none;
+  margin: var(--sp-3) var(--sp-5) 0;
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-base);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-ui);
+  border-radius: var(--r-sm);
+}
+
+.neu-hinweis-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.neu-hinweis-text p {
+  margin: 0;
+}
+
+.neu-hinweis-text p + p {
+  margin-top: var(--sp-1);
+}
+
+@media (max-width: 860px) {
+  .neu-hinweis {
+    margin: var(--sp-3) var(--sp-3) 0;
+  }
+}
