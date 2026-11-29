@@ -12,6 +12,8 @@ import { UndoBar } from './components/UndoBar';
 import { ReminderBar } from './components/ReminderBar';
 import { UpdateBanner } from './components/UpdateBanner';
 import { NeuVomAnderen } from './components/NeuVomAnderen';
+import { GeteiltDialog } from './components/GeteiltDialog';
+import { liesEinstieg, type Einstieg } from './domain/einstieg';
 import { VacationView } from './components/VacationView';
 import { VoiceCapture } from './components/VoiceCapture';
 import { type Dialog, type TodoPane, type View, type WeekPane } from './app/typen';
@@ -101,6 +103,14 @@ export default function App() {
   const [weekPane, setWeekPane] = useState<WeekPane>('woche');
   const [shoppingKarte, setShoppingKarte] = useState<ShoppingKarte>('liste');
   const [sucheOffen, setSucheOffen] = useState(false);
+  /*
+   * Schnellzugriff am App-Symbol oder „Teilen" aus einer anderen App. Beides
+   * kommt als Adresse herein und wird einmal beim Start gelesen; danach wird
+   * die Adresse geputzt, sonst wiederholte jedes Neuladen den Einstieg.
+   */
+  const [einstieg, setEinstieg] = useState<Einstieg | null>(() =>
+    typeof window === 'undefined' ? null : liesEinstieg(window.location.search),
+  );
   const [assistentOffen, setAssistentOffen] = useState(false);
   /*
    * Eine Frage, die beim Öffnen gleich hinausgeht. Kommt vom Weckwort:
@@ -221,6 +231,33 @@ export default function App() {
   useEffect(() => {
     setTrashAuthor(sync.displayName);
   }, [sync.displayName]);
+
+  useEffect(() => {
+    if (!ready || !einstieg) return;
+    try {
+      window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+    } catch {
+      // Bleibt die Adresse stehen, kommt der Einstieg beim Neuladen eben noch einmal.
+    }
+    if (einstieg.art === 'geteilt') return; // der Dialog unten übernimmt
+    setEinstieg(null);
+    if (einstieg.art === 'einkauf') {
+      setView('shopping');
+      setShoppingKarte('liste');
+    } else if (einstieg.art === 'heute') {
+      setView('day');
+      setDate(todayISO());
+    } else if (einstieg.art === 'aufgabe') {
+      setDialog({ kind: 'task', task: null });
+    } else if (einstieg.art === 'termin') {
+      setView('day');
+      setDate(todayISO());
+      // Zur nächsten vollen Viertelstunde – „jetzt" ist meistens gemeint.
+      const jetzt = new Date();
+      const min = Math.ceil((jetzt.getHours() * 60 + jetzt.getMinutes()) / 15) * 15;
+      setDialog({ kind: 'block', block: null, startMin: Math.min(min, 23 * 60) });
+    }
+  }, [ready, einstieg]);
 
   // Den Startbildschirm noch kurz stehen lassen, damit er weich verschwindet.
   useEffect(() => {
@@ -681,6 +718,24 @@ export default function App() {
           </div>
         )}
 
+        {ready && einstieg?.art === 'geteilt' && (
+          <GeteiltDialog
+            geteilt={einstieg}
+            state={state}
+            today={today}
+            displayName={sync.displayName}
+            onClose={() => setEinstieg(null)}
+            onFertig={(wohin) => {
+              setEinstieg(null);
+              if (wohin === 'einkauf') {
+                setView('shopping');
+                setShoppingKarte('liste');
+              } else {
+                setView('todo');
+              }
+            }}
+          />
+        )}
         <NeuVomAnderen
           state={state}
           ich={sync.displayName}
