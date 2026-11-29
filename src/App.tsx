@@ -14,6 +14,7 @@ import { UpdateBanner } from './components/UpdateBanner';
 import { NeuVomAnderen } from './components/NeuVomAnderen';
 import { GeteiltDialog } from './components/GeteiltDialog';
 import { liesEinstieg, type Einstieg } from './domain/einstieg';
+import { HeuteKarte } from './components/HeuteKarte';
 import { VacationView } from './components/VacationView';
 import { VoiceCapture } from './components/VoiceCapture';
 import { type Dialog, type TodoPane, type View, type WeekPane } from './app/typen';
@@ -733,6 +734,18 @@ export default function App() {
               } else {
                 setView('todo');
               }
+            }}
+          />
+        )}
+        {/* In der Großansicht gehört der Platz der Zeitachse. */}
+        {!gross && (
+          <HeuteKarte
+            state={state}
+            today={today}
+            onOpen={(ziel) => {
+              setView(ziel.view);
+              if (ziel.view === 'day') setDate(today);
+              if (ziel.view === 'shopping') setShoppingKarte(ziel.karte);
             }}
           />
         )}
