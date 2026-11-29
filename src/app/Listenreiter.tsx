@@ -68,6 +68,8 @@ export function Listenreiter({
         <SeriesView
           series={state.series}
           contexts={state.contexts}
+          members={state.members}
+          tasks={state.tasks}
           onEdit={(series) => setDialog({ kind: 'series', series })}
           onNew={() => setDialog({ kind: 'series', series: null })}
         />

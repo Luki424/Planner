@@ -5,6 +5,8 @@ import { allDayBlocks, blockEnd, layoutBlocks, snap, timedBlocks } from '../doma
 import type { Block, Context, ID, Member, Settings, Task } from '../domain/types';
 import { useDrag } from '../hooks/dragContext';
 import { deleteBlock, toggleTask, unscheduleTask, updateBlock } from '../storage/store';
+import { TeilaufgabenZahl } from './TeilaufgabenZahl';
+import { KommentarZahl } from './KommentarZahl';
 import { MemberDots } from './MemberPicker';
 
 /*
@@ -265,6 +267,8 @@ export function DayTimeline({
                     onClick={() => (task ? onEditTask(task) : onEditBlock(block))}
                   >
                     {task ? task.title : block.title}
+                    {task && <TeilaufgabenZahl t={task.teilaufgaben} />}
+                    <KommentarZahl k={task ? task.kommentare : block.kommentare} />
                   </button>
                   <MemberDots
                     memberIds={blockMemberIds(block, tasks)}

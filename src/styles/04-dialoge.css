@@ -324,3 +324,139 @@
   background: var(--bg-elev);
   color: var(--text);
 }
+
+/* ------------------------------------------------ Kommentare */
+
+.kommentare {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+}
+
+.kommentare h4 {
+  margin: 0;
+  font-size: var(--fs-base);
+}
+
+.kommentar-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.kommentar-liste li {
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--bg-elev-2);
+  border-radius: var(--r-sm);
+  margin-right: var(--sp-5);
+}
+
+.kommentar-liste li.eigen {
+  margin-right: 0;
+  margin-left: var(--sp-5);
+  background: color-mix(in srgb, var(--accent-ui) 14%, var(--bg-elev-2));
+}
+
+.kommentar-kopf {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.kommentar-kopf .btn {
+  margin-left: auto;
+}
+
+.kommentar-liste p {
+  margin: 2px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.kommentar-neu {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.kommentar-neu input {
+  /* Breite 0 als Ausgang: Ein Eingabefeld bringt sonst seine eigene
+     Mindestbreite mit, und mit dem Knopf daneben wurde der Dialog am Handy
+     breiter als der Bildschirm. */
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+}
+
+.kommentar-zahl {
+  font-size: 0.85em;
+  font-weight: 400;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------ Teilaufgaben */
+
+.teilaufgaben {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.teilaufgaben h4 {
+  margin: 0;
+  font-size: var(--fs-base);
+}
+
+.teilaufgaben-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.teilaufgaben-liste li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 40px;
+}
+
+.teilaufgaben-liste li.done .teilaufgabe-text {
+  text-decoration: line-through;
+  color: var(--text-dim);
+}
+
+.teilaufgabe-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.teilaufgabe-neu {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+/* Breite 0 als Ausgang, sonst macht das Feld samt Knopf den Dialog am
+   Handy breiter als den Bildschirm. */
+.teilaufgabe-neu input {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+}
+
+.teilaufgaben-zahl {
+  font-size: 0.85em;
+  font-weight: 400;
+  opacity: 0.8;
+  white-space: nowrap;
+}
