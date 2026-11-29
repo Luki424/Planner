@@ -19,6 +19,7 @@ import { addExpense, addReceipt, deleteExpense, deleteReceipt } from '../storage
 import { ReceiptPicker, ReceiptView } from './ReceiptPicker';
 import { MemberDots, MemberPicker } from './MemberPicker';
 import { RecurringSettings } from './RecurringSettings';
+import { AusgleichKarte } from './AusgleichKarte';
 
 type Props = {
   state: AppState;
@@ -184,6 +185,8 @@ export function BudgetView({ state, displayName = null }: Props) {
           )}
         </>
       )}
+
+      <AusgleichKarte state={state} />
 
       <div className="settings-group">
         <h3>Verlauf</h3>

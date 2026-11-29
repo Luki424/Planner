@@ -432,6 +432,31 @@ code {
   }
 }
 
+/* Gänge im Laden: eine schmale Überschrift je Gang, kein eigener Kasten –
+   die Liste soll im Laden so ruhig bleiben wie vorher, nur in anderer
+   Reihenfolge. */
+.shopping-sort {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.shopping-gang + .shopping-gang {
+  margin-top: var(--sp-3);
+}
+
+.shopping-gang-name {
+  margin: 0 0 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.shopping-gang-wahl select {
+  flex: 1;
+}
+
 /* --------------------------------------------------------- Liste teilen */
 
 .teilen-knopf {

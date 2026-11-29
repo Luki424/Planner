@@ -17,6 +17,7 @@ const einstellungen: Settings = {
   slotMin: 15,
   capacityMin: KAPAZITAET,
   priceMemory: {},
+  gangMemory: {},
   personalPhoto: null,
   personalCaption: '',
   bundesland: 'NW',

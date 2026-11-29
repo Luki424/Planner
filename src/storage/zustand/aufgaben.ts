@@ -1,4 +1,7 @@
-import { seriesOccursOn } from '../../domain/recurrence';
+import { today as todayISO } from '../../domain/dates';
+import { aenderung, aendertEtwas } from '../../domain/geaendert';
+import { seriesOccursOn, zustaendigAm } from '../../domain/recurrence';
+import type { Teilaufgaben } from '../../domain/teilaufgaben';
 import { findFreeSlot } from '../../domain/scheduling';
 import type { Block, Context, ID, Series, Task, TaskList } from '../../domain/types';
 import { newId, state, hydrated, set, byName, inDenPapierkorb, sammle, wer } from './kern';
@@ -14,6 +17,7 @@ export type NewTaskInput = {
   dueDate?: string | null;
   memberIds?: ID[];
   listId?: ID | null;
+  teilaufgaben?: Teilaufgaben;
 };
 
 export function addTask(input: NewTaskInput): Task {
@@ -33,6 +37,9 @@ export function addTask(input: NewTaskInput): Task {
     memberIds: input.memberIds ?? [],
     listId: input.listId ?? null,
     createdBy: wer,
+    ...(input.teilaufgaben && Object.keys(input.teilaufgaben).length
+      ? { teilaufgaben: input.teilaufgaben }
+      : {}),
   };
   set((s) => ({ ...s, tasks: [...s.tasks, task] }));
   return task;
@@ -41,7 +48,11 @@ export function addTask(input: NewTaskInput): Task {
 export function updateTask(id: ID, patch: Partial<Task>) {
   set((s) => ({
     ...s,
-    tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)),
+    tasks: s.tasks.map((t) =>
+      t.id === id
+        ? { ...t, ...patch, ...(aendertEtwas(t, patch) ? aenderung(wer, 'geaendert') : {}) }
+        : t,
+    ),
   }));
 }
 
@@ -51,8 +62,13 @@ export function toggleTask(id: ID) {
     tasks: s.tasks.map((t) =>
       t.id === id
         ? t.status === 'done'
-          ? { ...t, status: 'open', completedAt: null }
-          : { ...t, status: 'done', completedAt: new Date().toISOString() }
+          ? { ...t, status: 'open', completedAt: null, ...aenderung(wer, 'geaendert') }
+          : {
+              ...t,
+              status: 'done',
+              completedAt: new Date().toISOString(),
+              ...aenderung(wer, 'erledigt'),
+            }
         : t,
     ),
   }));
@@ -203,7 +219,13 @@ export function addFixedBlock(input: {
 export function updateBlock(id: ID, patch: Partial<Block>) {
   set((s) => ({
     ...s,
-    blocks: s.blocks.map((b) => (b.id === id ? { ...b, ...patch } : b)),
+    blocks: s.blocks.map((b) => {
+      if (b.id !== id) return b;
+      if (!aendertEtwas(b, patch)) return { ...b, ...patch };
+      const zeit = ['date', 'startMin', 'durationMin', 'allDay'] as const;
+      const verschoben = zeit.some((k) => k in patch && patch[k] !== b[k]);
+      return { ...b, ...patch, ...aenderung(wer, verschoben ? 'verschoben' : 'geaendert') };
+    }),
   }));
 }
 
@@ -286,10 +308,28 @@ export function addSeries(input: NewSeriesInput): Series {
 }
 
 export function updateSeries(id: ID, patch: Partial<Series>) {
-  set((s) => ({
-    ...s,
-    series: s.series.map((x) => (x.id === id ? { ...x, ...patch } : x)),
-  }));
+  set((s) => {
+    const series = s.series.map((x) => (x.id === id ? { ...x, ...patch } : x));
+    if (!('memberIds' in patch) && !('wechsel' in patch)) return { ...s, series };
+    /*
+     * Wer zuständig ist, gilt ab heute neu – auch für die schon erzeugten,
+     * noch offenen Aufgaben der kommenden Tage. Sonst stünde nach dem
+     * Einschalten von „im Wechsel" die ganze sichtbare Woche noch bei beiden.
+     */
+    const neu = series.find((x) => x.id === id);
+    const heute = todayISO();
+    return {
+      ...s,
+      series,
+      tasks: neu
+        ? s.tasks.map((t) =>
+            t.seriesId === id && t.status === 'open' && t.seriesDate && t.seriesDate >= heute
+              ? { ...t, memberIds: zustaendigAm(neu, t.seriesDate) }
+              : t,
+          )
+        : s.tasks,
+    };
+  });
 }
 
 /** Löscht eine Serie. Bereits erzeugte, noch offene Aufgaben verschwinden mit. */
@@ -337,7 +377,7 @@ export function materializeSeries(dates: string[]) {
         dueDate: date,
         seriesId: series.id,
         seriesDate: date,
-        memberIds: series.memberIds ?? [],
+        memberIds: zustaendigAm(series, date),
       };
       newTasks.push(task);
       existing.add(`${series.id}|${date}`);
@@ -362,4 +402,41 @@ export function materializeSeries(dates: string[]) {
 
   if (!newTasks.length) return;
   set((s) => ({ ...s, tasks: [...s.tasks, ...newTasks], blocks: [...s.blocks, ...newBlocks] }));
+}
+
+/* ---------------------------------------------------------- Teilaufgaben */
+
+function teilaufgabenAendern(taskId: ID, f: (t: Teilaufgaben) => Teilaufgaben) {
+  set((s) => ({
+    ...s,
+    tasks: s.tasks.map((t) => (t.id === taskId ? { ...t, teilaufgaben: f(t.teilaufgaben ?? {}) } : t)),
+  }));
+}
+
+/** Eine neue Teilaufgabe; Zeitstempel um i ms versetzt, damit mehrere auf einmal ihre Reihenfolge behalten. */
+export function neueTeilaufgabe(text: string, i = 0) {
+  const id = newId();
+  return { id, text: text.trim(), done: false, createdAt: new Date(Date.now() + i).toISOString() };
+}
+
+export function addTeilaufgaben(taskId: ID, texte: string[]) {
+  const neu = texte.filter((t) => t.trim()).map((t, i) => neueTeilaufgabe(t, i));
+  if (!neu.length) return;
+  teilaufgabenAendern(taskId, (alle) => ({
+    ...alle,
+    ...Object.fromEntries(neu.map((n) => [n.id, n])),
+  }));
+}
+
+export function toggleTeilaufgabe(taskId: ID, id: ID) {
+  teilaufgabenAendern(taskId, (alle) =>
+    alle[id] ? { ...alle, [id]: { ...alle[id], done: !alle[id].done } } : alle,
+  );
+}
+
+export function deleteTeilaufgabe(taskId: ID, id: ID) {
+  teilaufgabenAendern(taskId, (alle) => {
+    const { [id]: _weg, ...rest } = alle;
+    return rest;
+  });
 }

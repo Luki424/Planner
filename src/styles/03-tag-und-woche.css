@@ -478,3 +478,12 @@
   font-size: var(--fs-sm);
   color: var(--text-dim);
 }
+
+/* Serie im Wechsel: eine Zeile Fließtext unter den Angaben – nicht als
+   Flex-Reihe wie .task-meta, sonst zerfällt der Satz in Spalten. */
+.wechsel-zeile {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-sm, 13px);
+  color: var(--text-dim);
+}

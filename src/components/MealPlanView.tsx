@@ -10,6 +10,7 @@ import {
   mealLabel,
 } from '../domain/meals';
 import { formatEuro } from '../domain/voice';
+import { RezeptEinfuegen } from './RezeptEinfuegen';
 import type { AppState, MealSlot, Recipe } from '../domain/types';
 import {
   addIngredient,
@@ -44,6 +45,7 @@ export function MealPlanView({ state, anchorDate, displayName }: Props) {
   const [vorschau, setVorschau] = useState(false);
   const [mitVorraeten, setMitVorraeten] = useState(false);
   const [meldung, setMeldung] = useState<string | null>(null);
+  const [einfuegen, setEinfuegen] = useState(false);
 
   const tage = useMemo(() => weekDates(woche), [woche]);
 
@@ -285,6 +287,19 @@ export function MealPlanView({ state, anchorDate, displayName }: Props) {
             Anlegen
           </button>
         </form>
+        {einfuegen ? (
+          <RezeptEinfuegen
+            onAbbrechen={() => setEinfuegen(false)}
+            onFertig={(id) => {
+              setEinfuegen(false);
+              setOffenesRezept(id);
+            }}
+          />
+        ) : (
+          <button className="btn ghost tiny" onClick={() => setEinfuegen(true)}>
+            Rezept einfügen …
+          </button>
+        )}
       </div>
     </div>
   );

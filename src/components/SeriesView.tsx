@@ -1,16 +1,43 @@
-import { formatDuration, formatTime } from '../domain/dates';
-import { describePattern } from '../domain/recurrence';
-import type { Context, Series } from '../domain/types';
+import { addDays, formatDateShort, formatDuration, formatTime, today as todayISO } from '../domain/dates';
+import { describePattern, seriesOccursOn, zustaendigAm } from '../domain/recurrence';
+import type { Context, Member, Series, Task } from '../domain/types';
 import { updateSeries } from '../storage/store';
 
 type Props = {
   series: Series[];
   contexts: Context[];
+  members?: Member[];
+  tasks?: Task[];
   onEdit: (series: Series) => void;
   onNew: () => void;
 };
 
-export function SeriesView({ series, contexts, onEdit, onNew }: Props) {
+/** Die nächste Fälligkeit ab heute, höchstens ein gutes Jahr voraus. */
+function naechsterTag(series: Series, ab: string): string | null {
+  for (let d = ab, i = 0; i < 400; d = addDays(d, 1), i += 1) {
+    if (seriesOccursOn(series, d)) return d;
+  }
+  return null;
+}
+
+/**
+ * Wer bei einer Serie im Wechsel in den letzten acht Wochen wie oft dran war
+ * und es erledigt hat – damit „gerecht verteilt" nicht nur ein Gefühl ist.
+ */
+function bilanz(series: Series, tasks: Task[], heute: string): Map<string, number> {
+  const ab = addDays(heute, -56);
+  const zaehler = new Map<string, number>();
+  for (const t of tasks) {
+    if (t.seriesId !== series.id || t.status !== 'done' || !t.seriesDate) continue;
+    if (t.seriesDate < ab || t.seriesDate > heute) continue;
+    for (const id of t.memberIds) zaehler.set(id, (zaehler.get(id) ?? 0) + 1);
+  }
+  return zaehler;
+}
+
+export function SeriesView({ series, contexts, members = [], tasks = [], onEdit, onNew }: Props) {
+  const heute = todayISO();
+  const name = (id: string) => members.find((m) => m.id === id)?.name ?? '?';
   return (
     <section className="panel wide">
       <header className="panel-head">
@@ -45,6 +72,9 @@ export function SeriesView({ series, contexts, onEdit, onNew }: Props) {
                     {item.endDate && <> · bis {item.endDate}</>}
                     {item.skipped.length > 0 && <> · {item.skipped.length}× übersprungen</>}
                   </span>
+                  {item.wechsel && item.memberIds.length > 1 && (
+                    <WechselZeile item={item} heute={heute} tasks={tasks} name={name} />
+                  )}
                 </div>
                 <label
                   className="switch"
@@ -72,5 +102,39 @@ export function SeriesView({ series, contexts, onEdit, onNew }: Props) {
         </p>
       )}
     </section>
+  );
+}
+
+function WechselZeile({
+  item,
+  heute,
+  tasks,
+  name,
+}: {
+  item: Series;
+  heute: string;
+  tasks: Task[];
+  name: (id: string) => string;
+}) {
+  const tag = item.active ? naechsterTag(item, heute) : null;
+  const dran = tag ? zustaendigAm(item, tag)[0] : null;
+  const erledigt = bilanz(item, tasks, heute);
+  return (
+    <span className="wechsel-zeile">
+      🔁 im Wechsel
+      {dran && tag && (
+        <>
+          {' '}
+          · als Nächstes <strong>{name(dran)}</strong> ({tag === heute ? 'heute' : formatDateShort(tag)})
+        </>
+      )}
+      {erledigt.size > 0 && (
+        <>
+          {' '}
+          · 8 Wochen:{' '}
+          {item.memberIds.map((id) => `${name(id)} ${erledigt.get(id) ?? 0}×`).join(', ')}
+        </>
+      )}
+    </span>
   );
 }

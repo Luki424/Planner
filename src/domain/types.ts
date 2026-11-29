@@ -64,6 +64,12 @@ export type Task = {
    * niemand „eingetragen", und ein Hinweis darauf wäre Lärm.
    */
   createdBy?: string | null;
+  /** Kleine Checkliste in der Aufgabe – siehe `domain/teilaufgaben.ts`. */
+  teilaufgaben?: import('./teilaufgaben').Teilaufgaben;
+  /** Letzte Änderung von Hand – siehe `domain/geaendert.ts`. */
+  geaendert?: import('./geaendert').Aenderung;
+  /** Kommentare nach Kennung – siehe `domain/kommentare.ts`. */
+  kommentare?: import('./kommentare').Kommentare;
 };
 
 /**
@@ -109,6 +115,13 @@ export type Block = {
   createdAt?: string;
   /** Wer ihn angelegt hat; wie bei der Aufgabe nur bei Handeinträgen gesetzt. */
   createdBy?: string | null;
+  /** Letzte Änderung von Hand – siehe `domain/geaendert.ts`. */
+  geaendert?: import('./geaendert').Aenderung;
+  /**
+   * Kommentare am festen Termin. Hängt der Block an einer Aufgabe, stehen
+   * sie dort – wie die Notizen.
+   */
+  kommentare?: import('./kommentare').Kommentare;
 };
 
 export type RecurrencePattern =
@@ -136,6 +149,11 @@ export type Series = {
   skipped: string[];
   /** Wer zuständig ist; wird auf jede erzeugte Aufgabe übertragen. */
   memberIds: ID[];
+  /**
+   * Im Wechsel: Statt allen Zuständigen bekommt jedes Mal nur eine Person die
+   * Aufgabe, reihum in der Reihenfolge von `memberIds`. Siehe `wechselFuer`.
+   */
+  wechsel?: boolean;
 };
 
 /**
@@ -158,6 +176,8 @@ export type ShoppingItem = {
   doneAt: string | null;
   /** Anzeigename der Person, die den Eintrag erfasst hat – nur bei geteilter Liste. */
   createdBy: string | null;
+  /** Letzte Änderung von Hand, etwa „gekauft" – siehe `domain/geaendert.ts`. */
+  geaendert?: import('./geaendert').Aenderung;
 };
 
 /**
@@ -182,6 +202,18 @@ export type Settings = {
    * Sammlung mit eigenem Abgleich werden muss.
    */
   priceMemory: Record<string, PriceMemoryEntry>;
+  /**
+   * Gang im Laden je Artikel, nach vereinheitlichtem Namen – nur dort, wo
+   * von Hand korrigiert wurde. Alles andere errät `domain/gaenge.ts`.
+   */
+  gangMemory: Record<string, string>;
+  /**
+   * Ausgleichszahlungen zwischen den Personen, nach Kennung. Liegt bei den
+   * Einstellungen wie das Preisgedächtnis: wenige Einträge, keine eigene
+   * Sammlung nötig, und eine Ebene tiefer abgeglichen, damit zwei
+   * gleichzeitige Einträge sich nicht überschreiben. Siehe `domain/ausgleich.ts`.
+   */
+  ausgleiche?: Record<string, import('./ausgleich').Ausgleich>;
   /**
    * Persönliches Foto als Data-URL, gezeigt beim Start und in den
    * Einstellungen. Liegt bei den Einstellungen und wird damit im Haushalt

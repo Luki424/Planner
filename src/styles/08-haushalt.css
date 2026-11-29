@@ -637,3 +637,89 @@ button.budget-bar-name {
   font-size: var(--fs-md);
   line-height: 1;
 }
+
+/* ------------------------------------------------ Ausgleich */
+
+.ausgleich-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.ausgleich-liste li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.ausgleich-betrag {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.ausgleich-liste.verlauf {
+  margin-top: var(--sp-2);
+}
+
+.ausgleich-quitt {
+  margin: 0;
+}
+
+/* --------------------------------------------------------- Rezept einfügen */
+
+.rezept-einfuegen {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+  /* Der Assistent-Knopf schwebt unten rechts – „Übernehmen" soll frei bleiben. */
+  margin-bottom: 72px;
+}
+
+.rezept-einfuegen textarea {
+  width: 100%;
+  min-height: 8em;
+  font-size: 0.9rem;
+}
+
+.rezept-vorschau {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.rezept-zeile {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--bg-elev-2);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rezept-zeile .menge {
+  min-width: 4.5em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}
+
+.rezept-zeile .muted {
+  margin-left: auto;
+}
+
+.rezept-zeile.aus {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
