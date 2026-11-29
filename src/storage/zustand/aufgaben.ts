@@ -1,6 +1,7 @@
 import { today as todayISO } from '../../domain/dates';
 import { aenderung, aendertEtwas } from '../../domain/geaendert';
 import { seriesOccursOn, zustaendigAm } from '../../domain/recurrence';
+import type { Teilaufgaben } from '../../domain/teilaufgaben';
 import { findFreeSlot } from '../../domain/scheduling';
 import type { Block, Context, ID, Series, Task, TaskList } from '../../domain/types';
 import { newId, state, hydrated, set, byName, inDenPapierkorb, sammle, wer } from './kern';
@@ -16,6 +17,7 @@ export type NewTaskInput = {
   dueDate?: string | null;
   memberIds?: ID[];
   listId?: ID | null;
+  teilaufgaben?: Teilaufgaben;
 };
 
 export function addTask(input: NewTaskInput): Task {
@@ -35,6 +37,9 @@ export function addTask(input: NewTaskInput): Task {
     memberIds: input.memberIds ?? [],
     listId: input.listId ?? null,
     createdBy: wer,
+    ...(input.teilaufgaben && Object.keys(input.teilaufgaben).length
+      ? { teilaufgaben: input.teilaufgaben }
+      : {}),
   };
   set((s) => ({ ...s, tasks: [...s.tasks, task] }));
   return task;
@@ -397,4 +402,41 @@ export function materializeSeries(dates: string[]) {
 
   if (!newTasks.length) return;
   set((s) => ({ ...s, tasks: [...s.tasks, ...newTasks], blocks: [...s.blocks, ...newBlocks] }));
+}
+
+/* ---------------------------------------------------------- Teilaufgaben */
+
+function teilaufgabenAendern(taskId: ID, f: (t: Teilaufgaben) => Teilaufgaben) {
+  set((s) => ({
+    ...s,
+    tasks: s.tasks.map((t) => (t.id === taskId ? { ...t, teilaufgaben: f(t.teilaufgaben ?? {}) } : t)),
+  }));
+}
+
+/** Eine neue Teilaufgabe; Zeitstempel um i ms versetzt, damit mehrere auf einmal ihre Reihenfolge behalten. */
+export function neueTeilaufgabe(text: string, i = 0) {
+  const id = newId();
+  return { id, text: text.trim(), done: false, createdAt: new Date(Date.now() + i).toISOString() };
+}
+
+export function addTeilaufgaben(taskId: ID, texte: string[]) {
+  const neu = texte.filter((t) => t.trim()).map((t, i) => neueTeilaufgabe(t, i));
+  if (!neu.length) return;
+  teilaufgabenAendern(taskId, (alle) => ({
+    ...alle,
+    ...Object.fromEntries(neu.map((n) => [n.id, n])),
+  }));
+}
+
+export function toggleTeilaufgabe(taskId: ID, id: ID) {
+  teilaufgabenAendern(taskId, (alle) =>
+    alle[id] ? { ...alle, [id]: { ...alle[id], done: !alle[id].done } } : alle,
+  );
+}
+
+export function deleteTeilaufgabe(taskId: ID, id: ID) {
+  teilaufgabenAendern(taskId, (alle) => {
+    const { [id]: _weg, ...rest } = alle;
+    return rest;
+  });
 }

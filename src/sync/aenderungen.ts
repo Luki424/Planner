@@ -38,10 +38,11 @@ const TIEFER_VERGLICHEN = new Set(['priceMemory', 'gangMemory', 'ausgleiche']);
 
 /**
  * Felder an Einträgen, die ebenfalls eine Ebene tiefer verglichen werden:
- * Schreiben beide gleichzeitig einen Kommentar an denselben Termin, sollen
- * beide ankommen.
+ * Schreiben beide gleichzeitig einen Kommentar an denselben Termin, oder hakt
+ * Svenja eine Teilaufgabe ab, während Luki eine andere abhakt, sollen beide
+ * Änderungen ankommen.
  */
-const TIEFER_IM_EINTRAG = new Set(['kommentare']);
+const TIEFER_IM_EINTRAG = new Set(['kommentare', 'teilaufgaben']);
 
 export function schreibvorgaenge(vorher: AppState, nachher: AppState): Schreibvorgang[] {
   const vorgaenge: Schreibvorgang[] = [];

@@ -400,3 +400,63 @@
   opacity: 0.8;
   white-space: nowrap;
 }
+
+/* ------------------------------------------------ Teilaufgaben */
+
+.teilaufgaben {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.teilaufgaben h4 {
+  margin: 0;
+  font-size: var(--fs-base);
+}
+
+.teilaufgaben-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.teilaufgaben-liste li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 40px;
+}
+
+.teilaufgaben-liste li.done .teilaufgabe-text {
+  text-decoration: line-through;
+  color: var(--text-dim);
+}
+
+.teilaufgabe-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.teilaufgabe-neu {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+/* Breite 0 als Ausgang, sonst macht das Feld samt Knopf den Dialog am
+   Handy breiter als den Bildschirm. */
+.teilaufgabe-neu input {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+}
+
+.teilaufgaben-zahl {
+  font-size: 0.85em;
+  font-weight: 400;
+  opacity: 0.8;
+  white-space: nowrap;
+}

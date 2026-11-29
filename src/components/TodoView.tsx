@@ -14,6 +14,7 @@ import {
   updateTask,
   updateTaskList,
 } from '../storage/store';
+import { TeilaufgabenZahl } from './TeilaufgabenZahl';
 import { KommentarZahl } from './KommentarZahl';
 import { MemberDots } from './MemberPicker';
 
@@ -392,6 +393,7 @@ function TodoRow({
       <button className="todo-main" onClick={onEdit} title={task.title}>
         <span className="todo-title">
           {task.title}
+          <TeilaufgabenZahl t={task.teilaufgaben} />
           <KommentarZahl k={task.kommentare} />
         </span>
         <span className="task-meta">

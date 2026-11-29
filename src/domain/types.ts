@@ -64,6 +64,8 @@ export type Task = {
    * niemand „eingetragen", und ein Hinweis darauf wäre Lärm.
    */
   createdBy?: string | null;
+  /** Kleine Checkliste in der Aufgabe – siehe `domain/teilaufgaben.ts`. */
+  teilaufgaben?: import('./teilaufgaben').Teilaufgaben;
   /** Letzte Änderung von Hand – siehe `domain/geaendert.ts`. */
   geaendert?: import('./geaendert').Aenderung;
   /** Kommentare nach Kennung – siehe `domain/kommentare.ts`. */

@@ -135,4 +135,10 @@ export {
   reportPlace,
   clearPlace,
 } from './zustand/bucketlist-und-orte';
+export {
+  addTeilaufgaben,
+  toggleTeilaufgabe,
+  deleteTeilaufgabe,
+  neueTeilaufgabe,
+} from './zustand/aufgaben';
 export { type KommentarZiel, addKommentar, deleteKommentar } from './zustand/kommentare';
