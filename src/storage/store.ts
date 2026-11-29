@@ -135,3 +135,4 @@ export {
   reportPlace,
   clearPlace,
 } from './zustand/bucketlist-und-orte';
+export { type KommentarZiel, addKommentar, deleteKommentar } from './zustand/kommentare';
