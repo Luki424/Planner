@@ -1,7 +1,18 @@
 import { useState } from 'react';
 import { memberIdsOf } from '../domain/people';
 import type { Context, Member, Task } from '../domain/types';
-import { addTask, deleteTask, updateTask } from '../storage/store';
+import {
+  addTask,
+  addTeilaufgaben,
+  deleteTask,
+  deleteTeilaufgabe,
+  neueTeilaufgabe,
+  toggleTeilaufgabe,
+  updateTask,
+  useStore,
+} from '../storage/store';
+import { geordnet, type Teilaufgaben } from '../domain/teilaufgaben';
+import { TeilaufgabenListe } from './TeilaufgabenListe';
 import { DurationSelect } from './DurationSelect';
 import { MemberPicker } from './MemberPicker';
 import { Modal } from './Modal';
@@ -32,6 +43,17 @@ export function TaskDialog({
   const [allDay, setAllDay] = useState(Boolean(task?.allDay));
   const [dueDate, setDueDate] = useState(task?.dueDate ?? defaultDueDate ?? '');
   const [memberIds, setMemberIds] = useState(task ? memberIdsOf(task) : []);
+  /*
+   * Teilaufgaben einer bestehenden Aufgabe gehen sofort in den Speicher – ein
+   * Häkchen soll nicht erst mit „Speichern" gelten, und der andere soll es
+   * gleich sehen. Bei einer neuen Aufgabe sammelt ein Entwurf, bis sie
+   * angelegt wird.
+   */
+  const gespeichert = useStore((s) =>
+    task ? s.tasks.find((t) => t.id === task.id)?.teilaufgaben : undefined,
+  );
+  const [entwurfTeile, setEntwurfTeile] = useState<Teilaufgaben>({});
+  const teile = task ? gespeichert : entwurfTeile;
 
   const save = () => {
     if (!title.trim()) return;
@@ -45,7 +67,7 @@ export function TaskDialog({
       memberIds,
     };
     if (task) updateTask(task.id, payload);
-    else addTask(payload);
+    else addTask({ ...payload, teilaufgaben: entwurfTeile });
     onClose();
   };
 
@@ -124,6 +146,36 @@ export function TaskDialog({
         </div>
 
         <MemberPicker members={members} value={memberIds} onChange={setMemberIds} />
+
+        <TeilaufgabenListe
+          liste={geordnet(teile)}
+          onAdd={(texte) => {
+            if (task) addTeilaufgaben(task.id, texte);
+            else
+              setEntwurfTeile((alt) => ({
+                ...alt,
+                ...Object.fromEntries(
+                  texte.map((t, i) => {
+                    const n = neueTeilaufgabe(t, i);
+                    return [n.id, n];
+                  }),
+                ),
+              }));
+          }}
+          onToggle={(id) => {
+            if (task) toggleTeilaufgabe(task.id, id);
+            else
+              setEntwurfTeile((alt) => ({ ...alt, [id]: { ...alt[id], done: !alt[id].done } }));
+          }}
+          onDelete={(id) => {
+            if (task) deleteTeilaufgabe(task.id, id);
+            else
+              setEntwurfTeile((alt) => {
+                const { [id]: _weg, ...rest } = alt;
+                return rest;
+              });
+          }}
+        />
 
         <label className="field">
           <span>Notizen</span>

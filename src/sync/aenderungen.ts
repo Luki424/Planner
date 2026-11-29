@@ -36,6 +36,13 @@ export function schluessel(vorgang: Schreibvorgang): string {
  */
 const TIEFER_VERGLICHEN = new Set(['priceMemory']);
 
+/**
+ * Felder an Einträgen, die ebenfalls eine Ebene tiefer verglichen werden:
+ * Hakt Svenja eine Teilaufgabe ab, während Luki eine andere abhakt, sollen
+ * beide Häkchen bleiben.
+ */
+const TIEFER_IM_EINTRAG = new Set(['teilaufgaben']);
+
 export function schreibvorgaenge(vorher: AppState, nachher: AppState): Schreibvorgang[] {
   const vorgaenge: Schreibvorgang[] = [];
 
@@ -55,7 +62,7 @@ export function schreibvorgaenge(vorher: AppState, nachher: AppState): Schreibvo
         vorgaenge.push({ art: 'anlegen', sammlung, id: eintrag.id, daten: eintrag });
         continue;
       }
-      const felder = feldaenderungen(bisher, eintrag, new Set());
+      const felder = feldaenderungen(bisher, eintrag, TIEFER_IM_EINTRAG);
       if (felder.length > 0) vorgaenge.push({ art: 'aendern', sammlung, id: eintrag.id, felder });
     }
     for (const eintrag of alt) {

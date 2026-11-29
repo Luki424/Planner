@@ -132,3 +132,9 @@ export {
   reportPlace,
   clearPlace,
 } from './zustand/bucketlist-und-orte';
+export {
+  addTeilaufgaben,
+  toggleTeilaufgabe,
+  deleteTeilaufgabe,
+  neueTeilaufgabe,
+} from './zustand/aufgaben';

@@ -5,6 +5,7 @@ import type { Context, ID, Member, Task } from '../domain/types';
 import { dragHandleProps, useDrag } from '../hooks/dragContext';
 import { addTask, scheduleTask, toggleTask } from '../storage/store';
 import { DurationSelect } from './DurationSelect';
+import { TeilaufgabenZahl } from './TeilaufgabenZahl';
 import { MemberDots } from './MemberPicker';
 
 type Props = {
@@ -146,7 +147,10 @@ export function Backlog({
               />
               <button className="task-main" title={task.title} onClick={() => onEditTask(task)}>
                 <span className="task-title-row">
-                  <span className="task-title">{task.title}</span>
+                  <span className="task-title">
+                    {task.title}
+                    <TeilaufgabenZahl t={task.teilaufgaben} />
+                  </span>
                   <MemberDots memberIds={memberIdsOf(task)} members={members} withInitials />
                 </span>
                 <span className="task-meta">

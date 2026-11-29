@@ -327,6 +327,23 @@ unten, nicht hinten.
 Am Handy fehlt die Listenauswahl in der Zeile; dort ändert man sie über den
 Aufgabendialog.
 
+
+### Teilaufgaben
+
+Im Aufgabendialog steht eine kleine Checkliste: „Umzug vorbereiten" mit
+Kartons, Nachsendeauftrag, Zählerständen. Hinter dem Titel steht dann der
+Stand, etwa „☑ 1/3" – in der Liste, im Pool und im Tagesplan.
+
+| Fall | Verhalten |
+| --- | --- |
+| Punkt hinzufügen | eintippen, Enter |
+| Liste einfügen | mehrere Zeilen werden zu mehreren Punkten, Striche und Kästchen fallen weg |
+| Abhaken | gilt sofort, ohne „Speichern", und beim anderen auch |
+| Beide haken gleichzeitig ab | beide Häkchen bleiben – jeder Punkt wird einzeln abgeglichen |
+| Neue Aufgabe | die Punkte werden mit „Speichern" angelegt |
+| Alle Punkte abgehakt | die Aufgabe selbst bleibt offen; abhaken ist eure Entscheidung |
+| Tiefer verschachteln, eigene Dauer | gibt es nicht – was eingeplant werden will, ist eine eigene Aufgabe |
+
 ## Bucketlist
 
 Was ihr noch zusammen erleben wollt. Der Unterschied zur Aufgabenliste ist
