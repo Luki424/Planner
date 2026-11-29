@@ -74,6 +74,85 @@ jobs:
         with:
           path: dist
 
+  browser:
+    name: Prüfungen im Browser
+    # Läuft neben „Prüfen und bauen“, hält das Veröffentlichen aber nicht auf:
+    # Der Deploy hängt nur an „build“. Bei Pull Requests ist der Lauf trotzdem
+    # als eigener Check sichtbar und kann rot werden.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Gleiche Fassung wie in der Umgebung, in der die Skripte geschrieben
+      # wurden. Playwright ist bewusst keine Abhängigkeit des Projekts
+      # (siehe pruefungen/README.md), deshalb nur hier und ohne --save.
+      PLAYWRIGHT_VERSION: 1.63.0
+      PLANER_URL: http://localhost:5178/
+      RUNDGANG_FOTOS: pruefungen-fotos
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Playwright und Chromium holen
+        run: |
+          npm install --no-save "playwright@$PLAYWRIGHT_VERSION"
+          npx playwright install --with-deps chromium
+
+      - name: Entwicklungsserver starten
+        run: |
+          nohup npx vite --port 5178 --strictPort > vite.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf "$PLANER_URL" > /dev/null && exit 0
+            sleep 1
+          done
+          echo "Entwicklungsserver kam nicht hoch:"; cat vite.log; exit 1
+
+      # Alle Skripte laufen, auch wenn eines fällt – sonst sähe man pro Lauf
+      # nur den ersten Fehler. Rot wird der Schritt am Ende, wenn eines fiel.
+      - name: Prüfungen
+        run: |
+          set -o pipefail
+          mkdir -p pruefungen-logs
+          fehlgeschlagen=()
+          echo "| Prüfung | Ergebnis | Dauer |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| --- | --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+          for datei in pruefungen/*.mjs; do
+            name=$(basename "$datei" .mjs)
+            [ "$name" = testdaten ] && continue
+            echo "::group::$name"
+            start=$(date +%s)
+            if timeout 600 node "$datei" 2>&1 | tee "pruefungen-logs/$name.log"; then
+              ergebnis="✅ bestanden"
+            else
+              ergebnis="❌ gefallen"
+              fehlgeschlagen+=("$name")
+            fi
+            echo "::endgroup::"
+            echo "| \`$name\` | $ergebnis | $(( $(date +%s) - start )) s |" >> "$GITHUB_STEP_SUMMARY"
+          done
+          if [ ${#fehlgeschlagen[@]} -gt 0 ]; then
+            echo "::error::Gefallen: ${fehlgeschlagen[*]}"
+            exit 1
+          fi
+        shell: bash
+
+      - name: Protokolle und Bildschirmfotos aufheben
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pruefungen
+          path: |
+            pruefungen-logs
+            pruefungen-fotos
+            vite.log
+          retention-days: 7
+          if-no-files-found: ignore
+
   deploy:
     name: Veröffentlichen
     # Pull Requests werden geprüft, aber nicht veröffentlicht.
