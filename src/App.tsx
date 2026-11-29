@@ -59,6 +59,7 @@ import { usePlaceSharing } from './hooks/usePlaceSharing';
 import { ladeFreigabe, ladeIchBin, beiFreigabewechsel } from './storage/freigabe';
 import { useSync } from './sync/useSync';
 import { loadState, saveState, saveStateSync } from './storage/db';
+import { verschlanke, zusammenfuehren } from './domain/notspur';
 import {
   addFixedBlock,
   addShoppingItems,
@@ -224,9 +225,9 @@ export default function App() {
   useEffect(() => {
     configurePersistence(
       (next) => void saveState(next),
-      (next) => saveStateSync(next),
+      (next) => saveStateSync(verschlanke(next)),
     );
-    void loadState<AppState>()
+    void loadState<AppState>(zusammenfuehren)
       .then((loaded) => hydrate(loaded))
       .catch(() => hydrate(null))
       .finally(() => setReady(true));

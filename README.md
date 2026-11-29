@@ -1498,12 +1498,37 @@ Richtungen: Schreiben scheitert → der Streifen steht da; Schreiben geht → er
 steht nicht da. Eine Warnung, die immer da ist, ist keine Warnung. Gegen den
 alten Stand gehalten fallen drei seiner fünf Zusicherungen.
 
-**Was hier noch fehlt:** Die Notspur beim Ausblenden schreibt den *ganzen*
-Stand synchron nach localStorage – bei einem Haushalt mit Belegen passt das
-dort nicht hinein, also ist diese Notspur schon länger tot. Sie müsste schlank
-werden (ohne Bilder) und beim Laden mit der regulären Ablage zusammengeführt
-werden. Das ist der empfindlichste Code der App und bekommt einen eigenen
-Durchgang.
+#### Die Notspur beim Schließen
+
+IndexedDB schreibt asynchron. Wird der Tab weggewischt, während das Sichern
+noch läuft, ist die letzte Änderung weg. Dafür legt die App beim Ausblenden
+zusätzlich einen synchronen Spiegel in localStorage ab.
+
+Dieser Spiegel war der *ganze* Stand – samt Belegbildern, je bis zu einem
+halben Megabyte. localStorage fasst fünf bis zehn Megabyte. Ab einer Handvoll
+Belege scheiterte das Schreiben, der Fehler wurde geschluckt, und die Notspur
+tat nichts mehr. Bemerkt hat das niemand, weil sie nur in dem einen Augenblick
+gebraucht wird, in dem man nicht hinsieht.
+
+| | vorher | jetzt |
+| --- | --- | --- |
+| Inhalt des Spiegels | ganzer Stand mit Bildern | Stand ohne Bilder (Belege, Papierkorb, persönliches Bild) – wenige kB |
+| beim Laden | Spiegel *ersetzt* die Ablage | Spiegel gewinnt, die Bilder kommen aus der Ablage dazu |
+| danach | Spiegel bleibt liegen, bis zufällig etwas geändert wird | zusammengeführter Stand wird gleich regulär abgelegt, Spiegel ist weg |
+| Spiegel passt nicht | älterer Spiegel bleibt liegen und gewinnt beim nächsten Start | älterer Spiegel wird entfernt |
+
+Bilder ändern sich praktisch nie in der letzten Viertelsekunde vor dem
+Schließen; was sich ändert, sind Häkchen, Titel und Zeiten. Ein Bild wird über
+die Beleg-Id gesucht, auch im Papierkorb – wer gerade einen Beleg gelöscht
+hat, findet ihn dort samt Bild. Nur ein Beleg, der in genau dieser Spanne
+*angelegt* wurde, hat sein Bild nie in der Ablage gehabt; er fällt weg, die
+Ausgabe bleibt gebucht.
+
+Geprüft wird das im Browser (`pruefungen/notspur.mjs`) mit 20 Belegen à ½ MB:
+Aufgabe anlegen, IndexedDB kommt nicht mehr zum Schreiben, neu öffnen – die
+Aufgabe ist da, alle Bilder auch. Gegen den alten Stand fällt die Aufgabe weg.
+Die Logik selbst steht in `src/domain/notspur.ts` und hat eigene
+Einheitentests.
 
 ### Ein Sync-Fehler, den man sieht
 

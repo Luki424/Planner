@@ -25,6 +25,10 @@ const LOCAL_KEY = 'planner:state';
  * localStorage schreibt synchron und ist damit vor dem Abbau der Seite fertig.
  * Der Spiegel wird nach jedem erfolgreichen regulären Schreibvorgang gelöscht –
  * existiert er beim Start, ist er zwangsläufig der jüngere Stand.
+ *
+ * Was hineingeht, entscheidet der Aufrufer: Der App-Stand kommt ohne Bilder
+ * (`domain/notspur.ts`), sonst passt er bei einem Haushalt mit Belegen nicht
+ * in localStorage – und genau daran war diese Notspur lange tot.
  */
 const MIRROR_KEY = 'planner:mirror';
 
@@ -141,7 +145,13 @@ export function saveStateSync(state: unknown): void {
   try {
     localStorage.setItem(MIRROR_KEY, JSON.stringify(state));
   } catch {
-    // Kein Speicherplatz oder gesperrt – dann bleibt es beim regulären Weg.
+    /*
+     * Kein Platz oder gesperrt – dann bleibt es beim regulären Weg. Ein
+     * älterer Spiegel darf dann aber nicht liegen bleiben: Er gälte beim
+     * nächsten Start als der jüngere Stand und überschriebe, was der
+     * reguläre Weg inzwischen angelegt hat.
+     */
+    clearMirror();
   }
 }
 
@@ -162,13 +172,29 @@ function clearMirror(): void {
   }
 }
 
-export async function loadState<T>(): Promise<T | null> {
-  const kind = await resolveBackend();
-
-  // Ein vorhandener Spiegel stammt aus einem abgebrochenen Schreibvorgang und
-  // ist damit neuer als alles, was regulär abgelegt wurde.
+/**
+ * Lädt den Stand.
+ *
+ * Ein vorhandener Spiegel stammt aus einem abgebrochenen Schreibvorgang und
+ * ist damit neuer als alles, was regulär abgelegt wurde. Weil er schlank
+ * ist, wird er mit dem regulären Stand zusammengeführt (`zusammen`), statt
+ * ihn zu ersetzen – sonst wären die Bilder weg.
+ */
+export async function loadState<T>(zusammen?: (spiegel: T, regulaer: T | null) => T): Promise<T | null> {
   const mirror = readMirror<T>();
-  if (mirror) return mirror;
+  const regulaer = await loadRegular<T>();
+  if (!mirror) return regulaer;
+  const stand = zusammen ? zusammen(mirror, regulaer) : mirror;
+  /*
+   * Gleich regulär ablegen. Sonst bliebe der Spiegel liegen, bis zufällig
+   * etwas geändert wird – und bis dahin hinge der Start an ihm.
+   */
+  void saveState(stand);
+  return stand;
+}
+
+async function loadRegular<T>(): Promise<T | null> {
+  const kind = await resolveBackend();
 
   if (kind === 'indexeddb') {
     try {
