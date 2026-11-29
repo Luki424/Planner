@@ -3,6 +3,8 @@ import { formatDateShort } from '../domain/dates';
 import { workdaysInRange } from '../domain/leave';
 import type { AppState, TripItemKind } from '../domain/types';
 import { formatEuro } from '../domain/voice';
+import { packlistenText } from '../domain/teilen';
+import { TeilenKnopf } from './TeilenKnopf';
 import {
   addTripItem,
   deleteTrip,
@@ -162,6 +164,10 @@ export function TripView({ state, tripId, onBack }: Props) {
           </div>
           <span className="muted small">gesamt geplant {formatEuro(budgetTotal)}</span>
         </div>
+      )}
+
+      {tab === 'packliste' && (
+        <TeilenKnopf titel={`Packliste ${trip.title}`} text={packlistenText(trip.title, items)} />
       )}
 
       <form

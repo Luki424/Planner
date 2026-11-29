@@ -456,3 +456,12 @@ code {
 .shopping-gang-wahl select {
   flex: 1;
 }
+
+/* --------------------------------------------------------- Liste teilen */
+
+.teilen-knopf {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

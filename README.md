@@ -446,6 +446,16 @@ den Laden statt hin und her.
 | Lieber wie eingetippt | der Knopf *Nach Gängen* schaltet die Sortierung ab – **nur auf diesem Gerät** |
 | Im Wagen | bleibt ungeteilt; dort sucht man nichts mehr |
 
+## Liste als Text teilen
+
+In der Einkaufsliste und in der Packliste einer Reise steht *Als Text teilen*.
+Am Handy öffnet sich das Teilen-Menü (WhatsApp, SMS, Notizen), am Rechner
+landet der Text in der Zwischenablage. Gedacht für alle, die den Planer nicht
+haben: „Bring bitte auf dem Rückweg mit …".
+
+Die Einkaufsliste enthält nur Offenes, mit Menge und Notiz. Die Packliste
+zeigt Offenes mit ☐ zuerst und Gepacktes mit ☑ danach.
+
 ## Richtwerte für Preise
 
 Das Preisgedächtnis kennt nur, was ihr schon einmal gekauft habt. Beim ersten

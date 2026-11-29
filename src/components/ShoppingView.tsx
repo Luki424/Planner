@@ -18,6 +18,8 @@ import { BookExpense } from './BookExpense';
 import { BudgetView } from './BudgetView';
 import { MealPlanView } from './MealPlanView';
 import { VoiceCapture } from './VoiceCapture';
+import { TeilenKnopf } from './TeilenKnopf';
+import { einkaufsText } from '../domain/teilen';
 
 type Props = {
   items: ShoppingItem[];
@@ -228,6 +230,7 @@ export function ShoppingView({
                 im Wagen: {formatEuro(allTotal - openTotal)} · gesamt {formatEuro(allTotal)}
               </span>
             )}
+            <TeilenKnopf titel="Einkaufsliste" text={einkaufsText(items)} />
           </div>
 
           <form
