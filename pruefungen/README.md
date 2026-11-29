@@ -30,6 +30,7 @@ node pruefungen/speicher-voll.mjs
 | `kalender-einlesen.mjs` | Kalender einlesen über Datei und über eingefügten Text |
 | `speicher-voll.mjs` | die Warnung, wenn der Browser nichts mehr speichert |
 | `abgleich.mjs` | verschobene und entfallene Termine beim erneuten Einlesen |
+| `grossansicht.mjs` | Großansicht am Handy (was verschwindet, was bleibt, Höhe der Zeitachse, Titel im Monat) und die aufklappbaren Abschnitte unter Mehr |
 | `doppelte.mjs` | doppelt eingelesene Termine aufräumen, und dass erneutes Einlesen keine neuen anlegt |
 
 `testdaten.mjs` hält den gemeinsamen Planer mit vollen Daten. Leere Ansichten

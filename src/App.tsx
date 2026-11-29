@@ -84,6 +84,8 @@ type View = 'day' | 'week' | 'todo' | 'shopping' | 'vacation' | 'settings';
 const PHOTO_KEY = 'planner:photo';
 const CAPTION_KEY = 'planner:caption';
 const WEEK_POOL_KEY = 'planner:wochenpool';
+/** Großansicht für Tag, Woche und Monat am Handy – bleibt auf dem Gerät. */
+const GROSS_KEY = 'planner:grossansicht';
 
 type Dialog =
   | { kind: 'task'; task: Task | null }
@@ -145,6 +147,29 @@ export default function App() {
    * Woche Höhe weg, und meistens will man dort nur schauen. Die Wahl bleibt
    * auf dem Gerät, damit man sie nicht bei jedem Besuch neu trifft.
    */
+  /*
+   * Die Großansicht am Handy. Über Tag, Woche und Monat standen Kopfzeile,
+   * Diktieren, Filter und Tageslast – zusammen gut 60 Prozent des
+   * Bildschirms, die Zeitachse bekam den Rest. In der Großansicht bleiben nur
+   * Blättern, das Umschalten und „+ Termin"; alles andere ist einen Tipp
+   * entfernt. Die Wahl bleibt auf dem Gerät.
+   */
+  const [grossWahl, setGrossWahl] = useState(() => {
+    try {
+      return localStorage.getItem(GROSS_KEY) === 'an';
+    } catch {
+      return false;
+    }
+  });
+  const grossUmschalten = () =>
+    setGrossWahl((alt) => {
+      try {
+        localStorage.setItem(GROSS_KEY, alt ? 'aus' : 'an');
+      } catch {
+        // ohne Ablage gilt die Wahl eben nur bis zum Schließen
+      }
+      return !alt;
+    });
   const [weekPoolOpen, setWeekPoolOpen] = useState(() => {
     try {
       return localStorage.getItem(WEEK_POOL_KEY) === 'offen';
@@ -265,6 +290,8 @@ export default function App() {
 
   const monatsansicht = view === 'week' && weekPane === 'monat';
   const bilanzansicht = view === 'week' && weekPane === 'bilanz';
+  // Die Bilanz hat keine Datumsleiste und damit keinen Knopf zum Zurückschalten.
+  const gross = compact && grossWahl && (view === 'day' || view === 'week') && !bilanzansicht;
 
   /** Ein Klick auf ‹ oder › springt um das, was gerade zu sehen ist. */
   const blaettern = useCallback(
@@ -494,7 +521,7 @@ export default function App() {
   return (
     <DragProvider onDrop={handleDrop}>
       {start}
-      <div className={`app${compact ? ' compact' : ''}`}>
+      <div className={`app${compact ? ' compact' : ''}${gross ? ' gross' : ''}`}>
         <header className="topbar">
           <div className="brand">
             <span className="logo" aria-hidden />
@@ -598,6 +625,26 @@ export default function App() {
                         : formatDateLong(date)}
                 </strong>
                 {date === today && <span className="badge">heute</span>}
+                {gross && (hiddenContexts.size > 0 || hiddenMembers.size > 0) && (
+                  <span className="badge leise" title="Ein Teil ist ausgeblendet">
+                    gefiltert
+                  </span>
+                )}
+                {compact && (
+                  <button
+                    className="icon-btn gross-schalter"
+                    onClick={grossUmschalten}
+                    aria-pressed={gross}
+                    aria-label={gross ? 'Großansicht verlassen' : 'Großansicht'}
+                    title={
+                      gross
+                        ? 'Kopfzeile, Diktieren und Filter wieder zeigen'
+                        : 'Kalender bildschirmfüllend zeigen'
+                    }
+                  >
+                    {gross ? '⤡' : '⤢'}
+                  </button>
+                )}
               </div>
             )}
 
@@ -679,7 +726,7 @@ export default function App() {
           </div>
         )}
 
-        {compact && view === 'day' && (
+        {compact && view === 'day' && !gross && (
           <div className="segmented" role="tablist">
             <button
               className={dayPane === 'plan' ? 'on' : ''}
@@ -703,8 +750,8 @@ export default function App() {
         <main className={`content view-${view}`}>
           {view === 'day' && (
             <>
-              {(!compact || dayPane === 'pool') && backlog}
-              {(!compact || dayPane === 'plan') && (
+              {(!compact || (dayPane === 'pool' && !gross)) && backlog}
+              {(!compact || dayPane === 'plan' || gross) && (
                 <div className="day-column">
                   <div className="day-toolbar">
                     <button

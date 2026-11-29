@@ -264,6 +264,14 @@ for (const geraet of GERAETE) {
       await page.waitForTimeout(350);
       const reiterName = reiter[t].replace(/\s+/g, ' ').trim();
 
+      // Unter „Mehr" liegt der Inhalt in zugeklappten Abschnitten – gemessen
+      // wird er aufgeklappt, sonst sähe der Rundgang nur die Kopfzeilen.
+      const aufklappen = page.locator('main button', { hasText: 'Alle aufklappen' });
+      if (await aufklappen.count()) {
+        await aufklappen.first().click();
+        await page.waitForTimeout(400);
+      }
+
       // Unteransichten: jede Umschaltleiste im Inhalt.
       const umschalter = page.locator('main [role="tablist"] button, main .segmented button');
       const anzahl = await umschalter.count();

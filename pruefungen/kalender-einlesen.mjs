@@ -19,7 +19,7 @@
  * Aufruf (Entwicklungsserver auf 5178): node pruefungen/kalender-einlesen.mjs
  */
 import { createRequire } from 'node:module';
-import { BROWSER, ZIEL } from './testdaten.mjs';
+import { BROWSER, ZIEL, oeffneAbschnitt } from './testdaten.mjs';
 
 const { chromium, devices } = await (async () => {
   const require = createRequire(import.meta.url);
@@ -84,6 +84,7 @@ await page.goto(ZIEL);
 await page.waitForSelector('.topbar');
 await page.waitForTimeout(1200);
 await page.click('.tabbar button:has-text("Mehr")');
+await oeffneAbschnitt(page, 'kalender');
 await page.waitForSelector('input[aria-label="Kalenderdatei"]', { state: 'attached' });
 
 /* ---------- 1. Filter ---------- */

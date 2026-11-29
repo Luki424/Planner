@@ -11,7 +11,7 @@
  *
  * Aufruf (Entwicklungsserver auf 5178): node pruefungen/abgleich.mjs
  */
-import { BROWSER, ZIEL, ladePlaywright, mitDaten } from './testdaten.mjs';
+import { BROWSER, ZIEL, ladePlaywright, mitDaten, oeffneAbschnitt } from './testdaten.mjs';
 
 const { chromium, devices } = await ladePlaywright();
 
@@ -111,6 +111,7 @@ async function seite() {
   await page.waitForSelector('.topbar');
   await page.waitForTimeout(1000);
   await page.click('.tabbar button:has-text("Mehr")');
+  await oeffneAbschnitt(page, 'kalender');
   await page.waitForTimeout(300);
   return { browser, page };
 }

@@ -12,7 +12,7 @@
  *
  * Aufruf (Entwicklungsserver auf 5178): node pruefungen/doppelte.mjs
  */
-import { BROWSER, ZIEL, ladePlaywright, mitDaten } from './testdaten.mjs';
+import { BROWSER, ZIEL, ladePlaywright, mitDaten, oeffneAbschnitt } from './testdaten.mjs';
 
 const { chromium, devices } = await ladePlaywright();
 
@@ -98,6 +98,7 @@ await page.goto(ZIEL);
 await page.waitForSelector('.topbar');
 await page.waitForTimeout(1000);
 await page.click('.tabbar button:has-text("Mehr")');
+await oeffneAbschnitt(page, 'kalender');
 await page.waitForTimeout(300);
 
 const gruppe = page.locator('.settings-group:has(h3:text-is("Kalender"))');
