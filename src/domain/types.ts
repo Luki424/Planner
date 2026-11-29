@@ -183,6 +183,11 @@ export type Settings = {
    */
   priceMemory: Record<string, PriceMemoryEntry>;
   /**
+   * Gang im Laden je Artikel, nach vereinheitlichtem Namen – nur dort, wo
+   * von Hand korrigiert wurde. Alles andere errät `domain/gaenge.ts`.
+   */
+  gangMemory: Record<string, string>;
+  /**
    * Persönliches Foto als Data-URL, gezeigt beim Start und in den
    * Einstellungen. Liegt bei den Einstellungen und wird damit im Haushalt
    * geteilt – absichtlich nicht im Programmcode, denn das Repository ist
