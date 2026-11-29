@@ -508,6 +508,30 @@ export default function App() {
     />
   );
 
+  /*
+   * Der Schalter für die Großansicht – hervorgehoben statt als graues
+   * Symbol: Ein „⤢" zwischen lauter gleich aussehenden Rahmenknöpfen wurde
+   * übersehen. Farbe und ein Wort sagen, dass es hier etwas umzuschalten gibt
+   * und was. Er steht neben „Diktieren", wo Platz ist; in der Großansicht,
+   * wo Diktieren fehlt, am Ende der Datumszeile.
+   */
+  const grossKnopf = (
+    <button
+      className="btn gross-schalter"
+      onClick={grossUmschalten}
+      aria-pressed={gross}
+      aria-label={gross ? 'Großansicht verlassen' : 'Großansicht'}
+      title={
+        gross
+          ? 'Kopfzeile, Diktieren und Filter wieder zeigen'
+          : 'Kalender bildschirmfüllend zeigen'
+      }
+    >
+      <span aria-hidden="true">{gross ? '⤡' : '⤢'}</span>
+      <span className="gross-wort">{gross ? 'Normal' : 'Großansicht'}</span>
+    </button>
+  );
+
   const start = startVisible ? (
     <StartScreen
       photo={ready ? state.settings.personalPhoto : startPhoto.photo}
@@ -598,6 +622,7 @@ export default function App() {
               onAccept={acceptVoice}
               label={view === 'todo' ? 'Erledigung diktieren' : 'Termin oder Aufgabe diktieren'}
             />
+            {compact && !gross && view !== 'todo' && !bilanzansicht && grossKnopf}
             {/*
               In der Bilanz gibt es nichts zu blättern – der Zeitraum wird
               dort gewählt, und „KW 32" wäre schlicht falsch.
@@ -630,21 +655,7 @@ export default function App() {
                     gefiltert
                   </span>
                 )}
-                {compact && (
-                  <button
-                    className="icon-btn gross-schalter"
-                    onClick={grossUmschalten}
-                    aria-pressed={gross}
-                    aria-label={gross ? 'Großansicht verlassen' : 'Großansicht'}
-                    title={
-                      gross
-                        ? 'Kopfzeile, Diktieren und Filter wieder zeigen'
-                        : 'Kalender bildschirmfüllend zeigen'
-                    }
-                  >
-                    {gross ? '⤡' : '⤢'}
-                  </button>
-                )}
+                {gross && grossKnopf}
               </div>
             )}
 

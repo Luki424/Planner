@@ -5649,6 +5649,26 @@ button.budget-bar-name {
  */
 .gross-schalter {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: var(--sp-3);
+  border-color: var(--accent-ui);
+  background: var(--accent-ui);
+  color: var(--on-accent);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.gross-schalter > span:first-child {
+  font-size: 1.2em;
+  line-height: 1;
+}
+
+/* In der Großansicht als Umriss: an, aber nicht mehr das Wichtigste auf dem Bildschirm. */
+.app.gross .gross-schalter {
+  background: var(--bg-elev);
+  color: var(--accent-ui);
 }
 
 .badge.leise {
@@ -5905,4 +5925,39 @@ button.budget-bar-name {
   .abschnitt-pfeil {
     transition: none;
   }
+}
+
+/*
+ * Auf schmalen Handys passt „Normal" in der Großansicht nicht mehr neben
+ * „Nov 2026" – dann bleibt das Zeichen, weiterhin farbig umrandet.
+ */
+@media (max-width: 400px) {
+  .app.gross .gross-wort {
+    display: none;
+  }
+}
+
+.app.gross .date-nav > * {
+  flex: none;
+}
+
+.app.gross .date-nav .current-date {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 340px) {
+  .app.gross .date-nav .btn.ghost {
+    padding-inline: var(--sp-2);
+  }
+}
+
+.app.gross .date-nav .badge.leise {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
