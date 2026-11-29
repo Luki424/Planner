@@ -1,3 +1,4 @@
+import { aenderung, aendertEtwas } from '../../domain/geaendert';
 import { seriesOccursOn } from '../../domain/recurrence';
 import { findFreeSlot } from '../../domain/scheduling';
 import type { Block, Context, ID, Series, Task, TaskList } from '../../domain/types';
@@ -41,7 +42,11 @@ export function addTask(input: NewTaskInput): Task {
 export function updateTask(id: ID, patch: Partial<Task>) {
   set((s) => ({
     ...s,
-    tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)),
+    tasks: s.tasks.map((t) =>
+      t.id === id
+        ? { ...t, ...patch, ...(aendertEtwas(t, patch) ? aenderung(wer, 'geaendert') : {}) }
+        : t,
+    ),
   }));
 }
 
@@ -51,8 +56,13 @@ export function toggleTask(id: ID) {
     tasks: s.tasks.map((t) =>
       t.id === id
         ? t.status === 'done'
-          ? { ...t, status: 'open', completedAt: null }
-          : { ...t, status: 'done', completedAt: new Date().toISOString() }
+          ? { ...t, status: 'open', completedAt: null, ...aenderung(wer, 'geaendert') }
+          : {
+              ...t,
+              status: 'done',
+              completedAt: new Date().toISOString(),
+              ...aenderung(wer, 'erledigt'),
+            }
         : t,
     ),
   }));
@@ -203,7 +213,13 @@ export function addFixedBlock(input: {
 export function updateBlock(id: ID, patch: Partial<Block>) {
   set((s) => ({
     ...s,
-    blocks: s.blocks.map((b) => (b.id === id ? { ...b, ...patch } : b)),
+    blocks: s.blocks.map((b) => {
+      if (b.id !== id) return b;
+      if (!aendertEtwas(b, patch)) return { ...b, ...patch };
+      const zeit = ['date', 'startMin', 'durationMin', 'allDay'] as const;
+      const verschoben = zeit.some((k) => k in patch && patch[k] !== b[k]);
+      return { ...b, ...patch, ...aenderung(wer, verschoben ? 'verschoben' : 'geaendert') };
+    }),
   }));
 }
 

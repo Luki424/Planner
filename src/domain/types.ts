@@ -64,6 +64,8 @@ export type Task = {
    * niemand „eingetragen", und ein Hinweis darauf wäre Lärm.
    */
   createdBy?: string | null;
+  /** Letzte Änderung von Hand – siehe `domain/geaendert.ts`. */
+  geaendert?: import('./geaendert').Aenderung;
   /** Kommentare nach Kennung – siehe `domain/kommentare.ts`. */
   kommentare?: import('./kommentare').Kommentare;
 };
@@ -111,6 +113,8 @@ export type Block = {
   createdAt?: string;
   /** Wer ihn angelegt hat; wie bei der Aufgabe nur bei Handeinträgen gesetzt. */
   createdBy?: string | null;
+  /** Letzte Änderung von Hand – siehe `domain/geaendert.ts`. */
+  geaendert?: import('./geaendert').Aenderung;
   /**
    * Kommentare am festen Termin. Hängt der Block an einer Aufgabe, stehen
    * sie dort – wie die Notizen.
@@ -165,6 +169,8 @@ export type ShoppingItem = {
   doneAt: string | null;
   /** Anzeigename der Person, die den Eintrag erfasst hat – nur bei geteilter Liste. */
   createdBy: string | null;
+  /** Letzte Änderung von Hand, etwa „gekauft" – siehe `domain/geaendert.ts`. */
+  geaendert?: import('./geaendert').Aenderung;
 };
 
 /**
