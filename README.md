@@ -622,6 +622,22 @@ dieser Unterschied macht die Schätzungen mit der Zeit besser.
 | Ausgabe ohne Zuordnung | zählt als gemeinsam |
 | Verlauf | sechs Monate; ein Klick auf einen Monat öffnet ihn |
 
+### Ausgleich
+
+Wer hat mehr ausgelegt? Unter den Ausgaben steht, wer wem wie viel gibt –
+„Svenja gibt Lukas 36,05 €" – und daneben *Erledigt*, wenn das Geld geflossen
+ist. Gerechnet wird über alle einzeln erfassten Ausgaben, nicht nur über den
+gezeigten Monat.
+
+| Fall | Verhalten |
+| --- | --- |
+| Eine Person hat bezahlt | sie bekommt den Anteil der anderen zurück; jede Ausgabe gilt für alle gleich |
+| Beide stehen als Zahler da | jeder hat seine Hälfte bezahlt – nichts offen |
+| Niemand angegeben | aus der gemeinsamen Kasse, zählt nicht |
+| Feste Kosten (Miete, Strom) | zählen nicht – die sind meist per Dauerauftrag geregelt und würden den Ausgleich jeden Monat um Hunderte Euro verschieben |
+| *Erledigt* getippt | als Zahlung festgehalten; versehentlich? Unter *Bisherige Ausgleiche* zurücknehmen |
+| Nur eine Person angelegt | kein Ausgleich |
+
 ### Belege
 
 Zu jeder Ausgabe lässt sich der Bon fotografieren – beim Buchen des Wagens

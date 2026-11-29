@@ -43,6 +43,7 @@ export function initialState(): AppState {
       capacityMin: 8 * 60,
       priceMemory: {},
       gangMemory: {},
+      ausgleiche: {},
       personalPhoto: null,
       personalCaption: '',
       bundesland: 'NW',
@@ -114,6 +115,7 @@ export function hydrate(loaded: AppState | null) {
         // Aus älteren Ständen fehlen diese Felder noch.
         priceMemory: loaded.settings?.priceMemory ?? {},
         gangMemory: loaded.settings?.gangMemory ?? {},
+        ausgleiche: loaded.settings?.ausgleiche ?? {},
         personalPhoto: loaded.settings?.personalPhoto ?? null,
         personalCaption: loaded.settings?.personalCaption ?? '',
         bundesland: loaded.settings?.bundesland ?? 'NW',
@@ -207,6 +209,7 @@ export function applyRemoteSettings(settings: Settings) {
       ...settings,
       priceMemory: settings.priceMemory ?? {},
       gangMemory: settings.gangMemory ?? {},
+      ausgleiche: settings.ausgleiche ?? {},
       personalPhoto: settings.personalPhoto ?? null,
       personalCaption: settings.personalCaption ?? '',
       bundesland: settings.bundesland ?? 'NW',
