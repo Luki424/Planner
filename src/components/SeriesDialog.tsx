@@ -43,6 +43,7 @@ export function SeriesDialog({ series, contexts, members, defaultContextId, onCl
   );
   const [autoTime, setAutoTime] = useState(formatTime(series?.autoScheduleMin ?? 9 * 60));
   const [memberIds, setMemberIds] = useState(series ? memberIdsOf(series) : []);
+  const [wechsel, setWechsel] = useState(Boolean(series?.wechsel));
 
   const autoValue = parseTime(autoTime);
   const patternValid = type !== 'weekly' || weekdays.length > 0;
@@ -72,6 +73,7 @@ export function SeriesDialog({ series, contexts, members, defaultContextId, onCl
       endDate: endDate || null,
       autoScheduleMin: allDay ? null : autoSchedule ? autoValue : null,
       memberIds,
+      wechsel: wechsel && memberIds.length > 1,
     };
     if (series) updateSeries(series.id, payload);
     else addSeries(payload);
@@ -254,6 +256,12 @@ export function SeriesDialog({ series, contexts, members, defaultContextId, onCl
         )}
 
         <MemberPicker members={members} value={memberIds} onChange={setMemberIds} />
+        {memberIds.length > 1 && (
+          <label className="check-field">
+            <input type="checkbox" checked={wechsel} onChange={(e) => setWechsel(e.target.checked)} />
+            <span>Im Wechsel – jedes Mal ist nur eine Person dran, reihum</span>
+          </label>
+        )}
 
         <label className="field">
           <span>Notizen</span>
