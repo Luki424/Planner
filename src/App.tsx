@@ -1,30 +1,25 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Backlog } from './components/Backlog';
-import { MemberDots } from './components/MemberPicker';
-import { BlockDialog } from './components/BlockDialog';
-import { DayTimeline } from './components/DayTimeline';
-import { Modal } from './components/Modal';
-import { SeriesDialog } from './components/SeriesDialog';
-import { BucketView } from './components/BucketView';
-import { SeriesView } from './components/SeriesView';
 import { SettingsView } from './components/SettingsView';
 import { StartScreen } from './components/StartScreen';
-import { TodoView } from './components/TodoView';
-import { BalanceView } from './components/BalanceView';
 import { AssistantView } from './components/AssistantView';
 import { AssistantBubble } from './components/AssistantBubble';
 import { SearchOverlay } from './components/SearchOverlay';
 import { ShoppingView, type ShoppingKarte } from './components/ShoppingView';
-import { SyncBar, SyncError } from './components/SyncBar';
-import { TaskDialog } from './components/TaskDialog';
+import { SyncError } from './components/SyncBar';
 import { TripView } from './components/TripView';
 import { UndoBar } from './components/UndoBar';
 import { ReminderBar } from './components/ReminderBar';
 import { UpdateBanner } from './components/UpdateBanner';
 import { VacationView } from './components/VacationView';
 import { VoiceCapture } from './components/VoiceCapture';
-import { MonthView } from './components/MonthView';
-import { WeekView } from './components/WeekView';
+import { type Dialog, type TodoPane, type View, type WeekPane } from './app/typen';
+import { Kopfleiste } from './app/Kopfleiste';
+import { Tagesansicht } from './app/Tagesansicht';
+import { Wochenreiter } from './app/Wochenreiter';
+import { Listenreiter } from './app/Listenreiter';
+import { Tableiste } from './app/Tableiste';
+import { Dialoge } from './app/Dialoge';
 import {
   addDays,
   formatDateLong,
@@ -35,19 +30,16 @@ import {
   weekDates,
 } from './domain/dates';
 import {
-  KIND_ICONS,
-  describeLead,
-  describeOccurrence,
   dueNotices,
   occurrencesOn,
 } from './domain/anniversaries';
 import { holidayMap, type Bundesland } from './domain/holidays';
 import { monthGrid, monthLabel, monthLabelShort, shiftMonthByDate } from './domain/month';
 import { nextChoice } from './domain/theme';
-import { ABSENCE_LABELS, absencesOn } from './domain/leave';
+import { absencesOn } from './domain/leave';
 import { blockMemberIds, matchesMembers, memberIdsOf } from './domain/people';
 import { clamp, plannedMinutes, snap } from './domain/scheduling';
-import type { AppState, Block, ID, Series, Task } from './domain/types';
+import type { AppState, ID, Task } from './domain/types';
 import type { Parsed } from './domain/voice';
 import { type DragPayload, type DropTarget } from './hooks/dragContext';
 import { DragProvider } from './hooks/useDragDrop';
@@ -70,7 +62,6 @@ import {
   flushPersistence,
   hydrate,
   materializeSeries,
-  rolloverOpenTasks,
   scheduleTask,
   setTrashAuthor,
   unscheduleTask,
@@ -79,36 +70,12 @@ import {
   useAppState,
 } from './storage/store';
 
-type View = 'day' | 'week' | 'todo' | 'shopping' | 'vacation' | 'settings';
-
 /** Synchron lesbare Kopie für den Startbildschirm. */
 const PHOTO_KEY = 'planner:photo';
 const CAPTION_KEY = 'planner:caption';
 const WEEK_POOL_KEY = 'planner:wochenpool';
 /** Großansicht für Tag, Woche und Monat am Handy – bleibt auf dem Gerät. */
 const GROSS_KEY = 'planner:grossansicht';
-
-type Dialog =
-  | { kind: 'task'; task: Task | null }
-  /*
-   * `date` ist die Ausnahme, nicht die Regel: Normalerweise gilt der Tag, den
-   * die App gerade zeigt. In Woche und Monat tippt man aber auf einen anderen
-   * Tag als den betrachteten – und ohne diese Angabe landete der Termin am
-   * falschen Datum.
-   */
-  | { kind: 'block'; block: Block | null; startMin: number; date?: string }
-  | { kind: 'series'; series: Series | null }
-  | { kind: 'help' }
-  | null;
-
-const TABS: Array<[View, string, string]> = [
-  ['day', 'Tag', '📅'],
-  ['week', 'Woche', '🗓️'],
-  ['todo', 'Liste', '📋'],
-  ['shopping', 'Einkauf', '🛒'],
-  ['vacation', 'Urlaub', '🌴'],
-  ['settings', 'Mehr', '⚙️'],
-];
 
 export default function App() {
   const state = useAppState();
@@ -124,13 +91,13 @@ export default function App() {
    * Serien sind wiederkehrende Aufgaben und gehören deshalb zur Aufgabenliste,
    * nicht in einen eigenen Reiter – so bleibt die Navigation bei sechs Punkten.
    */
-  const [todoPane, setTodoPane] = useState<'offen' | 'serien' | 'bucket'>('offen');
+  const [todoPane, setTodoPane] = useState<TodoPane>('offen');
   /*
    * Woche und Monat sind dieselbe Frage in zwei Auflösungen und teilen sich
    * deshalb einen Reiter. Ein siebter Punkt in der Navigationsleiste wäre am
    * Handy nur noch 59 px breit.
    */
-  const [weekPane, setWeekPane] = useState<'woche' | 'monat' | 'bilanz'>('woche');
+  const [weekPane, setWeekPane] = useState<WeekPane>('woche');
   const [shoppingKarte, setShoppingKarte] = useState<ShoppingKarte>('liste');
   const [sucheOffen, setSucheOffen] = useState(false);
   const [assistentOffen, setAssistentOffen] = useState(false);
@@ -547,62 +514,16 @@ export default function App() {
     <DragProvider onDrop={handleDrop}>
       {start}
       <div className={`app${compact ? ' compact' : ''}${gross ? ' gross' : ''}`}>
-        <header className="topbar">
-          <div className="brand">
-            <span className="logo" aria-hidden />
-            <h1>Tagesplaner</h1>
-          </div>
-
-          {!compact && (
-            <nav className="tabs" aria-label="Ansicht">
-              {TABS.map(([key, label]) => (
-                <button
-                  key={key}
-                  className={`tab${view === key ? ' on' : ''}`}
-                  onClick={() => setView(key)}
-                >
-                  {label}
-                  {key === 'shopping' && openShopping > 0 && (
-                    <span className="tab-badge">{openShopping}</span>
-                  )}
-                </button>
-              ))}
-            </nav>
-          )}
-
-          <div className="topbar-right">
-            {/*
-              Der Suchknopf steht auch am Handy in der Kopfzeile: Suchen ist
-              kein Ort, sondern ein Weg – ein eigener Reiter wäre falsch.
-            */}
-            <button
-              className="icon-btn"
-              onClick={() => setSucheOffen(true)}
-              title="Suchen (/)"
-              aria-label="Suchen"
-            >
-              🔍
-            </button>
-            <SyncBar sync={sync} compact={compact} />
-            <button
-              className="icon-btn theme-toggle"
-              onClick={() => theme.setChoice(nextChoice(theme.choice, theme.mode === 'light'))}
-              title={`Umschalten auf ${theme.mode === 'dark' ? 'hell' : 'dunkel'}`}
-              aria-label={`Erscheinungsbild umschalten, gerade ${
-                theme.mode === 'dark' ? 'dunkel' : 'hell'
-              }`}
-            >
-              {theme.mode === 'dark' ? '☀' : '☾'}
-            </button>
-            <button
-              className="btn ghost"
-              onClick={() => setDialog({ kind: 'help' })}
-              title="Kurzhilfe"
-            >
-              ?
-            </button>
-          </div>
-        </header>
+        <Kopfleiste
+          compact={compact}
+          view={view}
+          setView={setView}
+          openShopping={openShopping}
+          setSucheOffen={setSucheOffen}
+          sync={sync}
+          theme={theme}
+          setDialog={setDialog}
+        />
 
         {/*
           Ein Sync-Fehler steht über allem, in jeder Ansicht. Er kann bedeuten,
@@ -761,221 +682,45 @@ export default function App() {
 
         <main className={`content view-${view}`}>
           {view === 'day' && (
-            <>
-              {(!compact || (dayPane === 'pool' && !gross)) && backlog}
-              {(!compact || dayPane === 'plan' || gross) && (
-                <div className="day-column">
-                  <div className="day-toolbar">
-                    <button
-                      className="btn"
-                      onClick={() =>
-                        setDialog({
-                          kind: 'block',
-                          block: null,
-                          startMin: state.settings.dayStartMin + 180,
-                        })
-                      }
-                    >
-                      + Termin
-                    </button>
-                    {rolloverCount > 0 && (
-                      <button
-                        className="btn ghost"
-                        title="Nicht erledigte Aufgaben vom Vortag auf diesen Tag ziehen"
-                        onClick={() => rolloverOpenTasks(yesterday, date)}
-                      >
-                        {rolloverCount} vom Vortag
-                      </button>
-                    )}
-                    <span className="spacer" />
-                    <span className="muted small hide-narrow">
-                      Am Griff ziehen · Doppelklick legt einen Termin an
-                    </span>
-                  </div>
-                  {(dayHoliday || dayAbsences.length > 0 || dayAnniversaries.length > 0) && (
-                    <div className="day-notice">
-                      {dayHoliday && <span className="notice-tag holiday">{dayHoliday}</span>}
-                      {dayAnniversaries.map((o) => (
-                        <span key={o.anniversary.id} className="notice-tag anniversary">
-                          <span aria-hidden="true">{KIND_ICONS[o.anniversary.kind]}</span>
-                          {describeOccurrence(o)}
-                          {o.inDays > 0 && <em> · {describeLead(o.inDays)}</em>}
-                          <MemberDots memberIds={o.anniversary.memberIds} members={state.members} />
-                        </span>
-                      ))}
-                      {dayAbsences.map((absence) => {
-                        const member = state.members.find((m) => m.id === absence.memberId);
-                        return (
-                          <span
-                            key={absence.id}
-                            className="notice-tag"
-                            style={{ '--accent': member?.color } as React.CSSProperties}
-                          >
-                            <span className="dot" />
-                            {member?.name}: {ABSENCE_LABELS[absence.kind]}
-                          </span>
-                        );
-                      })}
-                    </div>
-                  )}
-                  <DayTimeline
-                    date={date}
-                    today={today}
-                    blocks={visibleBlocks.filter((b) => b.date === date)}
-                    tasks={state.tasks}
-                    contexts={state.contexts}
-                    members={state.members}
-                    activeContexts={activeContexts}
-                    settings={state.settings}
-                    onEditBlock={(block) =>
-                      setDialog({ kind: 'block', block, startMin: block.startMin })
-                    }
-                    onEditTask={(task) => setDialog({ kind: 'task', task })}
-                    onNewBlockAt={(startMin) => setDialog({ kind: 'block', block: null, startMin })}
-                  />
-                </div>
-              )}
-            </>
+            <Tagesansicht
+              compact={compact}
+              dayPane={dayPane}
+              gross={gross}
+              backlog={backlog}
+              setDialog={setDialog}
+              state={state}
+              rolloverCount={rolloverCount}
+              yesterday={yesterday}
+              date={date}
+              dayHoliday={dayHoliday}
+              dayAbsences={dayAbsences}
+              dayAnniversaries={dayAnniversaries}
+              today={today}
+              visibleBlocks={visibleBlocks}
+              activeContexts={activeContexts}
+            />
           )}
 
           {view === 'week' && (
-            <>
-              {/*
-                Kein Aufgabenpool daneben – weder im Monat noch in der Woche.
-                Er belegte 370 der 1440 Pixel, und was blieb, teilten sich
-                sieben Spalten: für den Titel eines Termins waren es am Ende
-                75 Pixel. „Zahnarzttermin Dr. Berger" ist darin bei keiner
-                Schriftgröße lesbar. Ohne ihn hat jede Spalte 186 statt 135.
-                Eingeplant wird im Tag und auf der Liste; ein Klick auf den
-                Wochentag führt dorthin.
-              */}
-              <div className={`week-wrap${monatsansicht || bilanzansicht ? ' is-month' : ''}`}>
-                <div className="segmented inline week-tabs" role="tablist">
-                  <button
-                    className={weekPane === 'woche' ? 'on' : ''}
-                    role="tab"
-                    aria-selected={weekPane === 'woche'}
-                    onClick={() => setWeekPane('woche')}
-                  >
-                    Woche
-                  </button>
-                  <button
-                    className={weekPane === 'monat' ? 'on' : ''}
-                    role="tab"
-                    aria-selected={weekPane === 'monat'}
-                    onClick={() => setWeekPane('monat')}
-                  >
-                    Monat
-                  </button>
-                  {/*
-                    Dritte Karte: dieselbe Frage in noch gröberer Auflösung –
-                    nicht „was steht an", sondern „wohin ging die Zeit".
-                  */}
-                  <button
-                    className={weekPane === 'bilanz' ? 'on' : ''}
-                    role="tab"
-                    aria-selected={weekPane === 'bilanz'}
-                    onClick={() => setWeekPane('bilanz')}
-                  >
-                    Bilanz
-                  </button>
-                </div>
-
-                {/*
-                  Nur in der Woche: dort zieht man Aufgaben auf einen Tag.
-                  Im Monat gibt es keine Ablagefläche dafür.
-                */}
-                {!monatsansicht && !bilanzansicht && (
-                  <button
-                    className="btn ghost week-pool-toggle"
-                    aria-expanded={weekPoolOpen}
-                    onClick={() => setWeekPoolOpen((offen) => !offen)}
-                  >
-                    {weekPoolOpen ? '▴' : '▾'} Aufgabenpool
-                    {!weekPoolOpen && pool.length > 0 && (
-                      <span className="chip-count">{pool.length}</span>
-                    )}
-                  </button>
-                )}
-
-                {!monatsansicht && !bilanzansicht && weekPoolOpen && (
-                  <Backlog
-                    tasks={pool}
-                    contexts={state.contexts}
-                    members={state.members}
-                    activeContexts={activeContexts}
-                    targetDate={date}
-                    today={today}
-                    variant="strip"
-                    onEditTask={(task) => setDialog({ kind: 'task', task })}
-                    onNewTask={() => setDialog({ kind: 'task', task: null })}
-                  />
-                )}
-
-                {bilanzansicht ? (
-                  <BalanceView
-                    state={state}
-                    blocks={visibleBlocks}
-                    today={today}
-                    activeContexts={activeContexts}
-                  />
-                ) : monatsansicht ? (
-                  <MonthView
-                    state={state}
-                    blocks={visibleBlocks}
-                    anchorDate={date}
-                    today={today}
-                    activeContexts={activeContexts}
-                    holidays={holidays}
-                    // Am Handy ist ein Feld rund 55 px breit; mehr als zwei
-                    // Zeilen wären dort nur noch Streifen.
-                    maxPerDay={compact ? 2 : 4}
-                    onOpenDay={(d) => {
-                      setDate(d);
-                      setView('day');
-                    }}
-                    onOpenWeek={(d) => {
-                      setDate(d);
-                      setWeekPane('woche');
-                    }}
-                    onNewOn={(d) =>
-                      setDialog({
-                        kind: 'block',
-                        block: null,
-                        startMin: state.settings.dayStartMin + 180,
-                        date: d,
-                      })
-                    }
-                  />
-                ) : (
-                  <WeekView
-                    state={state}
-                    blocks={visibleBlocks}
-                    anchorDate={date}
-                    today={today}
-                    activeContexts={activeContexts}
-                    holidays={holidays}
-                    onOpenDay={(d) => {
-                      setDate(d);
-                      setView('day');
-                    }}
-                    onNewOn={(d) =>
-                      setDialog({
-                        kind: 'block',
-                        block: null,
-                        startMin: state.settings.dayStartMin + 180,
-                        date: d,
-                      })
-                    }
-                    compact={compact}
-                    onEditTask={(task) => setDialog({ kind: 'task', task })}
-                    onEditBlock={(block) =>
-                      setDialog({ kind: 'block', block, startMin: block.startMin })
-                    }
-                  />
-                )}
-              </div>
-            </>
+            <Wochenreiter
+              monatsansicht={monatsansicht}
+              bilanzansicht={bilanzansicht}
+              weekPane={weekPane}
+              setWeekPane={setWeekPane}
+              weekPoolOpen={weekPoolOpen}
+              setWeekPoolOpen={setWeekPoolOpen}
+              pool={pool}
+              state={state}
+              activeContexts={activeContexts}
+              date={date}
+              today={today}
+              setDialog={setDialog}
+              visibleBlocks={visibleBlocks}
+              holidays={holidays}
+              compact={compact}
+              setDate={setDate}
+              setView={setView}
+            />
           )}
 
           {view === 'vacation' &&
@@ -1013,81 +758,26 @@ export default function App() {
           )}
 
           {view === 'todo' && (
-            <>
-              <div className="segmented inline todo-tabs" role="tablist">
-                <button
-                  className={todoPane === 'offen' ? 'on' : ''}
-                  role="tab"
-                  aria-selected={todoPane === 'offen'}
-                  onClick={() => setTodoPane('offen')}
-                >
-                  Zu erledigen
-                </button>
-                <button
-                  className={todoPane === 'serien' ? 'on' : ''}
-                  role="tab"
-                  aria-selected={todoPane === 'serien'}
-                  onClick={() => setTodoPane('serien')}
-                >
-                  Wiederkehrend
-                </button>
-                {/*
-                  Die Bucketlist steht hier und nicht als eigener Reiter: Sie
-                  gehört zu den Listen, und die untere Leiste trägt schon sechs
-                  Einträge – ein siebter macht sie auf einem Handy unbrauchbar.
-                */}
-                <button
-                  className={todoPane === 'bucket' ? 'on' : ''}
-                  role="tab"
-                  aria-selected={todoPane === 'bucket'}
-                  onClick={() => setTodoPane('bucket')}
-                >
-                  Bucketlist
-                </button>
-              </div>
-              {todoPane === 'offen' && (
-                <TodoView
-                  state={state}
-                  today={today}
-                  activeContexts={activeContexts}
-                  targetDate={date}
-                  onEditTask={(task) => setDialog({ kind: 'task', task })}
-                />
-              )}
-              {todoPane === 'serien' && (
-                <SeriesView
-                  series={state.series}
-                  contexts={state.contexts}
-                  onEdit={(series) => setDialog({ kind: 'series', series })}
-                  onNew={() => setDialog({ kind: 'series', series: null })}
-                />
-              )}
-              {todoPane === 'bucket' && <BucketView items={state.bucket} members={state.members} />}
-            </>
+            <Listenreiter
+              todoPane={todoPane}
+              setTodoPane={setTodoPane}
+              state={state}
+              today={today}
+              activeContexts={activeContexts}
+              date={date}
+              setDialog={setDialog}
+            />
           )}
 
           {view === 'settings' && <SettingsView state={state} sync={sync} theme={theme} />}
         </main>
 
         {compact && (
-          <nav className="tabbar" aria-label="Ansicht">
-            {TABS.map(([key, label, icon]) => (
-              <button
-                key={key}
-                className={view === key ? 'on' : ''}
-                onClick={() => setView(key)}
-                aria-current={view === key}
-              >
-                <span className="tabbar-icon" aria-hidden>
-                  {icon}
-                </span>
-                {label}
-                {key === 'shopping' && openShopping > 0 && (
-                  <span className="tab-badge">{openShopping}</span>
-                )}
-              </button>
-            ))}
-          </nav>
+          <Tableiste
+            view={view}
+            setView={setView}
+            openShopping={openShopping}
+          />
         )}
 
         <UpdateBanner update={update} />
@@ -1133,70 +823,13 @@ export default function App() {
 
         <ReminderBar state={state} today={today} />
 
-        {dialog?.kind === 'task' && (
-          <TaskDialog
-            task={dialog.task}
-            contexts={state.contexts}
-            members={state.members}
-            defaultContextId={defaultContextId}
-            defaultDueDate={null}
-            onClose={() => setDialog(null)}
-          />
-        )}
-        {dialog?.kind === 'block' && (
-          <BlockDialog
-            block={dialog.block}
-            date={dialog.date ?? date}
-            startMin={dialog.startMin}
-            contexts={state.contexts}
-            members={state.members}
-            tasks={state.tasks}
-            defaultContextId={defaultContextId}
-            onClose={() => setDialog(null)}
-          />
-        )}
-        {dialog?.kind === 'series' && (
-          <SeriesDialog
-            series={dialog.series}
-            contexts={state.contexts}
-            members={state.members}
-            defaultContextId={defaultContextId}
-            onClose={() => setDialog(null)}
-          />
-        )}
-        {dialog?.kind === 'help' && (
-          <Modal title="Kurzhilfe" onClose={() => setDialog(null)}>
-            <ul className="help-list">
-              <li>
-                <b>Einplanen:</b> Aufgabe am Griff (⠿) auf die Zeitachse ziehen – das geht mit Maus
-                und Finger. Oder „Einplanen" tippen, dann sucht der Planer die nächste freie Lücke.
-              </li>
-              <li>
-                <b>Verschieben:</b> Blöcke am linken Griff ziehen; am unteren Rand ziehen ändert die
-                Dauer.
-              </li>
-              <li>
-                <b>Sprache:</b> 🎤 antippen und sprechen – „morgen um 15 Uhr Zahnarzt" wird zum
-                Termin, „zwei Liter Milch und Brot für 3 Euro" landet auf der Einkaufsliste. Vor dem
-                Übernehmen siehst du, was verstanden wurde.
-              </li>
-              <li>
-                <b>Zurück in den Pool:</b> ↩ am Block, oder den Block auf den Pool ziehen.
-              </li>
-              <li>
-                <b>Assistent:</b> 💬 antippen und fragen – „was steht Donnerstag an" oder „Zahnarzt
-                am Dienstag um zehn". Eingetragen wird erst, wenn du den Vorschlag bestätigst. Der
-                Zugang wird einmal unter „Mehr" eingerichtet und bleibt auf diesem Gerät.
-              </li>
-              <li>
-                <b>Tastatur:</b> <kbd>←</kbd>/<kbd>→</kbd> blättern, <kbd>t</kbd> heute,{' '}
-                <kbd>d</kbd> Tag, <kbd>w</kbd> Woche, <kbd>m</kbd> Monat, <kbd>l</kbd> Liste,{' '}
-                <kbd>e</kbd> Einkauf, <kbd>n</kbd> neue Aufgabe, <kbd>/</kbd> suchen, <kbd>k</kbd>{' '}
-                fragen.
-              </li>
-            </ul>
-          </Modal>
-        )}
+        <Dialoge
+          dialog={dialog}
+          state={state}
+          defaultContextId={defaultContextId}
+          setDialog={setDialog}
+          date={date}
+        />
       </div>
     </DragProvider>
   );
