@@ -396,6 +396,16 @@ Beides kommt ohne Schweben aus – auf einem Handy gibt es das nicht.
 | Termin anlegen | „frei" bzw. der Streifen unter den Terminen | der Fußstreifen der Zelle |
 | am Handy | die ganze Tageskarte | der Fußstreifen |
 
+## Liste als Text teilen
+
+In der Einkaufsliste und in der Packliste einer Reise steht *Als Text teilen*.
+Am Handy öffnet sich das Teilen-Menü (WhatsApp, SMS, Notizen), am Rechner
+landet der Text in der Zwischenablage. Gedacht für alle, die den Planer nicht
+haben: „Bring bitte auf dem Rückweg mit …".
+
+Die Einkaufsliste enthält nur Offenes, mit Menge und Notiz. Die Packliste
+zeigt Offenes mit ☐ zuerst und Gepacktes mit ☑ danach.
+
 ## Richtwerte für Preise
 
 Das Preisgedächtnis kennt nur, was ihr schon einmal gekauft habt. Beim ersten
