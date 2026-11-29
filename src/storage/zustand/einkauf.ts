@@ -1,3 +1,5 @@
+import { aenderung, aendertEtwas } from '../../domain/geaendert';
+import { merkeGang, type GangId } from '../../domain/gaenge';
 import { rememberPrice } from '../../domain/prices';
 import type { ID, ShoppingItem } from '../../domain/types';
 import { newId, set, inDenPapierkorb, sammle, wer } from './kern';
@@ -46,7 +48,11 @@ export function addShoppingItems(inputs: NewShoppingInput[]): ShoppingItem[] {
 
 export function updateShoppingItem(id: ID, patch: Partial<ShoppingItem>) {
   set((s) => {
-    const shopping = s.shopping.map((item) => (item.id === id ? { ...item, ...patch } : item));
+    const shopping = s.shopping.map((item) =>
+      item.id === id
+        ? { ...item, ...patch, ...(aendertEtwas(item, patch) ? aenderung(wer, 'geaendert') : {}) }
+        : item,
+    );
     const changed = shopping.find((item) => item.id === id);
     const learned =
       changed && changed.estimatedCents !== null
@@ -61,14 +67,28 @@ export function updateShoppingItem(id: ID, patch: Partial<ShoppingItem>) {
   });
 }
 
+/**
+ * Ordnet einen Artikel einem Gang zu. Gemerkt wird je Artikel, nicht je
+ * Eintrag: Wer „Hafermilch" einmal zu den Getränken legt, findet sie dort
+ * auch beim nächsten Einkauf – und die andere Person ebenso.
+ */
+export function setShoppingGang(name: string, gang: GangId) {
+  set((s) => {
+    const gangMemory = merkeGang(s.settings.gangMemory, name, gang);
+    return gangMemory === s.settings.gangMemory
+      ? s
+      : { ...s, settings: { ...s.settings, gangMemory } };
+  });
+}
+
 export function toggleShoppingItem(id: ID) {
   set((s) => ({
     ...s,
     shopping: s.shopping.map((item) =>
       item.id === id
         ? item.done
-          ? { ...item, done: false, doneAt: null }
-          : { ...item, done: true, doneAt: new Date().toISOString() }
+          ? { ...item, done: false, doneAt: null, ...aenderung(wer, 'geaendert') }
+          : { ...item, done: true, doneAt: new Date().toISOString(), ...aenderung(wer, 'gekauft') }
         : item,
     ),
   }));

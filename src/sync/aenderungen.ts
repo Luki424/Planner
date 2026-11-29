@@ -34,14 +34,15 @@ export function schluessel(vorgang: Schreibvorgang): string {
  * eine Ebene tiefer verglichen: Kauft Svenja Milch und Luki gleichzeitig
  * Brot, sollen beide Preise im Gedächtnis landen, nicht nur einer.
  */
-const TIEFER_VERGLICHEN = new Set(['priceMemory']);
+const TIEFER_VERGLICHEN = new Set(['priceMemory', 'gangMemory', 'ausgleiche']);
 
 /**
  * Felder an Einträgen, die ebenfalls eine Ebene tiefer verglichen werden:
- * Hakt Svenja eine Teilaufgabe ab, während Luki eine andere abhakt, sollen
- * beide Häkchen bleiben.
+ * Schreiben beide gleichzeitig einen Kommentar an denselben Termin, oder hakt
+ * Svenja eine Teilaufgabe ab, während Luki eine andere abhakt, sollen beide
+ * Änderungen ankommen.
  */
-const TIEFER_IM_EINTRAG = new Set(['teilaufgaben']);
+const TIEFER_IM_EINTRAG = new Set(['kommentare', 'teilaufgaben']);
 
 export function schreibvorgaenge(vorher: AppState, nachher: AppState): Schreibvorgang[] {
   const vorgaenge: Schreibvorgang[] = [];

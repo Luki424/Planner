@@ -64,6 +64,8 @@ export {
   changeRecurringAmount,
   endRecurringExpense,
   deleteRecurringExpense,
+  addAusgleich,
+  deleteAusgleich,
 } from './zustand/kasse';
 export {
   addRecipe,
@@ -90,6 +92,7 @@ export {
   toggleShoppingItem,
   deleteShoppingItem,
   clearDoneShoppingItems,
+  setShoppingGang,
 } from './zustand/einkauf';
 export {
   updateSettings,
@@ -138,3 +141,4 @@ export {
   deleteTeilaufgabe,
   neueTeilaufgabe,
 } from './zustand/aufgaben';
+export { type KommentarZiel, addKommentar, deleteKommentar } from './zustand/kommentare';

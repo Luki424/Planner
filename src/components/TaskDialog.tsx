@@ -14,6 +14,7 @@ import {
 import { geordnet, type Teilaufgaben } from '../domain/teilaufgaben';
 import { TeilaufgabenListe } from './TeilaufgabenListe';
 import { DurationSelect } from './DurationSelect';
+import { Kommentare } from './Kommentare';
 import { MemberPicker } from './MemberPicker';
 import { Modal } from './Modal';
 
@@ -189,6 +190,8 @@ export function TaskDialog({
         )}
         <button type="submit" hidden />
       </form>
+      {/* Erst nach dem Anlegen: Ein Kommentar braucht etwas, woran er hängt. */}
+      {task && <Kommentare ziel={{ sammlung: 'tasks', id: task.id }} />}
     </Modal>
   );
 }
