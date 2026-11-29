@@ -16,6 +16,7 @@
  * Aufruf (Entwicklungsserver auf 5178): node pruefungen/zeitachse.mjs
  */
 import { createRequire } from 'node:module';
+import { BROWSER, ZIEL } from './testdaten.mjs';
 
 const { chromium, devices } = await (async () => {
   const require = createRequire(import.meta.url);
@@ -33,10 +34,6 @@ const { chromium, devices } = await (async () => {
   }
   throw new Error('Playwright nicht gefunden. Setze PLAYWRIGHT_PACKAGE.');
 })();
-
-const ZIEL = process.env.PLANER_URL ?? 'http://localhost:5178/';
-const BROWSER =
-  process.env.PLAYWRIGHT_CHROMIUM ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 
 let fehler = 0;
 const pruefe = (titel, ok, detail = '') => {

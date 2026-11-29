@@ -299,21 +299,33 @@ export function CalendarSettings({ state, wartetAufHaushalt = false }: Props) {
       {fehler && <p className="hint warn">{fehler}</p>}
       {meldung && <p className="hint">{meldung}</p>}
 
-      {doppelte.length > 0 && (
-        <div className="doppelte">
-          <p className="hint warn">
-            {anzahl(doppelte.length, 'eingelesener Termin steht', 'eingelesene Termine stehen')}{' '}
-            doppelt im Plan – gleicher Termin, gleicher Tag, gleiche Zeit. Beim Entfernen bleibt
-            jeweils einer stehen; die übrigen liegen danach im Papierkorb.
+      {/*
+        Immer sichtbar, auch ohne Doppel: Sonst lässt sich am Handy nicht
+        unterscheiden, ob es keine gibt oder ob die neue Fassung noch gar
+        nicht geladen ist.
+      */}
+      <div className="doppelte">
+        {doppelte.length > 0 ? (
+          <>
+            <p className="hint warn">
+              {anzahl(doppelte.length, 'eingelesener Termin steht', 'eingelesene Termine stehen')}{' '}
+              doppelt im Plan – gleicher Titel, gleicher Tag, gleiche Zeit. Beim Entfernen bleibt
+              jeweils einer stehen; die übrigen liegen danach im Papierkorb.
+            </p>
+            <div className="button-row">
+              <span className="spacer" />
+              <button className="btn primary" onClick={doppelteEntfernen}>
+                {doppelte.length === 1 ? 'Doppel entfernen' : `${doppelte.length} Doppel entfernen`}
+              </button>
+            </div>
+          </>
+        ) : (
+          <p className="muted small">
+            Doppelte Termine: keine gefunden. Als doppelt gilt ein eingelesener Termin, wenn am
+            selben Tag zur selben Zeit schon einer mit gleichem Titel steht.
           </p>
-          <div className="button-row">
-            <span className="spacer" />
-            <button className="btn primary" onClick={doppelteEntfernen}>
-              {doppelte.length === 1 ? 'Doppel entfernen' : `${doppelte.length} Doppel entfernen`}
-            </button>
-          </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {vorschau && (
         <div className="ics-preview">
