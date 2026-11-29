@@ -19,7 +19,7 @@ verwechseln lässt. Wie warm sie wirklich sind, wird nachgerechnet: siehe
 ## Inhalt
 
 - **Loslegen:** [Starten](#starten) · [Ansichten](#ansichten) · [Am Handy](#am-handy) · [Tastatur](#tastatur)
-- **Planen:** [Suchen](#suchen) · [Assistent](#assistent) · [Erinnerungen](#erinnerungen) · [Zu erledigen](#zu-erledigen) · [Bucketlist](#bucketlist) · [Monat](#monat) · [Kalenderwoche](#kalenderwoche) · [Bilanz](#bilanz--wo-geht-die-zeit-hin) · [Ganztägig](#ganztägig) · [Jahrestage](#geburtstage-und-jahrestage) · [Wer macht was](#wer-macht-was) · [Urlaub](#urlaub)
+- **Planen:** [Suchen](#suchen) · [Assistent](#assistent) · [Erinnerungen](#erinnerungen) · [Zu erledigen](#zu-erledigen) · [Bucketlist](#bucketlist) · [Monat](#monat) · [Kalenderwoche](#kalenderwoche) · [Bilanz](#bilanz--wo-geht-die-zeit-hin) · [Ganztägig](#ganztägig) · [Jahrestage](#geburtstage-und-jahrestage) · [Wer macht was](#wer-macht-was) · [Kommentare](#kommentare) · [Urlaub](#urlaub)
 - **Haushalt:** [Einkauf und Richtwerte](#richtwerte-für-preise) · [Haushaltskasse](#haushaltskasse) · [Essensplan](#essensplan) · [Wo seid ihr](#wo-seid-ihr)
 - **Termine von außen:** [Kalender](#kalender) · [Spracheingabe](#spracheingabe)
 - **Daten:** [Papierkorb](#papierkorb) · [Gemeinsame Nutzung](#gemeinsame-nutzung) · [Wenn etwas schiefgeht](#wenn-etwas-schiefgeht) · [Ohne Netz](#ohne-netz)
@@ -567,6 +567,22 @@ Drei Regeln, die das Verhalten bestimmen:
 
 Ein geteilter Termin zählt bei beiden voll in die Auslastung: Die Zeit ist bei
 beiden weg.
+
+## Kommentare
+
+An jeder Aufgabe und jedem festen Termin lässt sich etwas dazuschreiben:
+„Ich hol die Kinder, du bringst sie", „Tisch ist auf 19 Uhr reserviert".
+Die Abstimmung bleibt so beim Termin, statt im Messenger zu versinken.
+
+| Fall | Verhalten |
+| --- | --- |
+| Wo | unten im Dialog der Aufgabe bzw. des Termins; Enter schickt ab |
+| Aufgabe im Tagesplan | Kommentare hängen an der Aufgabe, wie die Notizen – im Tag und in der Liste dieselben |
+| Am Eintrag | „💬 2" hinter dem Titel, im Tag wie in der Liste |
+| Vom anderen | erscheint im Hinweis oben („Svenja hat … eingetragen: 1 Kommentar") und führt zum Eintrag |
+| Löschen | nur die eigenen; was der andere gesagt hat, bleibt |
+| Beide schreiben gleichzeitig | beide Kommentare kommen an – jeder wird einzeln abgeglichen |
+| Neue Aufgabe | erst speichern, dann kommentieren |
 
 ## Haushaltskasse
 

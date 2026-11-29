@@ -64,6 +64,8 @@ export type Task = {
    * niemand „eingetragen", und ein Hinweis darauf wäre Lärm.
    */
   createdBy?: string | null;
+  /** Kommentare nach Kennung – siehe `domain/kommentare.ts`. */
+  kommentare?: import('./kommentare').Kommentare;
 };
 
 /**
@@ -109,6 +111,11 @@ export type Block = {
   createdAt?: string;
   /** Wer ihn angelegt hat; wie bei der Aufgabe nur bei Handeinträgen gesetzt. */
   createdBy?: string | null;
+  /**
+   * Kommentare am festen Termin. Hängt der Block an einer Aufgabe, stehen
+   * sie dort – wie die Notizen.
+   */
+  kommentare?: import('./kommentare').Kommentare;
 };
 
 export type RecurrencePattern =
