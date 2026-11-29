@@ -64,6 +64,8 @@ export type Task = {
    * niemand „eingetragen", und ein Hinweis darauf wäre Lärm.
    */
   createdBy?: string | null;
+  /** Letzte Änderung von Hand – siehe `domain/geaendert.ts`. */
+  geaendert?: import('./geaendert').Aenderung;
 };
 
 /**
@@ -109,6 +111,8 @@ export type Block = {
   createdAt?: string;
   /** Wer ihn angelegt hat; wie bei der Aufgabe nur bei Handeinträgen gesetzt. */
   createdBy?: string | null;
+  /** Letzte Änderung von Hand – siehe `domain/geaendert.ts`. */
+  geaendert?: import('./geaendert').Aenderung;
 };
 
 export type RecurrencePattern =
@@ -158,6 +162,8 @@ export type ShoppingItem = {
   doneAt: string | null;
   /** Anzeigename der Person, die den Eintrag erfasst hat – nur bei geteilter Liste. */
   createdBy: string | null;
+  /** Letzte Änderung von Hand, etwa „gekauft" – siehe `domain/geaendert.ts`. */
+  geaendert?: import('./geaendert').Aenderung;
 };
 
 /**

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { geaendertVomAnderen } from '../domain/geaendert';
 import { anzahlText, neuVomAnderen, seitText } from '../domain/neuVomAnderen';
 import type { AppState } from '../domain/types';
 
@@ -52,7 +53,8 @@ export function NeuVomAnderen({
   }, [ich, seit]);
 
   const personen = neuVomAnderen(state, ich, seit);
-  if (!seit || personen.length === 0) return null;
+  const geaendert = geaendertVomAnderen(state, ich, seit);
+  if (!seit || personen.length + geaendert.length === 0) return null;
 
   const gesehen = () => {
     const jetzt = new Date().toISOString();
@@ -75,6 +77,31 @@ export function NeuVomAnderen({
           return (
             <p key={p.name}>
               <strong>{p.name}</strong> hat {seitText(seit, new Date())} eingetragen:{' '}
+              {teile.map((t, i) => (
+                <span key={t.text}>
+                  {i > 0 && ' · '}
+                  <button className="link" onClick={() => onOpen(t.ziel)}>
+                    {t.text}
+                  </button>
+                </span>
+              ))}
+            </p>
+          );
+        })}
+        {geaendert.map((p) => {
+          const teile: Array<{ text: string; ziel: NeuZiel }> = [];
+          const tag: NeuZiel = p.ersterTag ? { view: 'day', date: p.ersterTag } : { view: 'todo' };
+          if (p.gekauft) teile.push({ text: `${p.gekauft} gekauft`, ziel: { view: 'shopping' } });
+          if (p.erledigt) teile.push({ text: `${p.erledigt} erledigt`, ziel: { view: 'todo' } });
+          if (p.verschoben)
+            teile.push({
+              text: `${anzahlText(p.verschoben, 'Termin', 'Termine')} verschoben`,
+              ziel: tag,
+            });
+          if (p.geaendert) teile.push({ text: `${p.geaendert} geändert`, ziel: tag });
+          return (
+            <p key={`g-${p.name}`}>
+              <strong>{p.name}</strong> {seitText(seit, new Date())}:{' '}
               {teile.map((t, i) => (
                 <span key={t.text}>
                   {i > 0 && ' · '}

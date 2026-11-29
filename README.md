@@ -989,6 +989,26 @@ darin sind nicht selbstverständlich:
   wartet auf eine Mail, die nie kommt – darum steht der Hinweis auf die
   Schreibweise direkt in der Bestätigung.
 
+### Was der andere getan hat
+
+Oben über jeder Ansicht steht, was die andere Person seit eurem letzten
+Blick getan hat – bis man *Gesehen* tippt. Der Stichtag liegt je Gerät.
+
+> **Svenja** hat seit gestern 18:40 eingetragen: 3 Einkäufe · 1 Termin
+> **Svenja** seit gestern 18:40: 4 gekauft · 1 erledigt · 1 Termin verschoben
+
+| Fall | Verhalten |
+| --- | --- |
+| Neu | Einkäufe, Aufgaben und feste Termine, die sie von Hand angelegt hat |
+| Gekauft, erledigt | abgehakt auf der Einkaufsliste bzw. bei den Aufgaben |
+| Verschoben | Tag, Uhrzeit oder Dauer eines Termins geändert |
+| Geändert | alles andere: Titel, Menge, Zuständigkeit … |
+| Angelegt *und* geändert | zählt nur als neu |
+| Ein Tipp | führt hin: zur Einkaufsliste, zu den Aufgaben oder auf den frühesten betroffenen Tag |
+| Ohne Anmeldung | nichts – es gibt keinen anderen |
+
+Gemerkt wird nur die letzte Änderung je Eintrag, kein Verlauf.
+
 ## Wo seid ihr
 
 „Wo bist du gerade?" – der zuletzt gemeldete Standort der anderen Person,

@@ -1,3 +1,4 @@
+import { aenderung, aendertEtwas } from '../../domain/geaendert';
 import { rememberPrice } from '../../domain/prices';
 import type { ID, ShoppingItem } from '../../domain/types';
 import { newId, set, inDenPapierkorb, sammle, wer } from './kern';
@@ -46,7 +47,11 @@ export function addShoppingItems(inputs: NewShoppingInput[]): ShoppingItem[] {
 
 export function updateShoppingItem(id: ID, patch: Partial<ShoppingItem>) {
   set((s) => {
-    const shopping = s.shopping.map((item) => (item.id === id ? { ...item, ...patch } : item));
+    const shopping = s.shopping.map((item) =>
+      item.id === id
+        ? { ...item, ...patch, ...(aendertEtwas(item, patch) ? aenderung(wer, 'geaendert') : {}) }
+        : item,
+    );
     const changed = shopping.find((item) => item.id === id);
     const learned =
       changed && changed.estimatedCents !== null
@@ -67,8 +72,8 @@ export function toggleShoppingItem(id: ID) {
     shopping: s.shopping.map((item) =>
       item.id === id
         ? item.done
-          ? { ...item, done: false, doneAt: null }
-          : { ...item, done: true, doneAt: new Date().toISOString() }
+          ? { ...item, done: false, doneAt: null, ...aenderung(wer, 'geaendert') }
+          : { ...item, done: true, doneAt: new Date().toISOString(), ...aenderung(wer, 'gekauft') }
         : item,
     ),
   }));
