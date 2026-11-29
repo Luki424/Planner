@@ -147,6 +147,11 @@ export type Series = {
   skipped: string[];
   /** Wer zuständig ist; wird auf jede erzeugte Aufgabe übertragen. */
   memberIds: ID[];
+  /**
+   * Im Wechsel: Statt allen Zuständigen bekommt jedes Mal nur eine Person die
+   * Aufgabe, reihum in der Reihenfolge von `memberIds`. Siehe `wechselFuer`.
+   */
+  wechsel?: boolean;
 };
 
 /**

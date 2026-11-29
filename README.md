@@ -601,6 +601,21 @@ Drei Regeln, die das Verhalten bestimmen:
 Ein geteilter Termin zählt bei beiden voll in die Auslastung: Die Zeit ist bei
 beiden weg.
 
+
+### Hausarbeit im Wechsel
+
+Eine Serie mit zwei Zuständigen lässt sich auf **im Wechsel** stellen:
+Müll rausbringen diese Woche Lukas, nächste Svenja. Jede Fälligkeit bekommt
+dann genau eine Person, reihum in der Reihenfolge, in der ihr gewählt habt.
+
+| Fall | Verhalten |
+| --- | --- |
+| Wer dran ist | ergibt sich aus dem Kalender, nicht aus dem, was schon erzeugt wurde – beide Geräte kommen auf dieselbe Person |
+| Termin übersprungen | die Reihe läuft weiter, als hätte er stattgefunden; sonst wäre zweimal hintereinander dieselbe dran |
+| Mehrmals pro Woche (Mo und Do) | gewechselt wird bei jeder Fälligkeit |
+| Einschalten oder Personen ändern | gilt ab heute, auch für schon erzeugte offene Aufgaben |
+| Unter *Wiederkehrend* | „🔁 im Wechsel · als Nächstes Svenja (Di.)" und wer in den letzten acht Wochen wie oft erledigt hat |
+
 ## Kommentare
 
 An jeder Aufgabe und jedem festen Termin lässt sich etwas dazuschreiben:

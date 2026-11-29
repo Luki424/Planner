@@ -1,5 +1,6 @@
+import { today as todayISO } from '../../domain/dates';
 import { aenderung, aendertEtwas } from '../../domain/geaendert';
-import { seriesOccursOn } from '../../domain/recurrence';
+import { seriesOccursOn, zustaendigAm } from '../../domain/recurrence';
 import { findFreeSlot } from '../../domain/scheduling';
 import type { Block, Context, ID, Series, Task, TaskList } from '../../domain/types';
 import { newId, state, hydrated, set, byName, inDenPapierkorb, sammle, wer } from './kern';
@@ -302,10 +303,28 @@ export function addSeries(input: NewSeriesInput): Series {
 }
 
 export function updateSeries(id: ID, patch: Partial<Series>) {
-  set((s) => ({
-    ...s,
-    series: s.series.map((x) => (x.id === id ? { ...x, ...patch } : x)),
-  }));
+  set((s) => {
+    const series = s.series.map((x) => (x.id === id ? { ...x, ...patch } : x));
+    if (!('memberIds' in patch) && !('wechsel' in patch)) return { ...s, series };
+    /*
+     * Wer zuständig ist, gilt ab heute neu – auch für die schon erzeugten,
+     * noch offenen Aufgaben der kommenden Tage. Sonst stünde nach dem
+     * Einschalten von „im Wechsel" die ganze sichtbare Woche noch bei beiden.
+     */
+    const neu = series.find((x) => x.id === id);
+    const heute = todayISO();
+    return {
+      ...s,
+      series,
+      tasks: neu
+        ? s.tasks.map((t) =>
+            t.seriesId === id && t.status === 'open' && t.seriesDate && t.seriesDate >= heute
+              ? { ...t, memberIds: zustaendigAm(neu, t.seriesDate) }
+              : t,
+          )
+        : s.tasks,
+    };
+  });
 }
 
 /** Löscht eine Serie. Bereits erzeugte, noch offene Aufgaben verschwinden mit. */
@@ -353,7 +372,7 @@ export function materializeSeries(dates: string[]) {
         dueDate: date,
         seriesId: series.id,
         seriesDate: date,
-        memberIds: series.memberIds ?? [],
+        memberIds: zustaendigAm(series, date),
       };
       newTasks.push(task);
       existing.add(`${series.id}|${date}`);
