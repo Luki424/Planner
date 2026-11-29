@@ -52,6 +52,22 @@ const tab = async (t) => {
 await tab('Tag');
 const vorher = await hoehe('.timeline');
 pruefe('ohne Großansicht: Kopfzeile da', await sichtbar('.topbar'));
+const knopf = await page.locator('.gross-schalter').evaluate((e) => {
+  const st = getComputedStyle(e);
+  const mic = document.querySelector('.mic')?.getBoundingClientRect();
+  const b = e.getBoundingClientRect();
+  return {
+    text: e.innerText.replace(/\s+/g, ' ').trim(),
+    gefuellt:
+      st.backgroundColor === getComputedStyle(document.querySelector('.mic')).backgroundColor,
+    nebenMikro: !!mic && Math.abs(mic.top - b.top) < 20,
+  };
+});
+pruefe(
+  'der Schalter ist hervorgehoben und beschriftet, neben „Diktieren"',
+  knopf.text.includes('Großansicht') && knopf.gefuellt && knopf.nebenMikro,
+  JSON.stringify(knopf),
+);
 
 await page.click('.gross-schalter');
 await page.waitForTimeout(400);
