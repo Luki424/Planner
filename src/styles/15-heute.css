@@ -1,0 +1,66 @@
+/* ------------------------------------------------ Heute */
+
+/* Dieselbe Bauart wie der Hinweis „neu vom anderen" darüber, damit zwei
+   Karten übereinander nicht wie zwei verschiedene Apps aussehen. */
+.heute-karte {
+  position: relative;
+  flex: none;
+  margin: var(--sp-3) var(--sp-5) 0;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-ui);
+  border-radius: var(--r-sm);
+}
+
+.heute-kopf {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  padding-right: 88px;
+}
+
+.heute-kopf h2 {
+  margin: 0;
+  font-size: var(--fs-lg, 1.1rem);
+}
+
+.heute-zeilen {
+  list-style: none;
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.heute-zeilen li {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: baseline;
+  min-width: 0;
+}
+
+.heute-zeilen .link {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.heute-icon {
+  flex: none;
+  width: 1.4em;
+  text-align: center;
+}
+
+.heute-weg {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+}
+
+@media (max-width: 860px) {
+  .heute-karte {
+    margin: var(--sp-3) var(--sp-3) 0;
+  }
+}
