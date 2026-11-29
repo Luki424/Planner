@@ -64,6 +64,8 @@ export {
   changeRecurringAmount,
   endRecurringExpense,
   deleteRecurringExpense,
+  addAusgleich,
+  deleteAusgleich,
 } from './zustand/kasse';
 export {
   addRecipe,

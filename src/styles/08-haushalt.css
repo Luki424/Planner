@@ -637,3 +637,35 @@ button.budget-bar-name {
   font-size: var(--fs-md);
   line-height: 1;
 }
+
+/* ------------------------------------------------ Ausgleich */
+
+.ausgleich-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.ausgleich-liste li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.ausgleich-betrag {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.ausgleich-liste.verlauf {
+  margin-top: var(--sp-2);
+}
+
+.ausgleich-quitt {
+  margin: 0;
+}

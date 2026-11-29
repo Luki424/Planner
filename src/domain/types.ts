@@ -183,6 +183,13 @@ export type Settings = {
    */
   priceMemory: Record<string, PriceMemoryEntry>;
   /**
+   * Ausgleichszahlungen zwischen den Personen, nach Kennung. Liegt bei den
+   * Einstellungen wie das Preisgedächtnis: wenige Einträge, keine eigene
+   * Sammlung nötig, und eine Ebene tiefer abgeglichen, damit zwei
+   * gleichzeitige Einträge sich nicht überschreiben. Siehe `domain/ausgleich.ts`.
+   */
+  ausgleiche?: Record<string, import('./ausgleich').Ausgleich>;
+  /**
    * Persönliches Foto als Data-URL, gezeigt beim Start und in den
    * Einstellungen. Liegt bei den Einstellungen und wird damit im Haushalt
    * geteilt – absichtlich nicht im Programmcode, denn das Repository ist
