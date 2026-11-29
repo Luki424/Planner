@@ -1,0 +1,35 @@
+/* ------------------------------------------------ Geteilt */
+
+.geteilt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.geteilt-text {
+  margin: 0;
+  max-height: 30vh;
+  overflow: auto;
+  padding: var(--sp-2) var(--sp-3);
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--bg-elev-2);
+  border-radius: var(--r-sm);
+}
+
+.geteilt-url {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.geteilt-wahl {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+.geteilt-wahl .field {
+  width: 100%;
+}
