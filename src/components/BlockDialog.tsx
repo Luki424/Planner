@@ -6,6 +6,7 @@ import { addFixedBlock, deleteBlock, updateBlock } from '../storage/store';
 import { dateiname, terminAlsKalenderdatei, uebergabeText } from '../domain/uebergabe';
 import { geheAnKalender } from '../storage/kalenderabgabe';
 import { ladeVorlauf } from '../storage/geraet';
+import { Kommentare } from './Kommentare';
 import { MemberPicker } from './MemberPicker';
 import { Modal } from './Modal';
 
@@ -206,6 +207,12 @@ export function BlockDialog({
         {!valid && <p className="hint warn">Bitte Zeiten als HH:MM angeben, Ende nach Beginn.</p>}
         <button type="submit" hidden />
       </form>
+      {/* Am Aufgabenblock gehören Kommentare zur Aufgabe – wie die Notizen. */}
+      {block && (
+        <Kommentare
+          ziel={task ? { sammlung: 'tasks', id: task.id } : { sammlung: 'blocks', id: block.id }}
+        />
+      )}
     </Modal>
   );
 }

@@ -14,6 +14,7 @@ import {
   updateTask,
   updateTaskList,
 } from '../storage/store';
+import { KommentarZahl } from './KommentarZahl';
 import { MemberDots } from './MemberPicker';
 
 type Props = {
@@ -389,7 +390,10 @@ function TodoRow({
         onClick={() => toggleTask(task.id)}
       />
       <button className="todo-main" onClick={onEdit} title={task.title}>
-        <span className="todo-title">{task.title}</span>
+        <span className="todo-title">
+          {task.title}
+          <KommentarZahl k={task.kommentare} />
+        </span>
         <span className="task-meta">
           <span className="dot" />
           {context?.name}
