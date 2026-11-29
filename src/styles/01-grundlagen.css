@@ -1,0 +1,363 @@
+/*
+ * Farbwelt, abgeleitet aus dem Hochzeitsfoto der Allee: Laubgrün im Schatten,
+ * warmes Sonnenlicht, heller Kiesweg, dunkle Rinde.
+ *
+ * Die Neutraltöne sind bewusst warm statt blaugrau – ein kühles Grau neben
+ * einem sonnigen Foto sieht aus wie zwei verschiedene Programme. Der Akzent
+ * ist das gedämpfte Grün des Schattens unter den Bäumen; es steht weit genug
+ * von den Signalfarben und vom Bereichsgrün "Privat" entfernt, um nicht mit
+ * ihnen verwechselt zu werden.
+ *
+ * Alle Farben liegen in diesen Tokens – Komponenten greifen nie direkt in
+ * einen Theme-Block. Reihenfolge: erst das Standard-Theme, dann die
+ * Systemeinstellung, zuletzt ein ausdrücklich gesetztes data-theme. So gewinnt
+ * eine bewusste Auswahl in beide Richtungen gegen die Systemvorgabe.
+ */
+
+:root,
+:root[data-theme='dark'] {
+  /*
+   * Nachts: warmes Dunkelbraun statt Olivschwarz.
+   *
+   * Vorher lagen die Grundtöne bei Farbwinkel 70–80° – das ist Oliv, und
+   * neben dem sonnigen Foto sah es aus, als sei der Bildschirm schmutzig.
+   * Jetzt liegen sie bei etwa 30°, in der Familie von Umbra und Ton. Der
+   * Unterschied ist klein in Zahlen und deutlich im Eindruck: Die Flächen
+   * wirken wie Papier im Lampenlicht, nicht wie Metall im Schatten.
+   */
+  --bg: #17130f;
+  --bg-elev: #201b15;
+  --bg-elev-2: #2a241d;
+  --border: #3b332a;
+  /* Für Linien innerhalb einer Fläche: sichtbar, aber ohne den Blick zu fangen. */
+  --border-soft: rgb(255 246 232 / 8%);
+  --text: #efe9de;
+  --text-dim: #a79b8b;
+  --accent-ui: #5aa48d;
+  /*
+   * Text auf einer Akzentfläche. Im Dunkelmodus ist der Akzent aufgehellt,
+   * damit er sich vom dunklen Grund abhebt – weiße Schrift darauf kam
+   * nachgemessen nur auf 3,04:1. Dunkle Schrift erreicht 6,27:1.
+   */
+  --on-accent: #17130f;
+  --accent-soft: #1f2d26;
+  --danger: #e36b58;
+  --warn: #dca13f;
+  --ok: #6cc08b;
+  --shadow: 0 8px 28px rgb(0 0 0 / 48%);
+  /*
+   * Tiefe im Dunkeln kommt nicht vom Schlagschatten – auf dunklem Grund ist
+   * er unsichtbar –, sondern von einer hauchdünnen Lichtkante oben. Die
+   * Karte sieht aus, als fiele Licht von vorn darauf.
+   */
+  --lift: inset 0 1px 0 rgb(255 246 232 / 5%);
+  color-scheme: dark;
+}
+
+/*
+ * Maße.
+ *
+ * Vorher standen hier 21 Schriftgrößen zwischen 9,5 und 34 px und 25
+ * Abstände – 7, 9, 11, 13, 17 und 23 px dicht nebeneinander. Jede für sich
+ * war begründet, zusammen ergaben sie kein Bild: nichts lag auf einer Linie,
+ * und jeder neue Baustein brachte den nächsten Zwischenwert mit.
+ *
+ * Jetzt ein Vierer-Rhythmus für Abstände und eine Schriftskala im Verhältnis
+ * 1,125 um die Grundgröße 17 px. Zwölf Pixel ist die Untergrenze – darunter
+ * wird auf einem Handy nichts mehr gelesen, nur noch erraten.
+ */
+:root {
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --sp-8: 40px;
+
+  --fs-xs: 12px;
+  --fs-sm: 13.5px;
+  --fs-base: 15px;
+  --fs-md: 17px;
+  --fs-lg: 19px;
+  --fs-xl: 21.5px;
+  --fs-2xl: 24px;
+  --fs-3xl: 30px;
+
+  --lh-tight: 1.2;
+  --lh-body: 1.55;
+
+  /*
+   * Radien: drei Stufen statt neun. Klein für Steuerelemente, mittel für
+   * Karten, groß für Flächen, die den Blick tragen.
+   */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-full: 999px;
+  --radius: var(--r-md);
+
+  /*
+   * Tiefe entsteht über die Fläche, nicht über Schlagschatten: --bg,
+   * --bg-elev, --bg-elev-2 sind drei Stufen. Ein Schatten bleibt dem Dialog
+   * vorbehalten, der wirklich über allem liegt – im Dunkelmodus ist ein
+   * Schatten ohnehin kaum sichtbar, weil der Grund schon dunkel ist.
+   */
+  --hairline: 1px solid var(--border);
+}
+
+/*
+ * Tags: Hafer, Sand und ein gebrochenes Weiß.
+ *
+ * Reines Weiß ist als Kartenfläche aus der Mode und aus gutem Grund: Neben
+ * einem warmen Grund wirkt es wie ein Loch. --bg-elev ist deshalb ein
+ * gebrochenes Weiß mit einem Hauch Ocker, --bg ein heller Haferton, --bg-elev-2
+ * ein warmer Sand. Drei Stufen, alle in derselben Farbfamilie – deswegen
+ * lassen sie sich stapeln, ohne dass es fleckig wird.
+ *
+ * Die Signalfarben sind gegenüber vorher etwas dunkler. Der Grund ist nicht
+ * Geschmack: Der neue Grund ist dunkler als der alte, und ohne Nachziehen
+ * wäre der Abstand zur Schrift kleiner geworden. Nachgemessen liegt jede
+ * Signalfarbe jetzt über 4,5:1, vorher lagen Warnung (3,35:1) und
+ * Erledigt (4,08:1) darunter.
+ */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f1eae0;
+    --bg-elev: #fcfaf6;
+    --bg-elev-2: #e9e0d3;
+    --border: #dcd1c0;
+    --border-soft: rgb(74 56 34 / 10%);
+    --text: #2a231c;
+    /*
+     * Zweimal nachgezogen, beide Male aus demselben Grund: Die Meta-Zeile
+     * jeder Aufgabe steht auf der am stärksten gefärbten Fläche der App.
+     *
+     * Mit #6c6e5f erreichte sie auf den erhöhten Karten nur 4,21:1. #665c50
+     * brachte 5,00:1 – bis die Karten die Bereichsfarbe auf die Fläche
+     * bekamen; auf einem mit Blau getönten Grund waren es wieder 4,45:1.
+     * #5d5449 kommt dort auf 5,05:1 und über alle vier Bereichsfarben
+     * hinweg nicht unter 4,87:1, ohne den warmen Ton zu verlassen (33°).
+     */
+    --text-dim: #5d5449;
+    --accent-ui: #2f6b5b;
+    --on-accent: #ffffff;
+    --accent-soft: #e1e9e0;
+    --danger: #a6402f;
+    --warn: #855d0e;
+    --ok: #2a7046;
+    --shadow: 0 8px 24px rgb(74 56 34 / 14%);
+    /*
+     * Am Tag trägt ein sehr flacher Schatten die Karten. Zwei Lagen: eine
+     * harte Kante direkt unter der Fläche, ein weicher Hof darunter. Beide
+     * warm getönt – ein grauer Schatten neben warmen Flächen sieht schmutzig
+     * aus.
+     */
+    --lift: 0 1px 1px rgb(74 56 34 / 5%), 0 3px 8px rgb(74 56 34 / 5%);
+    color-scheme: light;
+  }
+}
+
+/* Wortgleich zum Block darüber – eine ausdrückliche Wahl schlägt die Systemvorgabe. */
+:root[data-theme='light'] {
+  --bg: #f1eae0;
+  --bg-elev: #fcfaf6;
+  --bg-elev-2: #e9e0d3;
+  --border: #dcd1c0;
+  --border-soft: rgb(74 56 34 / 10%);
+  --text: #2a231c;
+  --text-dim: #5d5449;
+  --accent-ui: #2f6b5b;
+  --on-accent: #ffffff;
+  --accent-soft: #e1e9e0;
+  --danger: #a6402f;
+  --warn: #855d0e;
+  --ok: #2a7046;
+  --shadow: 0 8px 24px rgb(74 56 34 / 14%);
+  --lift: 0 1px 1px rgb(74 56 34 / 5%), 0 3px 8px rgb(74 56 34 / 5%);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font:
+    var(--fs-md) / var(--lh-body) system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 650;
+  /* Überschriften brauchen weniger Durchschuss als Fließtext. */
+  line-height: var(--lh-tight);
+}
+
+h1 {
+  font-size: var(--fs-xl);
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: var(--fs-lg);
+  letter-spacing: -0.005em;
+}
+h3 {
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: var(--sp-3) var(--sp-3);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent-ui);
+  outline-offset: 2px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+/* ------------------------------------------------------- Startbildschirm */
+
+.start-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  transition: opacity 0.4s ease;
+}
+
+.start-screen.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start-screen {
+    transition: none;
+  }
+}
+
+.start-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Weicher Verlauf von unten, damit die Schrift auf jedem Bild steht. */
+.start-screen.has-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 12%) 0%,
+    rgb(0 0 0 / 8%) 45%,
+    rgb(0 0 0 / 62%) 100%
+  );
+}
+
+.start-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  color: var(--text-dim);
+}
+
+.start-screen.has-photo .start-inner {
+  position: absolute;
+  bottom: max(48px, 12vh);
+  color: #fff;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 55%);
+}
+
+.logo.big {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-md);
+}
+
+.start-screen.has-photo .logo.big {
+  display: none;
+}
+
+.start-title {
+  font-size: var(--fs-2xl);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.start-caption {
+  font-size: var(--fs-base);
+  letter-spacing: 0.06em;
+  opacity: 0.92;
+}
+
+/* --------------------------------------------------- Foto in Einstellungen */
+
+.photo-preview {
+  margin: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-elev-2);
+}
+
+.photo-preview img {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+}
+
+.photo-preview figcaption {
+  padding: var(--sp-3) var(--sp-4);
+  font-size: var(--fs-base);
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+}

@@ -1,0 +1,433 @@
+/* ------------------------------------------------------- Einkaufsliste */
+
+.shopping {
+  gap: var(--sp-3);
+}
+
+.shopping-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2) var(--sp-5);
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--bg-elev-2);
+  border-radius: var(--radius);
+}
+
+.total-value {
+  font-size: var(--fs-3xl);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.shopping-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 94px auto;
+  gap: var(--sp-2);
+}
+
+.price-input,
+.qty-input,
+.unit-input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.qty-input,
+.unit-input {
+  width: 98px;
+  text-align: left;
+}
+
+.shopping-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.shopping-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-4);
+  background: var(--bg-elev-2);
+  border-radius: var(--r-sm);
+}
+
+.shopping-row.done {
+  opacity: 0.5;
+}
+
+.shopping-row.done .shopping-name {
+  text-decoration: line-through;
+}
+
+.shopping-row.editing {
+  display: block;
+  padding: var(--sp-4);
+}
+
+.shopping-main {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  /*
+   * Mittig, nicht oben. Am Handy ist die Fläche mindestens 44 px hoch, damit
+   * sie sich mit dem Daumen treffen lässt; ein einzeiliger Artikel wie
+   * „Milch" klebte darin oben, während Häkchen und Preis mittig standen.
+   */
+  justify-content: center;
+  gap: 2px;
+}
+
+.shopping-name {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.qty {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.shopping-price {
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.shopping-edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.field-row.tight {
+  gap: var(--sp-2);
+}
+
+.shopping-done {
+  margin-top: 4px;
+}
+
+.panel-head.slim {
+  padding: 4px 0 var(--sp-3);
+  border: 0;
+}
+
+/* ------------------------------------------------------------- Sprache */
+
+.btn.mic {
+  /*
+   * Das Mikrofon ist unterwegs der schnellste Weg, etwas zu erfassen.
+   *
+   * Vorher stand hier eine runde Fläche mit einem Symbol darin – das wurde
+   * für Verzierung gehalten. Jetzt ein gefüllter Knopf mit Beschriftung: er
+   * sieht aus wie etwas, das man drückt, und sagt wofür.
+   */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-full);
+  background: var(--accent-ui);
+  border-color: var(--accent-ui);
+  color: var(--on-accent);
+  font-size: var(--fs-lg);
+  line-height: 1;
+  /* Auf sehr schmalen Geräten lieber schmaler als über den Rand hinaus. */
+  max-width: 100%;
+}
+
+.mic-label {
+  font-size: var(--fs-base);
+  font-weight: 550;
+}
+
+.btn.mic:disabled {
+  background: var(--bg-elev-2);
+  border-color: var(--border);
+  color: var(--text-dim);
+}
+
+/* Beim Aufnehmen unübersehbar, und der Punkt pulsiert im Fenster darunter. */
+.btn.mic.listening {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-accent);
+}
+
+/*
+ * Das Rückmeldefeld beim Diktieren.
+ *
+ * Ort und Breite setzt die Komponente: Es hängt am *sichtbaren* Ausschnitt,
+ * nicht am Layout – sonst rutscht es beim Hineinzoomen aus dem Bild, und
+ * genau dann sieht man nicht mehr, ob das Diktat angekommen ist.
+ *
+ * Groß und deutlich, nicht beiläufig: Wer diktiert, hält das Gerät oft ein
+ * Stück weg und will auf einen Blick sehen, ob es geklappt hat.
+ */
+.voice-panel {
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  /* Rand zum Bildschirmrand, ohne die Breitenrechnung zu stören. */
+  border: 1px solid var(--accent-ui);
+  border-radius: var(--r-lg);
+  background: var(--bg-elev);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.32);
+}
+
+.voice-live {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0;
+  /* Nicht abgeblendet: Das ist die Hauptaussage, solange aufgenommen wird. */
+  color: var(--text);
+  font-size: var(--fs-lg);
+}
+
+.voice-live-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Der Punkt wächst mit – klein wäre er neben großer Schrift kaum zu sehen. */
+.voice-live .pulse {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+/* Meldungen und Fehler in Lesegröße, nicht als Fußnote. */
+.voice-message {
+  margin: 0;
+  font-size: var(--fs-base);
+}
+
+.voice-message.warn {
+  color: var(--danger);
+}
+
+/*
+ * Die Knöpfe brechen um, statt über den Rand zu laufen. „Übernehmen" stand
+ * vorher halb außerhalb des Bildschirms – der wichtigste Knopf von allen.
+ */
+.voice-panel .button-row {
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.voice-panel .spacer {
+  flex: 1 0 auto;
+}
+
+.pulse {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--danger);
+  animation: pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
+
+.voice-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.voice-heard {
+  margin: 0;
+  color: var(--text-dim);
+  font-style: italic;
+  font-size: var(--fs-base);
+  overflow-wrap: anywhere;
+}
+
+/*
+ * Was daraus wird, ist die Antwort auf „hat es geklappt" – entsprechend
+ * groß. Vorher stand sie in derselben Größe wie der Rest und ging unter.
+ */
+.voice-parsed {
+  margin: 0;
+  font-weight: 650;
+  font-size: var(--fs-lg);
+  overflow-wrap: anywhere;
+}
+
+/* -------------------------------------------------- Synchronisation */
+
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-dim);
+}
+
+.sync-pill.ok .sync-dot {
+  background: var(--ok);
+}
+.sync-pill.warn .sync-dot {
+  background: var(--warn);
+}
+.sync-pill.bad .sync-dot {
+  background: var(--danger);
+}
+.sync-pill.busy .sync-dot {
+  background: var(--accent-ui);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.code-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.household-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--fs-md);
+  letter-spacing: 0.12em;
+  background: var(--bg-elev-2);
+  border-radius: var(--r-sm);
+  padding: 4px var(--sp-3);
+}
+
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--fs-sm);
+  background: var(--bg-elev-2);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+/* Tippziele auf dem Handy großzügiger machen. */
+@media (max-width: 860px) {
+  .check {
+    width: 26px;
+    height: 26px;
+  }
+  .grip {
+    width: 26px;
+  }
+  .block-grip {
+    width: 26px;
+  }
+  .block {
+    padding-left: 30px;
+  }
+  .btn {
+    padding: var(--sp-3) var(--sp-4);
+  }
+  .voice-panel {
+    padding: var(--sp-4) var(--sp-3);
+  }
+  .btn.mic {
+    min-height: 52px;
+    padding: var(--sp-2) var(--sp-5);
+    font-size: var(--fs-xl);
+  }
+}
+
+/* ------------------------------------------------- Vorschläge im Einkauf */
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: -6px;
+}
+
+.chip.suggestion {
+  cursor: pointer;
+  border-color: var(--border);
+}
+
+.chip.suggestion:hover {
+  border-color: var(--accent-ui);
+}
+
+/* --------------------------------------------------------- Aktualisierung */
+
+.update-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: var(--sp-3) var(--sp-4);
+  font-size: var(--fs-base);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  box-shadow: var(--shadow);
+}
+
+@media (max-width: 860px) {
+  .update-banner {
+    /* Über der unteren Navigationsleiste, nicht dahinter. */
+    bottom: 74px;
+  }
+}

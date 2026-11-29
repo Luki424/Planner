@@ -1,0 +1,326 @@
+/* ------------------------------------------------------------ Einstellungen */
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.context-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.context-row input[type='color'] {
+  width: 40px;
+  height: 38px;
+  padding: 3px;
+}
+
+.context-row input:not([type='color']) {
+  flex: 1;
+}
+
+.inline-form,
+.button-row {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+}
+
+.inline-form input {
+  flex: 1;
+  max-width: 320px;
+}
+
+/* ------------------------------------------------------------------ Dialoge */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 45%);
+  display: grid;
+  place-items: center;
+  padding: var(--sp-5);
+  /*
+   * Über der Blase, nicht darunter.
+   *
+   * Vorher lag sie auf dem Dialog und verdeckte ausgerechnet „Speichern".
+   * Der Gedanke, sie solle immer sichtbar bleiben, war falsch: Wer einen
+   * Termin bearbeitet, fragt gerade nicht den Assistenten.
+   */
+  z-index: 60;
+}
+
+.modal {
+  width: min(560px, 100%);
+  /* Nie breiter als der Deckel darunter – auch nicht durch seinen Inhalt. */
+  max-width: 100%;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow);
+}
+
+/*
+ * Der Dialog nimmt beim Öffnen selbst den Fokus, wenn kein Feld gefasst
+ * werden soll (am Handy – sonst ginge ungefragt die Tastatur auf). Ein
+ * Rahmen um den ganzen Dialog wäre dabei nur Lärm: Er zeigt nichts an, was
+ * man ansteuern könnte.
+ */
+.modal:focus {
+  outline: none;
+}
+
+.modal-head,
+.modal-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+}
+
+.modal-head {
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-head h2 {
+  flex: 1;
+}
+
+/*
+ * Der Fuß bricht um, statt den Dialog breiter zu machen.
+ *
+ * Ein vierter Knopf – „In den Handy-Kalender" – hat den Kasten am Handy
+ * über den Bildschirmrand geschoben: „Speichern" war gar nicht mehr zu
+ * sehen. Flex-Elemente schrumpfen nicht unter ihre Mindestbreite; ohne
+ * Umbruch wächst stattdessen der Behälter.
+ */
+.modal-foot {
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+  row-gap: var(--sp-2);
+}
+
+.modal-body {
+  padding: var(--sp-5);
+  overflow-y: auto;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+/*
+ * Ein Eingabefeld hat eine Untergrenze.
+ *
+ * Vorher stand hier `min-width: 0`. In einer umbrechenden Reihe heißt das:
+ * schrumpfen statt umbrechen – ein Kasten mit `min-width: 0` wird lieber
+ * beliebig schmal, als in die nächste Zeile zu gehen. Nachgemessen war auf
+ * einem 412 px breiten Handy das Feld „Wer oder was" bei den Jahrestagen
+ * **27 Pixel** breit, „Monat" ebenso. Man tippt dort einen Namen in einen
+ * Schlitz, in den kein Buchstabe passt.
+ *
+ * `min(100%, 140px)` gibt die Untergrenze und nimmt sie zugleich zurück, wo
+ * der Kasten selbst schmaler ist als 140 px – sonst liefe das Feld dort über
+ * den Rand hinaus.
+ */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: min(100%, 140px);
+}
+
+.field > span {
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.field-row {
+  display: flex;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.check-field {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: var(--fs-base);
+}
+
+.time-input {
+  width: 96px;
+}
+
+.weekday-picker {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.help-list {
+  margin: 0;
+  padding-left: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  font-size: var(--fs-base);
+}
+
+/* ------------------------------------------------------------- Ziehen */
+
+/*
+ * Anfassfläche zum Ziehen. `touch-action: none` verhindert, dass die
+ * Berührung stattdessen die Seite scrollt – deshalb sitzt sie bewusst nur
+ * auf diesem schmalen Streifen und nicht auf der ganzen Karte.
+ */
+.grip {
+  flex: none;
+  width: 18px;
+  align-self: stretch;
+  min-height: 26px;
+  border-radius: 5px;
+  cursor: grab;
+  touch-action: none;
+  background-image: radial-gradient(currentColor 1px, transparent 1px);
+  background-size: 4px 4px;
+  background-position: center;
+  color: var(--text-dim);
+  opacity: 0.55;
+}
+
+.grip:hover {
+  opacity: 1;
+  background-color: var(--bg-elev-2);
+}
+
+.grip:active {
+  cursor: grabbing;
+}
+
+.block-grip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 7px;
+  width: 16px;
+  border-radius: var(--r-sm) 0 0 var(--r-sm);
+}
+
+.dragging {
+  opacity: 0.4;
+}
+
+.drag-ghost {
+  position: fixed;
+  z-index: 90;
+  transform: translate(-50%, -140%);
+  pointer-events: none;
+  background: var(--accent-ui);
+  color: var(--on-accent);
+  border-radius: var(--r-sm);
+  padding: 7px var(--sp-3);
+  font-size: var(--fs-base);
+  font-weight: 550;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-shadow: var(--shadow);
+}
+
+.task-list.drop-active {
+  outline: 2px dashed var(--accent-ui);
+  outline-offset: -4px;
+  border-radius: var(--r-sm);
+}
+
+/* -------------------------------------------------- Navigation am Handy */
+
+.tabbar {
+  display: flex;
+  border-top: 1px solid var(--border);
+  background: var(--bg-elev);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tabbar button {
+  position: relative;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+  padding: var(--sp-3) 2px var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.tabbar button.on {
+  color: var(--accent-ui);
+}
+
+.tabbar-icon {
+  font-size: 21px;
+  line-height: 1;
+}
+
+.tab-badge {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: var(--r-full);
+  background: var(--accent-ui);
+  color: var(--on-accent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+.tabbar .tab-badge {
+  position: absolute;
+  top: 3px;
+  right: 50%;
+  margin-right: -22px;
+}
+
+.segmented {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  margin: var(--sp-3) var(--sp-3) 0;
+  background: var(--bg-elev-2);
+  border-radius: var(--r-sm);
+}
+
+.segmented.inline {
+  margin: 0;
+}
+
+.segmented button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--text-dim);
+  padding: var(--sp-3) var(--sp-3);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-base);
+}
+
+.segmented button.on {
+  background: var(--bg-elev);
+  color: var(--text);
+}

@@ -1,0 +1,380 @@
+/* -------------------------------------------------------------- Urlaub */
+
+.balances {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--sp-3);
+}
+
+.balance {
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--bg-elev-2);
+  border-radius: var(--radius);
+  border-left: 3px solid var(--accent, var(--accent-ui));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.balance-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.balance-head .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent, var(--accent-ui));
+}
+
+.balance-value {
+  font-size: 34px;
+  font-weight: 650;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+
+.balance-value.over {
+  color: var(--danger);
+}
+
+.balance-unit {
+  font-size: var(--fs-base);
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+/*
+ * Schmale Felder behalten ihr Maß – ein Tag hat höchstens zwei Ziffern.
+ * Die Untergrenze von `.field` würde sie sonst auf 140 px aufblasen und die
+ * Dialoge am Rechner auseinanderziehen.
+ */
+.field.narrow {
+  flex: 0 0 auto;
+  width: 108px;
+  min-width: min(100%, 108px);
+}
+
+/* ------------------------------------------------------- Jahresübersicht */
+
+.year-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.year-month {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.year-month-name {
+  flex: none;
+  width: 38px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.year-days {
+  display: flex;
+  gap: 2px;
+}
+
+.year-day {
+  position: relative;
+  flex: none;
+  width: 15px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--bg-elev-2);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow: hidden;
+}
+
+.year-day.weekend {
+  background: color-mix(in srgb, var(--text-dim) 14%, var(--bg-elev-2));
+}
+
+.year-day.holiday {
+  background: color-mix(in srgb, var(--warn) 30%, var(--bg-elev-2));
+}
+
+.year-day.is-today {
+  outline: 2px solid var(--accent-ui);
+  outline-offset: -1px;
+}
+
+/* Beide gleichzeitig frei – die eigentliche Frage der Urlaubsplanung. */
+.year-day.both::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--accent-ui);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.year-slice {
+  flex: 1;
+  border-radius: 1px;
+  background: transparent;
+}
+
+.year-slice.filled {
+  background: var(--accent, var(--accent-ui));
+}
+
+/* Krank oder Gleitzeit: gestreift statt voll, damit Urlaub eindeutig bleibt. */
+.year-slice.filled.other-kind {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--accent, var(--accent-ui)) 0 2px,
+    transparent 2px 4px
+  );
+}
+
+/* --------------------------------------------------- Hinweise im Tagesplan */
+
+.day-notice,
+.week-away {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.notice-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px var(--sp-3);
+  border-radius: var(--r-full);
+  font-size: var(--fs-sm);
+  background: color-mix(in srgb, var(--accent, var(--accent-ui)) 18%, var(--bg-elev));
+  border: 1px solid color-mix(in srgb, var(--accent, var(--accent-ui)) 40%, transparent);
+}
+
+.notice-tag.small {
+  padding: 3px var(--sp-3);
+  font-size: var(--fs-xs);
+}
+
+.notice-tag.holiday {
+  --accent: var(--warn);
+}
+
+.notice-tag .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent, var(--accent-ui));
+}
+
+/* --------------------------------------------------------------- Bilanz */
+
+.balance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+}
+
+/* Die großen Zahlen zuerst – wer hier hinschaut, will eine Größenordnung. */
+.balance-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-5);
+  padding: var(--sp-4);
+  background: var(--bg-elev);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-md);
+}
+
+/*
+ * Jede Zahl braucht Platz um sich. Dicht an dicht las sich „21 h 5 h 15 min
+ * 8" wie eine einzige Angabe.
+ */
+.balance-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 96px;
+  padding-right: var(--sp-4);
+  border-right: 1px solid var(--border-soft);
+}
+
+.balance-figure:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.balance-value {
+  font-size: var(--fs-2xl);
+  font-weight: 650;
+  line-height: var(--lh-tight);
+}
+
+.balance-split {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.balance-split li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.balance-split-name {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 130px;
+  flex: none;
+}
+
+.balance-split-name .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.balance-split-bar {
+  flex: 1;
+  height: 10px;
+}
+
+/* Feste Breite mit Ziffernabstand: sonst tanzen die Werte übereinander. */
+.balance-split-value {
+  width: 120px;
+  flex: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Die Woche als sieben Säulen. Bewusst ohne Achse und ohne Zahlen an den
+ * Balken: Die Frage ist „welcher Tag sticht heraus", nicht „wie viele
+ * Minuten genau" – das steht darunter im Satz.
+ */
+.balance-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--sp-2);
+  align-items: end;
+}
+
+.balance-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/*
+ * Die Spur bekommt einen Rand, nicht nur eine Färbung. Ohne ihn ließ sich
+ * ein Tag ohne Termine nicht von einem Tag unterscheiden, den es in der
+ * Darstellung gar nicht gibt – „null Stunden" muss man sehen können.
+ */
+.balance-bar {
+  width: 100%;
+  height: 90px;
+  display: flex;
+  align-items: flex-end;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+
+.balance-fill {
+  width: 100%;
+  background: var(--accent-ui);
+  opacity: 0.55;
+  border-radius: var(--r-sm);
+}
+
+.balance-fill.top {
+  opacity: 1;
+}
+
+/* ----------------------------------------------------------- Papierkorb */
+
+/*
+ * Der Rückgängig-Streifen schwebt über allem, unten und mittig – dort, wo
+ * am Handy der Daumen ohnehin ist. Über der Navigationsleiste, damit er
+ * sie nicht verdeckt.
+ */
+/*
+ * Ort und Breite setzt die Komponente – der Streifen hängt am sichtbaren
+ * Ausschnitt, nicht am Layout. Im Zoom läge er sonst außerhalb des Bildes.
+ */
+.undo-bar {
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  max-width: calc(100vw - 2 * var(--sp-4));
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--text);
+  color: var(--bg);
+  border-radius: var(--r-full);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.3);
+}
+
+.undo-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Der Knopf steht auf dunklem Grund – die übliche Umrandung verschwände. */
+.undo-bar .btn {
+  background: var(--bg);
+  color: var(--text);
+  border-color: transparent;
+  flex: none;
+}
+
+.trash-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.trash-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.trash-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.trash-label {
+  overflow-wrap: anywhere;
+}

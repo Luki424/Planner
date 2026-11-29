@@ -1,0 +1,328 @@
+/* ------------------------------------------------------------ Großansicht */
+
+/*
+ * Tag, Woche und Monat bildschirmfüllend am Handy.
+ *
+ * Über dem Kalender standen Kopfzeile, Diktieren, Filter und Tageslast –
+ * zusammen gut 60 Prozent der Höhe; die Zeitachse eines Tages war ein
+ * Fenster von fünf Stunden. In der Großansicht bleiben die Datumszeile, die
+ * Umschaltung Woche/Monat und „+ Termin". Der Rest ist einen Tipp entfernt
+ * (⤡), nichts davon geht verloren.
+ *
+ * Die Assistent-Blase verschwindet mit: Sie lag sonst genau über den
+ * Abendterminen. Erreichbar bleibt er über ⤡ und die Taste k.
+ */
+.gross-schalter {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: var(--sp-3);
+  border-color: var(--accent-ui);
+  background: var(--accent-ui);
+  color: var(--on-accent);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.gross-schalter > span:first-child {
+  font-size: 1.2em;
+  line-height: 1;
+}
+
+/* In der Großansicht als Umriss: an, aber nicht mehr das Wichtigste auf dem Bildschirm. */
+.app.gross .gross-schalter {
+  background: var(--bg-elev);
+  color: var(--accent-ui);
+}
+
+.badge.leise {
+  background: var(--bg-elev-2);
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+.app.gross .topbar,
+.app.gross .subbar .mic,
+.app.gross .filter-strip,
+.app.gross .day-stats,
+.app.gross .assistant-fab,
+.app.gross .day-toolbar .hide-narrow {
+  display: none;
+}
+
+.app.gross .subbar {
+  padding-top: calc(var(--sp-2) + env(safe-area-inset-top));
+  padding-bottom: var(--sp-2);
+}
+
+.app.gross .date-nav {
+  flex-wrap: nowrap;
+  width: 100%;
+}
+
+.app.gross .day-toolbar {
+  padding-top: var(--sp-2);
+  padding-bottom: var(--sp-2);
+}
+
+.app.gross .content {
+  padding-top: var(--sp-2);
+}
+
+/* Ohne Blase braucht es unten keinen Platz für sie. */
+.app.gross .content {
+  padding-bottom: var(--sp-3);
+}
+
+/*
+ * Feiertag, Jahrestage, Abwesenheit in einer schiebbaren Reihe neben
+ * „+ Termin" statt in drei Zeilen darunter.
+ */
+.app.gross .day-column {
+  gap: var(--sp-2);
+}
+
+.app.gross .day-notice {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.app.gross .day-notice .notice-tag {
+  flex: none;
+}
+
+/*
+ * Der Monat am Handy, zweiter Anlauf: wieder mit Titeln.
+ *
+ * Die farbigen Striche sagten nur „hier ist etwas" – welcher Termin, musste
+ * man im Tag nachsehen, und genau das war der Wunsch: die Termine im Monat
+ * erkennen. In 50 px Breite passen bei 12 px Schrift sechs bis sieben
+ * Zeichen je Zeile; mit zwei Zeilen je Eintrag wird aus „Monday-Kick-Off"
+ * „Monday-/Kick-Off" statt eines Strichs. Die Uhrzeit fällt weg, sie stünde
+ * dem Titel im Weg; der Tag zeigt sie.
+ *
+ * Steht am Dateiende, damit es die Striche von weiter oben überstimmt.
+ */
+@media (max-width: 860px) {
+  .month-head,
+  .month-grid {
+    gap: 3px;
+  }
+  .month-day {
+    padding: 3px 2px;
+  }
+  .month-item {
+    display: block;
+    height: auto;
+    padding: 1px 3px;
+    border-left: 2px solid var(--accent, var(--accent-ui));
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--accent, var(--accent-ui)) 16%, var(--bg-elev));
+    font-size: var(--fs-xs);
+    line-height: 1.2;
+  }
+  .month-item.allday {
+    background: var(--accent, var(--accent-ui));
+    color: var(--on-accent);
+  }
+  .month-item-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .month-more {
+    font-size: var(--fs-xs);
+  }
+}
+
+/* In der Großansicht teilen sich die Wochen die ganze Höhe. */
+.app.gross .month-grid {
+  grid-auto-rows: minmax(84px, 1fr);
+}
+
+.app.gross .current-date {
+  white-space: nowrap;
+}
+
+/*
+ * In der Großansicht steht die Datumszeile allein und muss in eine Zeile
+ * passen. Die Marke „heute" fällt weg – der Knopf „Heute" daneben sagt
+ * dasselbe, und ohne sie ragte der Umschalter über den Rand.
+ */
+.app.gross .date-nav .badge:not(.leise) {
+  display: none;
+}
+
+.app.gross .date-nav {
+  gap: 4px;
+}
+
+/*
+ * „+2" fest in die untere Ecke: Mit zwei zweizeiligen Titeln ist die Zelle
+ * voll, und ein Hinweis unter ihnen wurde abgeschnitten – gerade an den
+ * vollen Tagen, an denen er etwas sagt.
+ */
+@media (max-width: 860px) {
+  .month-day {
+    position: relative;
+  }
+  .month-more {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    padding: 0 4px;
+    border-radius: var(--r-full);
+    background: var(--bg-elev-2);
+    color: var(--text);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+}
+
+/* ------------------------------------------------------- Mehr: Abschnitte */
+
+/*
+ * Vier Gruppen, darin je Bereich eine Zeile zum Aufklappen. Jede Zeile ist
+ * eine abgegrenzte Karte – auch zugeklappt erkennt man, wo ein Bereich
+ * aufhört und der nächste anfängt.
+ */
+.mehr-gruppe {
+  margin: var(--sp-3) 0 calc(var(--sp-2) - var(--sp-5));
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.abschnitt {
+  /* Das Panel setzt große Abstände zwischen seine Kinder; Karten einer Gruppe stehen enger. */
+  margin: 0 0 calc(var(--sp-2) - var(--sp-5));
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-elev);
+}
+
+.abschnitt[open] {
+  border-color: var(--accent-ui);
+}
+
+.abschnitt-kopf {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 52px;
+  padding: var(--sp-3) var(--sp-4);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.abschnitt-kopf::-webkit-details-marker {
+  display: none;
+}
+
+.abschnitt-titel {
+  font-weight: 600;
+  font-size: var(--fs-md);
+}
+
+.abschnitt-kurz {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.abschnitt-kurz.warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.abschnitt-pfeil {
+  flex: none;
+  margin-left: auto;
+  font-size: var(--fs-lg);
+  line-height: 1;
+  color: var(--text-dim);
+  transition: transform 0.15s ease;
+}
+
+.abschnitt-kurz + .abschnitt-pfeil {
+  margin-left: 0;
+}
+
+.abschnitt[open] > .abschnitt-kopf .abschnitt-pfeil {
+  transform: rotate(90deg);
+}
+
+.abschnitt[open] > .abschnitt-kopf {
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.abschnitt-inhalt {
+  padding: var(--sp-4);
+}
+
+/* Der Titel steht schon in der Zeile darüber. */
+.abschnitt-inhalt > .settings-group > h3:first-child {
+  display: none;
+}
+
+/* Der eingebettete Bereich bringt eigene Ränder mit – in der Karte nicht nötig. */
+.abschnitt-inhalt > .settings-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .abschnitt-pfeil {
+    transition: none;
+  }
+}
+
+/*
+ * Auf schmalen Handys passt „Normal" in der Großansicht nicht mehr neben
+ * „Nov 2026" – dann bleibt das Zeichen, weiterhin farbig umrandet.
+ */
+@media (max-width: 400px) {
+  .app.gross .gross-wort {
+    display: none;
+  }
+}
+
+.app.gross .date-nav > * {
+  flex: none;
+}
+
+.app.gross .date-nav .current-date {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 340px) {
+  .app.gross .date-nav .btn.ghost {
+    padding-inline: var(--sp-2);
+  }
+}
+
+.app.gross .date-nav .badge.leise {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

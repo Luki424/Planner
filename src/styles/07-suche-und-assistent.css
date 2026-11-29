@@ -1,0 +1,341 @@
+/* ---------------------------------------------------------------- Suche */
+
+/*
+ * Der Deckel liegt oben, nicht mittig: Man tippt sofort weiter, und die
+ * Ergebnisliste wächst nach unten weg, statt den Kasten hin- und herspringen
+ * zu lassen.
+ */
+.search-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: var(--sp-6) var(--sp-4) var(--sp-4);
+  background: rgb(0 0 0 / 0.45);
+}
+
+.search-panel {
+  width: min(640px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.28);
+}
+
+.search-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.search-head input {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-md);
+}
+
+.search-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.search-hit {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+/*
+ * Die gewählte Zeile ist eingefärbt, nicht nur umrandet: Wer mit den
+ * Pfeiltasten durchgeht, muss sie im Augenwinkel finden.
+ */
+.search-hit.on {
+  background: var(--bg-elev-2);
+  border-color: var(--accent-ui);
+}
+
+/* Die Art in fester Breite, damit die Titel eine gemeinsame Kante haben. */
+.search-kind {
+  flex: none;
+  width: 84px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.search-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.search-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------ Assistent */
+
+/*
+ * Der Assistent teilt sich den Deckel mit der Suche, hat aber eine feste
+ * Höhe: Der Verlauf wächst nach unten, das Eingabefeld bleibt, wo es ist.
+ * Ein Kasten, der mit jeder Antwort mitwächst, schiebt einem den Knopf
+ * unter dem Finger weg.
+ */
+.search-panel.assistant {
+  height: min(680px, 100%);
+}
+
+.chat {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+/*
+ * Das Gespräch sitzt unten am Eingabefeld, nicht oben mit einem Loch davor.
+ * Über den Außenabstand und nicht über `justify-content: flex-end` – das
+ * schiebt beim Überlaufen die ersten Zeilen aus dem Scrollbereich heraus.
+ */
+.chat > :first-child {
+  margin-top: auto;
+}
+
+.chat-row {
+  display: flex;
+}
+
+.chat-row.ich {
+  justify-content: flex-end;
+}
+
+.chat-bubble {
+  max-width: 85%;
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--bg-elev-2);
+  /* Absätze aus der Antwort bleiben stehen, statt zu einem Block zu verkleben. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-bubble.ich {
+  background: var(--accent-ui);
+  color: var(--on-accent);
+}
+
+.chat-bubble.fehler {
+  background: transparent;
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
+
+/*
+ * Flex, nicht nur ein Zwischenraum: `.pulse` ist ein `span` und bekäme
+ * inline weder Breite noch Höhe – der Punkt wäre unsichtbar.
+ */
+.chat-bubble.denkt {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text-dim);
+}
+
+.chat-proposals {
+  margin-top: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+/*
+ * Ein Vorschlag ist erst ein Vorschlag: Text links, „Übernehmen" rechts.
+ * Der Knopf bricht um, statt über den Rand zu laufen – am Handy ist das
+ * der Regelfall, nicht die Ausnahme.
+ */
+.chat-proposal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  white-space: normal;
+}
+
+.chat-proposal-text {
+  flex: 1 1 14ch;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chat-add {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-2);
+}
+
+.chat-add textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  font-size: var(--fs-md);
+}
+
+/*
+ * Der kleine Lautsprecher an der Antwort. Blass, bis man hinzeigt – er ist
+ * ein Angebot, keine Ansage, und soll die Antwort daneben nicht überstimmen.
+ */
+.chat-speak {
+  display: block;
+  margin-top: var(--sp-2);
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  font-size: var(--fs-sm);
+  opacity: 0.55;
+}
+
+.chat-speak:hover,
+.chat-speak:focus-visible {
+  opacity: 1;
+  border-color: var(--border);
+}
+
+/*
+ * Das Gehörte, in Lesegröße und über der Eingabe.
+ *
+ * Dieselbe Lehre wie beim Diktat im Tagesplan: Eine Rückmeldung, die man
+ * suchen muss, ist keine. Wer nicht sieht, ob etwas ankommt, spricht
+ * lauter statt weiter.
+ */
+.chat-live {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--accent-ui);
+  border-radius: var(--r-sm);
+  background: var(--bg-elev-2);
+  font-size: var(--fs-lg);
+}
+
+/* Ohne das quetscht der lange Satz daneben den Punkt zu einem Strich. */
+.chat-live .pulse {
+  flex: none;
+}
+
+.chat-live-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Der eingeschaltete Lautsprecher oben ist zu erkennen, nicht zu erraten. */
+.search-head .btn.an {
+  border-color: var(--accent-ui);
+}
+
+/*
+ * Die Blase.
+ *
+ * Der Assistent soll dauernd zu sehen sein, ohne dauernd im Weg zu stehen.
+ * Deshalb halbdurchsichtig: Man erkennt ihn, liest aber durch ihn hindurch,
+ * was darunter steht. Beim Berühren, beim Tastaturfokus und unter dem
+ * Finger wird er voll sichtbar – dann will man ihn ja.
+ *
+ * Die Höhe ist an der Navigationsleiste vorbei gerechnet, sonst läge er auf
+ * „Mehr".
+ */
+.assistant-fab {
+  /*
+   * Ort und Abstand setzt das Bauteil selbst, am sichtbaren Ausschnitt –
+   * ein festes `bottom` misst vom Layout-Rand und liegt hinter der
+   * Tastatur, sobald jemand schreibt.
+   */
+  position: fixed;
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 48px;
+  padding: var(--sp-2) var(--sp-4);
+  border: 1px solid var(--accent-ui);
+  border-radius: var(--r-full);
+  background: var(--accent-ui);
+  color: var(--on-accent);
+  font-size: var(--fs-lg);
+  line-height: 1;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.28);
+  /*
+   * Kräftig, nur noch leicht durchscheinend.
+   *
+   * Vorher standen hier 45 % – voll sichtbar wurde die Blase erst beim
+   * Berühren mit der Maus. Auf einem Handy gibt es das nicht: Dort blieb
+   * sie dauerhaft blass. Ein Knopf, den man suchen muss, ist keiner.
+   */
+  opacity: 1;
+  transition: opacity 140ms ease;
+}
+
+.assistant-fab:hover,
+.assistant-fab:focus-visible,
+.assistant-fab:active,
+.assistant-fab.schreibt {
+  opacity: 1;
+}
+
+/*
+ * Beim Schreiben meldet sie sich: volle Deckkraft, Beschriftung sichtbar –
+ * auch am Handy, wo sie sonst nur das Symbol zeigt. Wer tippt, ist gerade
+ * dabei, etwas einzutragen, und genau das kann sie abnehmen.
+ */
+.assistant-fab.schreibt {
+  border-color: var(--on-accent);
+  box-shadow: 0 8px 26px rgb(0 0 0 / 0.38);
+}
+
+.assistant-fab-label {
+  font-size: var(--fs-base);
+  font-weight: 550;
+}
+
+/* Das Ohr sagt: hier hört gerade etwas zu. Das darf man nicht übersehen. */
+.assistant-fab-ear {
+  font-size: var(--fs-base);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant-fab {
+    transition: none;
+  }
+  .assistant-fab:hover,
+  .assistant-fab:focus-visible,
+  .assistant-fab:active {
+    transform: none;
+  }
+}

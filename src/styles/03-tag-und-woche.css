@@ -1,0 +1,480 @@
+/* ---------------------------------------------------------------- Timeline */
+
+.timeline {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.timeline-scroll {
+  overflow-y: auto;
+  height: 100%;
+  padding: var(--sp-3) var(--sp-3) var(--sp-7) 60px;
+}
+
+.timeline-content {
+  position: relative;
+}
+
+/*
+ * Die Stundenlinien liegen jetzt auf der leiseren Linienfarbe.
+ *
+ * Vorher hatten sie dieselbe Stärke wie der Rahmen einer Karte. Damit waren
+ * die zehn Striche eines Vormittags optisch genauso wichtig wie die Termine
+ * darauf – man sah zuerst das Raster und dann erst den Tag. Ein Raster ist
+ * aber Hilfslinie, nicht Inhalt.
+ */
+.hour-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--border-soft);
+  pointer-events: none;
+}
+
+.hour-label {
+  position: absolute;
+  left: -54px;
+  top: -9px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.now-line {
+  position: absolute;
+  left: -6px;
+  right: 0;
+  border-top: 2px solid var(--danger);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/*
+ * Die Uhrzeit steht am rechten Ende der Linie, nicht links in der
+ * Stundenspalte.
+ *
+ * Links lag sie auf der Stundenmarke: Ist es gerade neun, standen „09:00"
+ * und „09:00" übereinander und beide waren unlesbar. Rechts kann das nicht
+ * passieren. Als Plakette auf der Linie, damit sie auch über einem Block
+ * lesbar bleibt.
+ */
+.now-line span {
+  position: absolute;
+  right: 4px;
+  top: -11px;
+  padding: 1px 7px;
+  border-radius: var(--r-full);
+  background: var(--danger);
+  color: var(--on-accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.drop-indicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--accent-ui);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.drop-indicator span {
+  position: absolute;
+  left: -54px;
+  top: -10px;
+  font-size: var(--fs-xs);
+  color: var(--accent-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.block {
+  position: absolute;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--accent, var(--accent-ui)) 20%, var(--bg-elev));
+  /*
+   * Nur noch eine Kante statt Rahmen ringsum: auf der Zeitachse stehen die
+   * Blöcke ohnehin auf einer ruhigen Fläche, und ein Rahmen um jeden
+   * einzelnen ließ einen vollen Tag wie ein Gitter aussehen.
+   */
+  border: 0;
+  border-left: 3px solid var(--accent, var(--accent-ui));
+  border-radius: var(--r-sm);
+  /* Links Platz für den Ziehgriff, sonst liegt er über dem Häkchen. */
+  padding: 5px var(--sp-3) 5px var(--sp-6);
+  z-index: 2;
+}
+
+.block.fixed {
+  /*
+   * Feste Termine bleiben unterscheidbar, aber leiser: ein feines Muster
+   * statt eines deutlichen Streifens. Es sagt „das steht fest", ohne den
+   * Titel darüber zu stören.
+   */
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent, var(--accent-ui)) 13%, var(--bg-elev)) 0 6px,
+    color-mix(in srgb, var(--accent, var(--accent-ui)) 8%, var(--bg-elev)) 6px 12px
+  );
+}
+
+.block.done {
+  opacity: 0.55;
+}
+
+.block.done .block-title {
+  text-decoration: line-through;
+}
+
+.block-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.block-title {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  font-weight: 550;
+  font-size: var(--fs-base);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * Ein langer Titel darf umbrechen, so weit der Block reicht.
+ *
+ * Vorher galt das nur für gleichzeitige Termine am Handy. Ein Termin, der
+ * allein in seiner Zeit stand, blieb einzeilig – ein Workshop über
+ * viereinhalb Stunden zeigte „CHARGE | RSM2 Workshop "Batte…" und darunter
+ * zehn leere Zeilen Block. Die Zeilenzahl rechnet das Bauteil aus der
+ * Blockhöhe (`--titel-zeilen`); kurze Blöcke bleiben einzeilig.
+ */
+.block:not(.short) .block-title {
+  white-space: normal;
+  hyphens: auto;
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--titel-zeilen, 2);
+  line-clamp: var(--titel-zeilen, 2);
+  line-height: var(--lh-tight);
+}
+
+.block.short {
+  display: flex;
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.block.short .block-head {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Bei kurzen Blöcken hat nur der Titel Platz – die Zeit steht an der Achse. */
+.block.short .block-meta {
+  display: none;
+}
+
+.block-meta {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.block-actions {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.block:hover .block-actions {
+  opacity: 1;
+}
+
+.block-actions button {
+  border: 0;
+  background: var(--bg-elev);
+  border-radius: 5px;
+  width: 24px;
+  height: 24px;
+  line-height: 1;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.resize-handle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.resize-handle:hover {
+  background: color-mix(in srgb, var(--accent, var(--accent-ui)) 55%, transparent);
+}
+
+/* -------------------------------------------------------------- Wochenview */
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--sp-3);
+  min-height: 0;
+  overflow: auto;
+}
+
+/*
+ * Der Blick auf die ganze Kalenderwoche, über den sieben Spalten.
+ *
+ * Läuft über die volle Breite des Rasters – sonst stünde die Zusammenfassung
+ * in der Montagsspalte und läse sich wie eine Angabe zum Montag.
+ */
+.week-summary {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--bg-elev);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-md);
+  box-shadow: var(--lift);
+}
+
+.week-summary-kw {
+  font-weight: 650;
+  font-size: var(--fs-md);
+  letter-spacing: 0.01em;
+}
+
+.week-summary-figures {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+.week-summary-bar {
+  width: 120px;
+  flex: none;
+}
+
+.week-summary-free {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.chip.tiny {
+  padding: 3px var(--sp-3);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+.notice-tag.warn {
+  --accent: var(--warn);
+}
+
+.week-day {
+  padding: var(--sp-4);
+  gap: var(--sp-3);
+  min-height: 180px;
+}
+
+.week-day.is-weekend {
+  background: var(--bg);
+}
+
+/*
+ * Ein leerer Tag tritt zurück.
+ *
+ * Vorher hatten alle sieben Karten dasselbe Gewicht – bei einer ruhigen
+ * Woche standen fünf große weiße Kästen mit dem Wort „frei" darin, und die
+ * beiden Tage, um die es ging, gingen darin unter. Jetzt trägt die Helligkeit
+ * die Rangfolge: Was etwas enthält, liegt oben; was leer ist, bleibt auf dem
+ * Grund. Verschwinden darf der Tag nicht, man muss ja etwas darauf ziehen
+ * können – deswegen bleibt der Rahmen, nur leiser.
+ */
+.week-day.is-empty {
+  background: transparent;
+  border-color: var(--border-soft);
+  box-shadow: none;
+}
+
+.week-day.is-today {
+  border-color: var(--accent-ui);
+}
+
+.week-day.drag-over {
+  outline: 2px dashed var(--accent-ui);
+  outline-offset: -3px;
+}
+
+.week-day-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.load-bar {
+  height: 5px;
+  border-radius: var(--r-full);
+  background: var(--bg-elev-2);
+  overflow: hidden;
+}
+
+.load-bar.wide {
+  width: 180px;
+}
+
+/*
+ * `display: block` ist hier keine Kosmetik: Als `<span>` bliebe die Füllung
+ * inline, und `height: 100%` verpufft an einem inline-Element – der Balken
+ * wäre unsichtbar. Genau das war er im Wochenblick und in der Bilanz.
+ */
+.load-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent-ui);
+  border-radius: var(--r-full);
+}
+
+.load-fill.over {
+  background: var(--danger);
+}
+
+.week-blocks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+}
+
+.week-block {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  /* Dieselbe Tönung wie im Pool – sonst hieße dieselbe Farbe zweierlei. */
+  background: color-mix(in srgb, var(--accent, var(--accent-ui)) 12%, var(--bg-elev-2));
+  border-left: 3px solid var(--accent, var(--accent-ui));
+  border-radius: var(--r-sm);
+  cursor: grab;
+}
+
+.week-block.done {
+  opacity: 0.55;
+}
+
+.week-block.done .week-block-title {
+  text-decoration: line-through;
+  hyphens: auto;
+}
+
+.week-block-main {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+}
+
+.week-block-time {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  /* In schmalen Spalten darf die Zeit nicht umbrechen – lieber der Titel. */
+  white-space: nowrap;
+}
+
+.week-block-title {
+  font-size: var(--fs-base);
+  /*
+   * Die Wochenspalten sind schmal – lieber umbrechen als abschneiden, und
+   * notfalls mitten im Wort: „Team-Besprechung" passt in keine Spalte.
+   */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+
+.week-empty {
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  padding: 6px 2px;
+}
+
+/* ------------------------------------------------------------------ Serien */
+
+.series-list,
+.context-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.series-card {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-4);
+  background: var(--bg-elev-2);
+  border-left: 3px solid var(--accent, var(--accent-ui));
+  border-radius: var(--r-sm);
+}
+
+.series-card.inactive {
+  opacity: 0.55;
+}
+
+.series-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.series-title {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  font-weight: 600;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
