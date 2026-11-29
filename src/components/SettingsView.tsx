@@ -153,7 +153,7 @@ export function SettingsView({
 
       <CalendarFeedSettings state={state} />
 
-      <CalendarSettings state={state} />
+      <CalendarSettings state={state} wartetAufHaushalt={sync.status === 'connecting'} />
 
       <ReminderSettings />
 

@@ -9,13 +9,22 @@ import {
 } from '../domain/dates';
 import { abgleichen } from '../domain/abgleich';
 import { summarizeClassification } from '../domain/classify';
+import { doppelteTermine } from '../domain/doppel';
 import { anzahl } from '../domain/text';
 import { buildIcs, parseIcs, type IcsParseResult } from '../domain/ics';
 import type { AppState } from '../domain/types';
 import { entferneBloecke, importCalendar, removeImportedCalendar } from '../storage/store';
 import { MemberPicker } from './MemberPicker';
 
-type Props = { state: AppState };
+type Props = {
+  state: AppState;
+  /**
+   * Der Haushalt hat den aktuellen Stand noch nicht geliefert. Eingelesen
+   * würde dann gegen einen veralteten Plan – und alles, was ein anderes
+   * Gerät schon eingelesen hat, käme ein zweites Mal dazu.
+   */
+  wartetAufHaushalt?: boolean;
+};
 
 /** „Mi 21.10. 09:00" – oder ohne Uhrzeit bei Ganztägigem. */
 function wann(date: string, startMin: number | null, allDay?: boolean): string {
@@ -35,7 +44,7 @@ const VORAUS_TAGE = 365;
  * Kalender lässt sich als .ics ausgeben, hier einlesen und später erneut
  * einlesen – Doppel erkennt der Planer selbst.
  */
-export function CalendarSettings({ state }: Props) {
+export function CalendarSettings({ state, wartetAufHaushalt = false }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [vorschau, setVorschau] = useState<IcsParseResult | null>(null);
   const [dateiname, setDateiname] = useState('');
@@ -89,6 +98,18 @@ export function CalendarSettings({ state }: Props) {
       else neu.add(id);
       return neu;
     });
+
+  const doppelte = useMemo(() => doppelteTermine(state.blocks), [state.blocks]);
+
+  const doppelteEntfernen = () => {
+    const weg = entferneBloecke(
+      doppelte.map((b) => b.id),
+      'Doppelte Kalendereinträge',
+    );
+    setMeldung(
+      `${anzahl(weg, 'doppelter Eintrag', 'doppelte Einträge')} entfernt (im Papierkorb).`,
+    );
+  };
 
   const importiert = useMemo(
     () => state.blocks.filter((b) => b.icsUid).length + state.tasks.filter((t) => t.icsUid).length,
@@ -278,6 +299,22 @@ export function CalendarSettings({ state }: Props) {
       {fehler && <p className="hint warn">{fehler}</p>}
       {meldung && <p className="hint">{meldung}</p>}
 
+      {doppelte.length > 0 && (
+        <div className="doppelte">
+          <p className="hint warn">
+            {anzahl(doppelte.length, 'eingelesener Termin steht', 'eingelesene Termine stehen')}{' '}
+            doppelt im Plan – gleicher Termin, gleicher Tag, gleiche Zeit. Beim Entfernen bleibt
+            jeweils einer stehen; die übrigen liegen danach im Papierkorb.
+          </p>
+          <div className="button-row">
+            <span className="spacer" />
+            <button className="btn primary" onClick={doppelteEntfernen}>
+              {doppelte.length === 1 ? 'Doppel entfernen' : `${doppelte.length} Doppel entfernen`}
+            </button>
+          </div>
+        </div>
+      )}
+
       {vorschau && (
         <div className="ics-preview">
           <p className="hint">
@@ -325,6 +362,13 @@ export function CalendarSettings({ state }: Props) {
                 ))}
               </ul>
             </details>
+          )}
+
+          {wartetAufHaushalt && (
+            <p className="hint warn">
+              Der Planer holt gerade den Stand des Haushalts. Übernehmen geht, sobald er da ist –
+              sonst käme, was ein anderes Gerät schon eingelesen hat, ein zweites Mal dazu.
+            </p>
           )}
 
           <div className="field-row tight">
@@ -470,7 +514,7 @@ export function CalendarSettings({ state }: Props) {
             <button
               className="btn primary"
               onClick={uebernehmen}
-              disabled={vorschau.events.length === 0}
+              disabled={vorschau.events.length === 0 || wartetAufHaushalt}
             >
               Übernehmen
             </button>

@@ -7,6 +7,7 @@
  * Rundgang gefunden hat, sah man erst mit einem Titel wie „Angebot für die
  * Ladetechnik der Wohnmobilsparte überarbeiten und abstimmen".
  */
+import { existsSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 export async function ladePlaywright() {
@@ -27,8 +28,26 @@ export async function ladePlaywright() {
 }
 
 export const ZIEL = process.env.PLANER_URL ?? 'http://localhost:5178/';
-export const BROWSER =
-  process.env.PLAYWRIGHT_CHROMIUM ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+/** Das vorinstallierte Chromium – die Versionsnummer im Pfad wechselt mit dem Abbild. */
+function findeChromium() {
+  const wurzel = '/opt/pw-browsers';
+  try {
+    for (const ordner of readdirSync(wurzel)
+      .filter((n) => /^chromium-\d+$/.test(n))
+      .sort()
+      .reverse()) {
+      for (const unter of ['chrome-linux64', 'chrome-linux']) {
+        const pfad = `${wurzel}/${ordner}/${unter}/chrome`;
+        if (existsSync(pfad)) return pfad;
+      }
+    }
+  } catch {
+    // kein vorinstalliertes Chromium; Playwright sucht dann selbst
+  }
+  return undefined;
+}
+
+export const BROWSER = process.env.PLAYWRIGHT_CHROMIUM ?? findeChromium();
 
 /** Legt den Zustand vor dem ersten Laden als Notspur ab – die gewinnt beim Start. */
 export async function mitDaten(context, zustandObj) {
