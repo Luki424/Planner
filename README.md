@@ -20,7 +20,7 @@ verwechseln lässt. Wie warm sie wirklich sind, wird nachgerechnet: siehe
 
 - **Loslegen:** [Starten](#starten) · [Ansichten](#ansichten) · [Am Handy](#am-handy) · [Tastatur](#tastatur)
 - **Planen:** [Suchen](#suchen) · [Assistent](#assistent) · [Erinnerungen](#erinnerungen) · [Zu erledigen](#zu-erledigen) · [Bucketlist](#bucketlist) · [Monat](#monat) · [Kalenderwoche](#kalenderwoche) · [Bilanz](#bilanz--wo-geht-die-zeit-hin) · [Ganztägig](#ganztägig) · [Jahrestage](#geburtstage-und-jahrestage) · [Wer macht was](#wer-macht-was) · [Urlaub](#urlaub)
-- **Haushalt:** [Einkauf und Richtwerte](#richtwerte-für-preise) · [Haushaltskasse](#haushaltskasse) · [Essensplan](#essensplan) · [Wo seid ihr](#wo-seid-ihr)
+- **Haushalt:** [Einkauf und Richtwerte](#richtwerte-für-preise) · [Gänge im Laden](#gänge-im-laden) · [Haushaltskasse](#haushaltskasse) · [Essensplan](#essensplan) · [Wo seid ihr](#wo-seid-ihr)
 - **Termine von außen:** [Kalender](#kalender) · [Spracheingabe](#spracheingabe)
 - **Daten:** [Papierkorb](#papierkorb) · [Gemeinsame Nutzung](#gemeinsame-nutzung) · [Wenn etwas schiefgeht](#wenn-etwas-schiefgeht) · [Ohne Netz](#ohne-netz)
 - **Aussehen:** [Gestaltung](#gestaltung) · [Hell oder dunkel](#hell-oder-dunkel) · [Euer Bild](#euer-bild)
@@ -395,6 +395,21 @@ Beides kommt ohne Schweben aus – auf einem Handy gibt es das nicht.
 | Tag öffnen | das Datum im Kopf | die Tagesziffer, oder die Zelle |
 | Termin anlegen | „frei" bzw. der Streifen unter den Terminen | der Fußstreifen der Zelle |
 | am Handy | die ganze Tageskarte | der Fußstreifen |
+
+## Gänge im Laden
+
+Die offene Einkaufsliste steht nach Gängen sortiert da – Obst & Gemüse,
+Brot, Kühlregal, Fleisch, Nudeln & Konserven, Frühstück & Süßes, Getränke,
+Drogerie, zuletzt Tiefkühl, damit nichts antaut. So läuft man einmal durch
+den Laden statt hin und her.
+
+| Fall | Verhalten |
+| --- | --- |
+| Neuer Artikel | der Gang wird aus dem Namen erraten: „Vollmilch" endet auf „milch", also Kühlregal; „Butterkeks" ist ein Keks, keine Butter |
+| Falsch geraten | am Eintrag antippen, Gang wählen. Das gilt dann **für diesen Artikel**, auch beim nächsten Einkauf und für beide im Haushalt – gemerkt wie der Preis |
+| Nichts passt | landet unter „Sonstiges" |
+| Lieber wie eingetippt | der Knopf *Nach Gängen* schaltet die Sortierung ab – **nur auf diesem Gerät** |
+| Im Wagen | bleibt ungeteilt; dort sucht man nichts mehr |
 
 ## Richtwerte für Preise
 
