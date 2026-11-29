@@ -42,6 +42,7 @@ export function initialState(): AppState {
       slotMin: 15,
       capacityMin: 8 * 60,
       priceMemory: {},
+      gangMemory: {},
       ausgleiche: {},
       personalPhoto: null,
       personalCaption: '',
@@ -113,6 +114,7 @@ export function hydrate(loaded: AppState | null) {
         ...loaded.settings,
         // Aus älteren Ständen fehlen diese Felder noch.
         priceMemory: loaded.settings?.priceMemory ?? {},
+        gangMemory: loaded.settings?.gangMemory ?? {},
         ausgleiche: loaded.settings?.ausgleiche ?? {},
         personalPhoto: loaded.settings?.personalPhoto ?? null,
         personalCaption: loaded.settings?.personalCaption ?? '',
@@ -206,6 +208,7 @@ export function applyRemoteSettings(settings: Settings) {
       ...s.settings,
       ...settings,
       priceMemory: settings.priceMemory ?? {},
+      gangMemory: settings.gangMemory ?? {},
       ausgleiche: settings.ausgleiche ?? {},
       personalPhoto: settings.personalPhoto ?? null,
       personalCaption: settings.personalCaption ?? '',

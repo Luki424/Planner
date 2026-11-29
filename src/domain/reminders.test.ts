@@ -33,6 +33,7 @@ function planer(blocks: unknown[] = [], tasks: unknown[] = []): AppState {
       slotMin: 15,
       capacityMin: 480,
       priceMemory: {},
+      gangMemory: {},
       personalPhoto: null,
       personalCaption: '',
       bundesland: 'NW',

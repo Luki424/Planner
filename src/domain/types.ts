@@ -183,6 +183,11 @@ export type Settings = {
    */
   priceMemory: Record<string, PriceMemoryEntry>;
   /**
+   * Gang im Laden je Artikel, nach vereinheitlichtem Namen – nur dort, wo
+   * von Hand korrigiert wurde. Alles andere errät `domain/gaenge.ts`.
+   */
+  gangMemory: Record<string, string>;
+  /**
    * Ausgleichszahlungen zwischen den Personen, nach Kennung. Liegt bei den
    * Einstellungen wie das Preisgedächtnis: wenige Einträge, keine eigene
    * Sammlung nötig, und eine Ebene tiefer abgeglichen, damit zwei

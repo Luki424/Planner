@@ -92,6 +92,7 @@ export {
   toggleShoppingItem,
   deleteShoppingItem,
   clearDoneShoppingItems,
+  setShoppingGang,
 } from './zustand/einkauf';
 export {
   updateSettings,
