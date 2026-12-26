@@ -312,7 +312,9 @@ function ConnectedPanel({ sync }: { sync: SyncApi }) {
             · Haushalt mit {sync.members} {sync.members === 1 ? 'Person' : 'Personen'}
           </>
         )}
-        . Änderungen erscheinen auf allen angemeldeten Geräten.
+        . {sync.ausstehend
+          ? 'Der Server hat noch nicht alle Daten bestätigt. Änderungen sind möglicherweise erst lokal sichtbar.'
+          : 'Bestätigte Änderungen erscheinen auf allen angemeldeten Geräten.'}
       </p>
 
       {sync.householdId && (

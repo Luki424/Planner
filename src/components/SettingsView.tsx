@@ -168,8 +168,8 @@ export function SettingsView({
       <Abschnitt
         {...a('gemeinsam')}
         titel="Gemeinsam nutzen"
-        kurz={SYNC_KURZ[sync.status]}
-        warn={sync.status === 'error'}
+        kurz={sync.status === 'live' && sync.ausstehend ? 'Abgleich ausstehend' : SYNC_KURZ[sync.status]}
+        warn={sync.status === 'error' || (sync.status === 'live' && sync.ausstehend)}
       >
         <SyncSettings sync={sync} state={state} />
       </Abschnitt>

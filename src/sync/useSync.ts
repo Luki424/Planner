@@ -44,8 +44,9 @@ import {
   saveConfig,
   type FirebaseConfig,
 } from './config';
-import { schluessel, schreibvorgaenge, wartezeit, type Schreibvorgang } from './aenderungen';
+import { gleich, schluessel, schreibvorgaenge, wartezeit, type Schreibvorgang } from './aenderungen';
 import { schreibeVorgang } from './schreiben';
+import { bestaetigungsstand, ersterStand, sammlungAnwenden } from './momentaufnahme';
 
 export type SyncStatus =
   | 'unconfigured'
@@ -57,6 +58,8 @@ export type SyncStatus =
 
 export type SyncApi = {
   status: SyncStatus;
+  /** Noch nicht vom Server bestätigte Momentaufnahmen. */
+  ausstehend: boolean;
   message: string | null;
   busy: boolean;
   email: string | null;
@@ -169,6 +172,7 @@ export function useSync(ready: boolean): SyncApi {
   const [user, setUser] = useState<User | null>(null);
   const [householdId, setHouseholdId] = useState<string | null>(null);
   const [members, setMembers] = useState(0);
+  const [momentaufnahmenOffen, setMomentaufnahmenOffen] = useState(true);
 
   /** Zustand, von dem bekannt ist, dass er dem Server entspricht. */
   const baselineRef = useRef<AppState | null>(null);
@@ -242,55 +246,84 @@ export function useSync(ready: boolean): SyncApi {
     if (!ready || !config || !user || !householdId) return;
     const { db } = connect(config);
     const seen = new Set<string>();
+    const stand = bestaetigungsstand([...SYNCED_COLLECTIONS, 'meta/settings']);
+    setMomentaufnahmenOffen(true);
+    let beendet = false;
+    const meldung = (error: unknown) => {
+      if (beendet) return;
+      setStatus('error');
+      setMessage(errorText(error));
+    };
+    const verbunden = () => setStatus((alt) => alt === 'error' ? alt : 'live');
 
     const unsubscribers = SYNCED_COLLECTIONS.map((name) =>
       onSnapshot(
         collection(db, 'households', householdId, name),
+        { includeMetadataChanges: true },
         (snapshot) => {
+          if (beendet) return;
+          setMomentaufnahmenOffen(stand.aktualisieren(name, snapshot.metadata));
           const remote = snapshot.docs.map((entry) => entry.data() as { id: string });
           const local = getState()[name] as Array<{ id: string }>;
 
-          // Erste Antwort und noch nichts auf dem Server: den vorhandenen
-          // lokalen Stand hochladen statt ihn mit Leere zu überschreiben.
-          if (!seen.has(name)) {
-            seen.add(name);
-            if (remote.length === 0 && local.length > 0) {
-              void pushCollection(db, householdId, name, local);
-              setStatus('live');
-              return;
-            }
+          // Erst eine bestätigte leere Sammlung rechtfertigt das erstmalige
+          // Hochladen. Ein leerer Cache ist keine Aussage über den Haushalt.
+          const schonGesehen = seen.has(name);
+          const aktion = ersterStand(schonGesehen, remote.length === 0, local.length > 0, snapshot.metadata);
+          if (aktion === 'warten') {
+            verbunden(); // Die vorhandenen lokalen Funktionen bleiben verfügbar.
+            return;
+          }
+          seen.add(name);
+          if (aktion === 'senden') {
+            setMomentaufnahmenOffen(stand.aktualisieren(name, { fromCache: false, hasPendingWrites: true }));
+            void pushCollection(db, householdId, name, local).catch(meldung);
+            verbunden();
+            return;
           }
 
-          applyRemoteCollection(name, remote);
-          baselineRef.current = getState();
-          setStatus('live');
+          if (sammlungAnwenden(schonGesehen, snapshot.docChanges().length)) {
+            applyRemoteCollection(name, remote);
+            baselineRef.current = getState();
+          }
+          verbunden();
         },
-        (error) => {
-          setStatus('error');
-          setMessage(errorText(error));
-        },
+        meldung,
       ),
     );
 
     const settingsRef = doc(db, 'households', householdId, 'meta', 'settings');
     let sawSettings = false;
+    let letzteSettings: AppState['settings'] | null = null;
     unsubscribers.push(
-      onSnapshot(settingsRef, (snapshot) => {
+      onSnapshot(settingsRef, { includeMetadataChanges: true }, (snapshot) => {
+        if (beendet) return;
+        setMomentaufnahmenOffen(stand.aktualisieren('meta/settings', snapshot.metadata));
         if (!snapshot.exists()) {
-          if (!sawSettings) {
+          letzteSettings = null;
+          const aktion = ersterStand(sawSettings, true, true, snapshot.metadata);
+          if (aktion === 'senden') {
             sawSettings = true;
-            void setDoc(settingsRef, getState().settings);
+            setMomentaufnahmenOffen(stand.aktualisieren('meta/settings', { fromCache: false, hasPendingWrites: true }));
+            void setDoc(settingsRef, getState().settings).catch(meldung);
           }
           return;
         }
         sawSettings = true;
-        applyRemoteSettings(snapshot.data() as AppState['settings']);
-        baselineRef.current = getState();
-      }),
+        const neu = snapshot.data() as AppState['settings'];
+        if (!gleich(letzteSettings, neu)) {
+          letzteSettings = neu;
+          applyRemoteSettings(neu);
+          baselineRef.current = getState();
+        }
+      }, meldung),
     );
 
     baselineRef.current = getState();
-    return () => unsubscribers.forEach((stop) => stop());
+    return () => {
+      beendet = true;
+      unsubscribers.forEach((stop) => stop());
+    };
   }, [ready, config, user, householdId]);
 
   /* --------------------------------------------------- Daten hochladen */
@@ -312,12 +345,17 @@ export function useSync(ready: boolean): SyncApi {
      * Firestore hält die Reihenfolge der Schreibvorgänge eines Geräts selbst
      * ein; überholen kann sich nichts.
      */
-    const pump = () => {
+    const pump: Parameters<typeof subscribeToStore>[0] = (quelle) => {
       if (cancelled) return;
       const baseline = baselineRef.current;
       const current = getState();
       if (!baseline || baseline === current) return;
       baselineRef.current = current;
+      // Server-Snapshots (auch Rollbacks bei abgewiesenen Writes) sind kein
+      // neuer Benutzerauftrag. Der Vergleichsstand rückt mit, aber nichts
+      // davon darf wieder zum Server geschickt werden. Echte lokale Änderungen
+      // laufen unverändert durch die feldgenaue Schreib- und Retry-Logik.
+      if (quelle === 'remote') return;
       for (const vorgang of schreibvorgaenge(baseline, current)) senden(vorgang);
     };
 
@@ -509,6 +547,7 @@ export function useSync(ready: boolean): SyncApi {
   return useMemo(
     () => ({
       status,
+      ausstehend: Boolean(householdId) && momentaufnahmenOffen,
       message,
       busy,
       email: user?.email ?? null,
@@ -528,6 +567,7 @@ export function useSync(ready: boolean): SyncApi {
     }),
     [
       status,
+      momentaufnahmenOffen,
       message,
       busy,
       user,

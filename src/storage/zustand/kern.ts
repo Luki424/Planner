@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { gleich } from '../../sync/aenderungen';
 import { today } from '../../domain/dates';
 import { purge, type TrashEntry, type TrashItem } from '../../domain/trash';
 import type { AppState, Context, Entity, ID, Settings, ShoppingItem, SyncedCollection } from '../../domain/types';
@@ -58,10 +59,11 @@ export function initialState(): AppState {
  */
 export let state: AppState = initialState();
 export let hydrated = false;
-const listeners = new Set<() => void>();
+export type Aenderungsquelle = 'local' | 'remote';
+const listeners = new Set<(quelle: Aenderungsquelle) => void>();
 
-function emit() {
-  for (const listener of listeners) listener();
+function emit(quelle: Aenderungsquelle = 'local') {
+  for (const listener of listeners) listener(quelle);
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -74,9 +76,11 @@ export function configurePersistence(fn: (s: AppState) => void, syncFn?: (s: App
   persistSync = syncFn ?? null;
 }
 
-export function set(updater: (current: AppState) => AppState) {
-  state = updater(state);
-  emit();
+export function set(updater: (current: AppState) => AppState, quelle: Aenderungsquelle = 'local') {
+  const next = updater(state);
+  if (quelle === 'remote' && next === state) return;
+  state = next;
+  emit(quelle);
   if (!hydrated || !persist) return;
   if (saveTimer) clearTimeout(saveTimer);
   const snapshot = state;
@@ -159,7 +163,7 @@ export function getState(): AppState {
   return state;
 }
 
-function subscribe(listener: () => void) {
+function subscribe(listener: (quelle: Aenderungsquelle) => void) {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -167,7 +171,7 @@ function subscribe(listener: () => void) {
 }
 
 /** Für Nicht-React-Hörer wie die Sync-Schicht. */
-export function subscribeToStore(listener: () => void): () => void {
+export function subscribeToStore(listener: (quelle: Aenderungsquelle) => void): () => void {
   return subscribe(listener);
 }
 
@@ -193,7 +197,9 @@ export function applyRemoteCollection(name: SyncedCollection, entities: Array<{ 
     name === 'tasks' || name === 'blocks' || name === 'series'
       ? ordered.map((e) => ({ ...e, memberIds: (e as { memberIds?: ID[] }).memberIds ?? [] }))
       : ordered;
-  set((s) => ({ ...s, [name]: normalized as AppState[SyncedCollection] }));
+  // Gleiche Momentaufnahmen (auch die eigenen Firestore-Echos) sind keine Änderung.
+  // Eingehende echte Änderungen bleiben sichtbar und werden weiterhin gespeichert.
+  set((s) => gleich(s[name], normalized) ? s : ({ ...s, [name]: normalized as AppState[SyncedCollection] }), 'remote');
 }
 
 export const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'de');
@@ -202,9 +208,8 @@ const byCreatedAt = (a: { createdAt: string }, b: { createdAt: string }) =>
   a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0;
 
 export function applyRemoteSettings(settings: Settings) {
-  set((s) => ({
-    ...s,
-    settings: {
+  set((s) => {
+    const next = {
       ...s.settings,
       ...settings,
       priceMemory: settings.priceMemory ?? {},
@@ -213,8 +218,9 @@ export function applyRemoteSettings(settings: Settings) {
       personalPhoto: settings.personalPhoto ?? null,
       personalCaption: settings.personalCaption ?? '',
       bundesland: settings.bundesland ?? 'NW',
-    },
-  }));
+    };
+    return gleich(s.settings, next) ? s : { ...s, settings: next };
+  }, 'remote');
 }
 
 export function useStore<T>(selector: (s: AppState) => T): T {
