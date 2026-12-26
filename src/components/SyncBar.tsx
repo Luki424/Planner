@@ -46,10 +46,11 @@ export function SyncBar({ sync, compact }: { sync: SyncApi; compact: boolean }) 
   // nichts und sähe wie ein Schalter aus. Solange nichts geteilt wird, weg damit.
   if (compact && sync.status === 'unconfigured') return null;
 
+  const offen = sync.status === 'live' && sync.ausstehend;
   return (
-    <span className={`sync-pill ${TONE[sync.status]}`} title={syncTitle(sync)}>
+    <span className={`sync-pill ${offen ? 'warn' : TONE[sync.status]}`} title={syncTitle(sync)}>
       <span className="sync-dot" aria-hidden />
-      {!compact && LABEL[sync.status]}
+      {!compact && (offen ? 'Abgleich ausstehend' : LABEL[sync.status])}
       {!compact && sync.status === 'live' && sync.members > 1 && (
         <span className="muted small"> · {sync.members} Personen</span>
       )}
@@ -60,6 +61,7 @@ export function SyncBar({ sync, compact }: { sync: SyncApi; compact: boolean }) 
 function syncTitle(sync: SyncApi): string {
   switch (sync.status) {
     case 'live':
+      if (sync.ausstehend) return 'Der Server hat noch nicht alle Daten bestätigt. Lokale Funktionen bleiben verfügbar.';
       return `Angemeldet als ${sync.email}. Haushalt ${sync.householdId} mit ${sync.members} ${
         sync.members === 1 ? 'Person' : 'Personen'
       }.`;

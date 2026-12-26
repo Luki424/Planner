@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require=createRequire(import.meta.url);
+const { chromium }=require(process.env.PLAYWRIGHT_PACKAGE||'playwright');
+const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM});
+try {
+  const page=await browser.newPage();
+  const errors=[];
+  page.on('pageerror', e=>errors.push(String(e)));
+  const target='http://127.0.0.1:5188';
+  const unexpected=[];
+  await page.route('**/*',route=>{
+    if(route.request().url().startsWith(target+'/')) return route.continue();
+    unexpected.push(route.request().url().split('/').slice(0,3).join('/')); return route.abort();
+  });
+  await page.goto(target+'/pruefungen/sync-rueckkopplung/');
+  await page.waitForFunction(()=>window.test?.ready('meta/settings') && window.test.collections.every(n=>window.test.ready(n)));
+  await page.evaluate(()=>{
+    const t=window.test; const s=t.getState();
+    for(const n of t.collections)t.emitCollection(n,[],0,true);
+    t.emitSettings(null,true);
+    if(t.writes.length!==0) throw new Error('Upload on empty cache');
+    if(t.getState().contexts.length!==s.contexts.length) throw new Error('Local data erased on empty cache');
+    for(const n of t.collections)t.emitCollection(n,s[n],s[n].length);
+    t.emitSettings(s.settings);
+  });
+  await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='live:false');
+  assert.equal(await page.evaluate(()=>window.test.writes.length),0);
+  const item={id:'synthetic-item',name:'Testmilch',quantity:1,unit:'',estimatedCents:null,done:false,note:'',createdAt:'2026-01-01',doneAt:null,createdBy:null};
+  await page.evaluate(i=>window.test.emitCollection('shopping',[i],1),item);
+  assert.equal(await page.evaluate(()=>window.test.writes.length),0);
+  await page.evaluate(()=>window.test.updateShoppingItem('synthetic-item',{done:true}));
+  assert.equal(await page.evaluate(()=>window.test.writes.length),1);
+  await page.evaluate(i=>window.test.emitCollection('shopping',[i],0),item);
+  assert.equal(await page.evaluate(()=>window.test.getState().shopping[0].done),true);
+  await page.evaluate(()=>{let t=window.test;t.emitCollection('shopping',t.getState().shopping,1,false,true);});
+  await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='live:true');
+  assert.match(await page.locator('.sync-pill').innerText(),/Abgleich ausstehend/);
+  await page.evaluate(()=>{let t=window.test;t.emitCollection('shopping',t.getState().shopping,0);});
+  await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='live:false');
+  await page.evaluate(()=>{let t=window.test;t.emitCollection('shopping',[],1);});
+  assert.equal(await page.evaluate(()=>window.test.getState().shopping.length),0);
+  assert.equal(await page.evaluate(()=>window.test.writes.length),1);
+  await page.evaluate(()=>{let t=window.test;t.emitSettings({...t.getState().settings,dayStartMin:480});});
+  assert.equal(await page.evaluate(()=>window.test.getState().settings.dayStartMin),480);
+  assert.equal(await page.evaluate(()=>window.test.writes.length),1);
+  await page.evaluate(()=>window.test.updateSettings({dayEndMin:1200}));
+  assert.equal(await page.evaluate(()=>window.test.writes.length),2);
+  await page.evaluate(()=>{let t=window.test;t.rejectOne();t.updateSettings({dayEndMin:1260});});
+  await page.waitForFunction(()=>document.querySelector('#status')?.textContent.startsWith('error:'));
+  await page.evaluate(()=>{let t=window.test;t.emitSettings({...t.getState().settings,dayEndMin:1200});});
+  assert.equal(await page.evaluate(()=>window.test.writes.length),3);
+  assert.deepEqual(errors,[]);
+  assert.deepEqual(unexpected,[]);
+  console.log('OK: real React useSync + mock Firebase: empty cache, remote data, no echo, local writes, metadata-only, pending display, remote deletion, settings, rejected write; no network to production.');
+  await page.evaluate(()=>window.test.unmount());
+} finally { await browser.close(); }
