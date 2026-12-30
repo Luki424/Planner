@@ -11,8 +11,8 @@ import { MemberDots } from './MemberPicker';
 
 /*
  * Höhe einer Minute in Pixeln. Bei 1 px war eine halbe Stunde 30 px hoch –
- * zu wenig für Titel und Zeit übereinander. 1.3 gibt jedem Termin Luft,
- * ohne dass der Tag unangenehm weit scrollt.
+ * zu wenig für Titel und Zeit übereinander; kurze Termine werden deshalb
+ * einzeilig gezeigt. 1.05 zeigt mehr vom Tag auf einen Blick.
  */
 export const PX_PER_MIN = 1.05;
 
