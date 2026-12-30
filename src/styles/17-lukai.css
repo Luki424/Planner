@@ -565,3 +565,135 @@ body {
   width: 16px;
   height: 16px;
 }
+
+/* ------------------------------ Feinschliff nach der Runde mit dem Team */
+
+/* Eine kräftige Aktion: „+ Termin“. Alles andere bleibt ruhig. */
+.day-toolbar > .btn:first-child {
+  background: var(--accent-ui);
+  border-color: var(--accent-ui);
+  color: var(--on-accent);
+  font-weight: 650;
+}
+
+.subbar .btn,
+.subbar .icon-btn,
+.day-toolbar .btn {
+  min-height: 44px;
+}
+
+.btn.mic:not(.listening),
+.gross-schalter,
+.app .assistant-fab:not(.schreibt) {
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.gross-schalter {
+  justify-content: center;
+  min-width: 44px;
+}
+
+/* Heute-Hinweise: eine flache Zeile statt einer hohen Karte. */
+.heute-karte {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+  margin-bottom: 0;
+  padding-block: var(--sp-2);
+}
+
+.heute-kopf {
+  display: none;
+}
+
+.heute-zeilen {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-5);
+  min-width: 0;
+  margin: 0;
+}
+
+/* Farbe in die Termine. */
+.block,
+.block.fixed {
+  background: color-mix(in srgb, var(--accent, var(--accent-ui)) 24%, var(--bg-elev));
+  border-left-width: 4px;
+}
+
+.timeline-scroll,
+.app {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.kachel-ring line {
+  stroke: color-mix(in srgb, var(--q) 28%, transparent);
+}
+
+.kachel.naechstes {
+  border-color: color-mix(in srgb, var(--accent-ui) 45%, transparent);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, #4da3ff 24%, transparent), color-mix(in srgb, #a78bff 18%, transparent)),
+    var(--bg-elev);
+}
+
+@media (min-width: 861px) {
+  .kacheln {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .kachel {
+    padding-block: var(--sp-2);
+  }
+}
+
+.wochenleiste .on {
+  background: var(--accent-ui);
+  border-color: var(--accent-ui);
+  color: var(--on-accent);
+}
+
+.wochenleiste .on strong {
+  color: var(--on-accent);
+}
+
+/* Handy: Diktieren, Datum und Großansicht in einer Zeile, Filter darunter. */
+@media (max-width: 860px) {
+  .app .subbar:not(.bare) {
+    gap: var(--sp-2);
+    padding-block: var(--sp-2);
+  }
+
+  .app .subbar:not(.bare) .mic-label,
+  .app .gross-wort {
+    display: none;
+  }
+
+  .app .subbar:not(.bare) .date-nav {
+    flex: 1;
+    flex-basis: 0;
+    flex-wrap: nowrap;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .app .subbar .filter-strip {
+    flex-basis: 100%;
+  }
+
+  .app .assistant-fab {
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+  }
+
+  .app .assistant-fab:not(.schreibt) .assistant-fab-label {
+    display: none;
+  }
+}

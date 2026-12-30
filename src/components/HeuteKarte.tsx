@@ -45,10 +45,13 @@ export function HeuteKarte({
   state,
   today,
   onOpen,
+  ohneTermine = false,
 }: {
   state: AppState;
   today: string;
   onOpen: (ziel: HeuteZiel) => void;
+  /** Im Reiter „Tag“ stehen die Termine schon darunter. */
+  ohneTermine?: boolean;
 }) {
   const [gelesen, setGelesen] = useState<string | null>(gelesenAm);
   // Minütlich neu, damit „als Nächstes" nicht an einem vergangenen Termin hängt.
@@ -61,6 +64,10 @@ export function HeuteKarte({
   const u = useMemo(() => heuteUeberblick(state, today, minute), [state, today, minute]);
 
   if (gelesen === today || !hatInhalt(u)) return null;
+  const nurTermine =
+    u.abwesend.length + u.jahrestage.length + u.essen.length === 0 &&
+    u.heuteFaellig + u.ueberfaellig + u.einkaufOffen === 0;
+  if (ohneTermine && nurTermine) return null;
 
   const weg = () => {
     merken(today);
@@ -97,7 +104,7 @@ export function HeuteKarte({
             <span>{j.text}</span>
           </li>
         ))}
-        {u.termine.length > 0 && (
+        {!ohneTermine && u.termine.length > 0 && (
           <li>
             <span className="heute-icon" aria-hidden>
               <Icon d={SYMBOLE.kalender} />

@@ -33,7 +33,6 @@ import {
   addDays,
   formatDateLong,
   formatDateShort,
-  formatDuration,
   isoWeekNumber,
   today as todayISO,
   weekDates,
@@ -485,7 +484,6 @@ export default function App() {
   );
 
   const planned = plannedMinutes(dayBlocks);
-  const load = Math.round((planned / state.settings.capacityMin) * 100);
   const dayTasks = dayBlocks
     .map((b) => (b.taskId ? state.tasks.find((t) => t.id === b.taskId) : undefined))
     .filter((t): t is Task => Boolean(t));
@@ -591,15 +589,21 @@ export default function App() {
             {compact && !gross && view !== 'todo' && grossKnopf}
             {view !== 'todo' && (
               <div className="date-nav">
-                <button className="icon-btn" onClick={() => blaettern(-1)} aria-label="Zurück">
-                  ‹
-                </button>
-                <button className="btn ghost" onClick={() => setDate(today)}>
-                  Heute
-                </button>
-                <button className="icon-btn" onClick={() => blaettern(1)} aria-label="Weiter">
-                  ›
-                </button>
+                {(view !== 'day' || gross) && (
+                  <button className="icon-btn" onClick={() => blaettern(-1)} aria-label="Zurück">
+                    ‹
+                  </button>
+                )}
+                {(view !== 'day' || gross || date !== today) && (
+                  <button className="btn ghost" onClick={() => setDate(today)}>
+                    Heute
+                  </button>
+                )}
+                {(view !== 'day' || gross) && (
+                  <button className="icon-btn" onClick={() => blaettern(1)} aria-label="Weiter">
+                    ›
+                  </button>
+                )}
                 <strong className="current-date">
                   {monatsansicht
                     ? compact
@@ -611,7 +615,7 @@ export default function App() {
                         ? `${formatDateShort(date)}`
                         : formatDateLong(date)}
                 </strong>
-                {date === today && <span className="badge">heute</span>}
+                {date === today && view !== 'day' && <span className="badge">heute</span>}
                 {gross && (hiddenContexts.size > 0 || hiddenMembers.size > 0) && (
                   <span className="badge leise" title="Ein Teil ist ausgeblendet">
                     gefiltert
@@ -682,20 +686,6 @@ export default function App() {
               )}
             </div>
 
-            {view === 'day' && (
-              <div className="day-stats">
-                <div className="load-bar wide" title={`${load}% der Tageskapazität verplant`}>
-                  <div
-                    className={`load-fill${planned > state.settings.capacityMin ? ' over' : ''}`}
-                    style={{ width: `${Math.min(100, load)}%` }}
-                  />
-                </div>
-                <span className="muted small">
-                  {formatDuration(planned)} von {formatDuration(state.settings.capacityMin)} ·{' '}
-                  {doneCount} erledigt · {openCount} offen
-                </span>
-              </div>
-            )}
           </div>
         )}
 
@@ -723,6 +713,7 @@ export default function App() {
           <HeuteKarte
             state={state}
             today={today}
+            ohneTermine={view === 'day'}
             onOpen={(ziel) => {
               setView(ziel.view);
               if (ziel.view === 'day') setDate(today);
