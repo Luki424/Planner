@@ -532,3 +532,36 @@ body {
     display: none;
   }
 }
+
+/* ------------------------------------------------------------- Symbole */
+
+.ic {
+  vertical-align: -0.2em;
+  stroke-width: 1.6;
+}
+
+.btn.mic,
+.gross-schalter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* Symbole in der Heute-Karte sitzen in einer ruhigen, getönten Fläche. */
+.heute-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  color: var(--accent-ui);
+  background: color-mix(in srgb, var(--accent-ui) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-ui) 30%, transparent);
+}
+
+.heute-icon .ic {
+  width: 16px;
+  height: 16px;
+}

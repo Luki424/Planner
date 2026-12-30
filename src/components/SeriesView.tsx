@@ -1,3 +1,5 @@
+import { Icon } from '../app/Icon';
+import { SYMBOLE } from '../domain/symbole';
 import { addDays, formatDateShort, formatDuration, formatTime, today as todayISO } from '../domain/dates';
 import { describePattern, seriesOccursOn, zustaendigAm } from '../domain/recurrence';
 import type { Context, Member, Series, Task } from '../domain/types';
@@ -121,7 +123,7 @@ function WechselZeile({
   const erledigt = bilanz(item, tasks, heute);
   return (
     <span className="wechsel-zeile">
-      🔁 im Wechsel
+      <Icon d={SYMBOLE.wechsel} /> im Wechsel
       {dran && tag && (
         <>
           {' '}

@@ -64,7 +64,7 @@ export function Dialoge({
               Dauer.
             </li>
             <li>
-              <b>Sprache:</b> 🎤 antippen und sprechen – „morgen um 15 Uhr Zahnarzt" wird zum
+              <b>Sprache:</b> das Mikrofon antippen und sprechen – „morgen um 15 Uhr Zahnarzt" wird zum
               Termin, „zwei Liter Milch und Brot für 3 Euro" landet auf der Einkaufsliste. Vor dem
               Übernehmen siehst du, was verstanden wurde.
             </li>
@@ -72,7 +72,7 @@ export function Dialoge({
               <b>Zurück in den Pool:</b> ↩ am Block, oder den Block auf den Pool ziehen.
             </li>
             <li>
-              <b>Assistent:</b> 💬 antippen und fragen – „was steht Donnerstag an" oder „Zahnarzt
+              <b>Assistent:</b> die Sprechblase antippen und fragen – „was steht Donnerstag an" oder „Zahnarzt
               am Dienstag um zehn". Eingetragen wird erst, wenn du den Vorschlag bestätigst. Der
               Zugang wird einmal unter „Mehr" eingerichtet und bleibt auf diesem Gerät.
             </li>

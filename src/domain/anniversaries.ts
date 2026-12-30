@@ -1,3 +1,4 @@
+import { SYMBOLE } from './symbole';
 import { diffDays, parseISODate, toISODate } from './dates';
 import type { Anniversary } from './types';
 
@@ -113,6 +114,6 @@ export const KIND_LABELS: Record<Anniversary['kind'], string> = {
 };
 
 export const KIND_ICONS: Record<Anniversary['kind'], string> = {
-  geburtstag: '🎂',
-  jahrestag: '🎉',
+  geburtstag: SYMBOLE.torte,
+  jahrestag: SYMBOLE.stern,
 };

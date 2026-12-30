@@ -1,3 +1,5 @@
+import { Icon } from '../app/Icon';
+import { SYMBOLE } from '../domain/symbole';
 import { useRef, useState } from 'react';
 import { describePhotoError, photoSizeKb, prepareReceipt } from '../domain/image';
 
@@ -98,7 +100,9 @@ export function ReceiptPicker({ value, onChange }: Props) {
           onClick={() => fileRef.current?.click()}
           disabled={laeuft}
         >
-          <span aria-hidden="true">📷</span> {laeuft ? 'Einen Moment …' : 'Beleg fotografieren'}
+          <span aria-hidden="true">
+            <Icon d={SYMBOLE.kamera} />
+          </span> {laeuft ? 'Einen Moment …' : 'Beleg fotografieren'}
         </button>
       )}
 

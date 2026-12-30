@@ -1,3 +1,4 @@
+import { SYMBOLE } from '../domain/symbole';
 import type { Block, Series, Task } from '../domain/types';
 
 /*
@@ -22,7 +23,7 @@ export type Dialog =
 
 export const TABS: Array<[View, string, string]> = [
   ['day', 'Tag', 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'],
-  ['week', 'Woche', 'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5'],
+  ['week', 'Woche', SYMBOLE.kalender],
   ['todo', 'Liste', 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'],
   ['shopping', 'Einkauf', 'M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01'],
   ['vacation', 'Urlaub', 'M3 20h18M12 20V9M12 9C9 5 5 6 4 9c3-1 5-1 8 0M12 9c3-4 7-3 8 0-3-1-5-1-8 0'],

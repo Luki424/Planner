@@ -1,3 +1,5 @@
+import { Icon } from '../app/Icon';
+import { SYMBOLE } from '../domain/symbole';
 import { useCallback, useState } from 'react';
 import { knownMembers } from '../domain/people';
 import type { Member } from '../domain/types';
@@ -56,7 +58,9 @@ export function VoiceCapture({ mode, members = [], today, onAccept, label }: Pro
         disabled
         title="Dieser Browser bietet keine Spracherkennung. Chrome oder Safari können das."
       >
-        <span aria-hidden="true">🎤</span>
+        <span aria-hidden="true">
+          <Icon d={SYMBOLE.mikrofon} />
+        </span>
         <span className="mic-label">Diktieren</span>
       </button>
     );
@@ -77,7 +81,7 @@ export function VoiceCapture({ mode, members = [], today, onAccept, label }: Pro
         aria-label={listening ? 'Aufnahme beenden' : label}
         title={label}
       >
-        <span aria-hidden="true">{listening ? '■' : '🎤'}</span>
+        <span aria-hidden="true"><Icon d={listening ? SYMBOLE.stopp : SYMBOLE.mikrofon} /></span>
         <span className="mic-label">{listening ? 'Fertig' : 'Diktieren'}</span>
       </button>
 

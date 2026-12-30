@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import { MemberDots } from '../components/MemberPicker';
 import { DayTimeline } from '../components/DayTimeline';
 import { KIND_ICONS, describeLead, describeOccurrence } from '../domain/anniversaries';
@@ -76,7 +77,7 @@ export function Tagesansicht({
             {dayHoliday && <span className="notice-tag holiday">{dayHoliday}</span>}
             {dayAnniversaries.map((o) => (
               <span key={o.anniversary.id} className="notice-tag anniversary">
-                <span aria-hidden="true">{KIND_ICONS[o.anniversary.kind]}</span>
+                <span aria-hidden="true"><Icon d={KIND_ICONS[o.anniversary.kind]} /></span>
                 {describeOccurrence(o)}
                 {o.inDays > 0 && <em> · {describeLead(o.inDays)}</em>}
                 <MemberDots memberIds={o.anniversary.memberIds} members={state.members} />

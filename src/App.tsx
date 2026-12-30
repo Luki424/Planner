@@ -1,3 +1,5 @@
+import { Icon } from './app/Icon';
+import { SYMBOLE } from './domain/symbole';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Backlog } from './components/Backlog';
 import { SettingsView } from './components/SettingsView';
@@ -539,7 +541,7 @@ export default function App() {
           : 'Kalender bildschirmfüllend zeigen'
       }
     >
-      <span aria-hidden="true">{gross ? '⤡' : '⤢'}</span>
+      <span aria-hidden="true"><Icon d={gross ? SYMBOLE.klein : SYMBOLE.gross} /></span>
       <span className="gross-wort">{gross ? 'Normal' : 'Großansicht'}</span>
     </button>
   );

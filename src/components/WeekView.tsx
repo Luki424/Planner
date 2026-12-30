@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import {
   WEEKDAY_SHORT,
   formatDateShort,
@@ -202,7 +203,7 @@ export function WeekView({
                     className="notice-tag anniversary small"
                     title={describeOccurrence(o)}
                   >
-                    <span aria-hidden="true">{KIND_ICONS[o.anniversary.kind]}</span>
+                    <span aria-hidden="true"><Icon d={KIND_ICONS[o.anniversary.kind]} /></span>
                     {o.anniversary.title}
                   </span>
                 ))}

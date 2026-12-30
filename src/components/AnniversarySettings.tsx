@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import { useState } from 'react';
 import {
   KIND_ICONS,
@@ -93,7 +94,7 @@ export function AnniversarySettings({ anniversaries, members, today }: Props) {
           {naechste.map((o) => (
             <li key={o.anniversary.id} className="anniversary-row">
               <span className="anniversary-icon" aria-hidden="true">
-                {KIND_ICONS[o.anniversary.kind]}
+                <Icon d={KIND_ICONS[o.anniversary.kind]} />
               </span>
               <span className="anniversary-main">
                 <strong>{describeOccurrence(o)}</strong>

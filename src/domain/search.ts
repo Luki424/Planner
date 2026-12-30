@@ -1,3 +1,4 @@
+import { SYMBOLE } from './symbole';
 import { formatDateShort, formatDuration, formatTime } from './dates';
 import { describeOccurrence, nextOccurrence, KIND_LABELS } from './anniversaries';
 import { formatEuro } from './voice';
@@ -53,13 +54,13 @@ export const ART_LABELS: Record<TrefferArt, string> = {
 };
 
 export const ART_ICONS: Record<TrefferArt, string> = {
-  aufgabe: '✓',
-  termin: '🕘',
-  einkauf: '🛒',
-  jahrestag: '🎂',
-  reise: '🧳',
-  ausgabe: '💶',
-  rezept: '🍽',
+  aufgabe: SYMBOLE.haken,
+  termin: SYMBOLE.uhr,
+  einkauf: SYMBOLE.korb,
+  jahrestag: SYMBOLE.torte,
+  reise: SYMBOLE.koffer,
+  ausgabe: SYMBOLE.euro,
+  rezept: SYMBOLE.besteck,
 };
 
 function normalisieren(text: string): string {

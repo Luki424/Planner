@@ -1,3 +1,5 @@
+import { Icon } from '../app/Icon';
+import { SYMBOLE } from '../domain/symbole';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { contextSummary, systemPrompt, toVorschlag, type Vorschlag } from '../domain/assistant';
 import { parseAmount } from '../domain/budget';
@@ -230,7 +232,9 @@ export function AssistantView({ state, today, displayName, startFrage, onClose }
         onClick={(e) => e.stopPropagation()}
       >
         <div className="search-head">
-          <span aria-hidden="true">💬</span>
+          <span aria-hidden="true">
+            <Icon d={SYMBOLE.nachricht} />
+          </span>
           <strong>Assistent</strong>
           <span className="spacer" />
           {/*
@@ -251,7 +255,7 @@ export function AssistantView({ state, today, displayName, startFrage, onClose }
               aria-label={vorlesen ? 'Vorlesen ausschalten' : 'Vorlesen einschalten'}
               title={vorlesen ? 'Antworten werden vorgelesen' : 'Antworten werden nicht vorgelesen'}
             >
-              {vorlesen ? '🔊' : '🔇'}
+              <Icon d={vorlesen ? SYMBOLE.laut : SYMBOLE.stumm} />
             </button>
           )}
           {zeilen.length > 0 && (
@@ -307,7 +311,7 @@ export function AssistantView({ state, today, displayName, startFrage, onClose }
                         aria-label="Antwort vorlesen"
                         title="Vorlesen"
                       >
-                        🔊
+                        <Icon d={SYMBOLE.laut} />
                       </button>
                     )}
                     {z.art === 'assistent' && z.vorschlaege.length > 0 && (
@@ -387,7 +391,7 @@ export function AssistantView({ state, today, displayName, startFrage, onClose }
                   title="Frage diktieren"
                   disabled={laeuft}
                 >
-                  <span aria-hidden="true">{hoert ? '■' : '🎤'}</span>
+                  <span aria-hidden="true"><Icon d={hoert ? SYMBOLE.stopp : SYMBOLE.mikrofon} /></span>
                 </button>
               )}
               <button className="btn primary" type="submit" disabled={!eingabe.trim() || laeuft}>

@@ -1,3 +1,5 @@
+import { Icon } from '../app/Icon';
+import { SYMBOLE } from '../domain/symbole';
 import { useMemo, useState } from 'react';
 import {
   CATEGORIES,
@@ -375,7 +377,9 @@ function ExpenseRow({
           title="Beleg nachträglich fotografieren"
           aria-label="Beleg nachtragen"
         >
-          <span aria-hidden="true">📷</span>
+          <span aria-hidden="true">
+            <Icon d={SYMBOLE.kamera} />
+          </span>
         </button>
       )}
       <span className="shopping-price">{formatEuro(expense.cents)}</span>
