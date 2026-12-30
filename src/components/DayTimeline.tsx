@@ -14,7 +14,7 @@ import { MemberDots } from './MemberPicker';
  * zu wenig für Titel und Zeit übereinander. 1.3 gibt jedem Termin Luft,
  * ohne dass der Tag unangenehm weit scrollt.
  */
-export const PX_PER_MIN = 1.3;
+export const PX_PER_MIN = 1.05;
 
 type Props = {
   date: string;

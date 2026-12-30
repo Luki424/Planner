@@ -697,3 +697,22 @@ body {
     display: none;
   }
 }
+
+/* Am großen Schirm sitzt der Assistent in der Seitenleiste und verdeckt nichts. */
+@media (min-width: 1100px) {
+  .app:not(.compact) .topbar {
+    padding-bottom: 80px;
+  }
+
+  .app:not(.compact) .assistant-fab {
+    top: auto !important;
+    right: auto !important;
+    bottom: 16px !important;
+    left: 12px !important;
+    transform: none !important;
+    justify-content: center;
+    width: 192px;
+    box-shadow: none;
+    opacity: 1;
+  }
+}
