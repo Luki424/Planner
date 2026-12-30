@@ -258,11 +258,22 @@ for (const geraet of GERAETE) {
     await page.waitForSelector('.topbar');
     await page.waitForTimeout(1200);
 
-    const reiter = await page.locator('.tabbar button').allInnerTexts();
-    for (let t = 0; t < reiter.length; t += 1) {
-      await page.locator('.tabbar button').nth(t).click();
+    // Am Rechner stehen die Reiter oben bzw. links, am Handy unten – dort liegen
+    // Einkauf und Urlaub zusätzlich unter „Mehr“.
+    const leiste = (await page.locator('.tabbar').count()) ? '.tabbar button' : '.tabs button';
+    const ziele = (await page.locator(leiste).allInnerTexts()).map((text, i) => ({ text, i }));
+    if (leiste === '.tabbar button') {
+      ziele.push({ text: 'Einkauf', mehr: true }, { text: 'Urlaub', mehr: true });
+    }
+    for (const ziel of ziele) {
+      if (ziel.mehr) {
+        await page.locator(leiste, { hasText: 'Mehr' }).click();
+        await page.locator('.mehr-bereiche button', { hasText: ziel.text }).click();
+      } else {
+        await page.locator(leiste).nth(ziel.i).click();
+      }
       await page.waitForTimeout(350);
-      const reiterName = reiter[t].replace(/\s+/g, ' ').trim();
+      const reiterName = ziel.text.replace(/\s+/g, ' ').trim();
 
       // Unter „Mehr" liegt der Inhalt in zugeklappten Abschnitten – gemessen
       // wird er aufgeklappt, sonst sähe der Rundgang nur die Kopfzeilen.

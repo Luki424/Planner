@@ -361,6 +361,7 @@ body {
  */
 @media (max-width: 860px) {
   .app.compact:not(.gross) {
+    overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -612,6 +613,7 @@ body {
 .heute-zeilen {
   display: flex;
   flex: 1;
+  flex-direction: row;
   flex-wrap: wrap;
   gap: var(--sp-2) var(--sp-5);
   min-width: 0;
@@ -669,15 +671,13 @@ body {
     padding-block: var(--sp-2);
   }
 
-  .app .subbar:not(.bare) .mic-label,
-  .app .gross-wort {
+  .app .subbar:not(.bare) .mic-label {
     display: none;
   }
 
   .app .subbar:not(.bare) .date-nav {
-    flex: 1;
-    flex-basis: 0;
-    flex-wrap: nowrap;
+    flex: 1 1 190px;
+    flex-wrap: wrap;
     min-width: 0;
     white-space: nowrap;
   }
@@ -714,5 +714,37 @@ body {
     width: 192px;
     box-shadow: none;
     opacity: 1;
+  }
+}
+
+/*
+ * Niedriges Rechnerfenster: Kopf, Ganztägiges und Hinweise ließen der
+ * Zeitachse keinen Platz. Der Tag behält eine Mindesthöhe, die Seite scrollt.
+ */
+@media (min-width: 861px) {
+  .app:not(.compact) {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .app:not(.compact) > * {
+    flex-shrink: 0;
+  }
+
+  .app:not(.compact) > .content {
+    flex: 1 0 0;
+  }
+
+  .app:not(.compact) > .content.view-day {
+    min-height: 460px;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .app:not(.compact) .day-column > .timeline {
+    min-height: 260px;
+  }
+
+  .app:not(.compact) .day-column {
+    overflow-y: auto;
   }
 }

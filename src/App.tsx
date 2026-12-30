@@ -736,7 +736,7 @@ export default function App() {
             today={today}
             belegt={
               new Set(
-                state.blocks.filter((b) => activeContexts.has(b.contextId)).map((b) => b.date),
+                visibleBlocks.filter((b) => activeContexts.has(b.contextId)).map((b) => b.date),
               )
             }
             onWahl={setDate}

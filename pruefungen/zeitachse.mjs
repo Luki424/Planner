@@ -111,7 +111,8 @@ const imBild = (sel, text = null) =>
 const jetzt = await imBild('.now-line');
 pruefe('heute, mit Bereitschaft: die Linie „jetzt" ist zu sehen', jetzt === 'ja', jetzt);
 
-await page.locator('button[aria-label="Weiter"]').first().click();
+// Am Tag blättert man über die Wochenleiste; die Pfeiltaste tut dasselbe auch sonntags.
+await page.keyboard.press('ArrowRight');
 await page.waitForTimeout(500);
 const nachmittag = await imBild('.block', 'Termin am Nachmittag');
 pruefe(
