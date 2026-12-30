@@ -1,3 +1,4 @@
+import { Icon } from '../app/Icon';
 import { Fragment } from 'react';
 import { KIND_ICONS, occurrencesOn } from '../domain/anniversaries';
 import {
@@ -150,7 +151,9 @@ export function MonthView({
                     </button>
                     {feiern.length > 0 && (
                       <span className="month-day-mark" aria-hidden="true">
-                        {feiern.map((o) => KIND_ICONS[o.anniversary.kind]).join('')}
+                        {feiern.map((o) => (
+                          <Icon key={o.anniversary.id} d={KIND_ICONS[o.anniversary.kind]} />
+                        ))}
                       </span>
                     )}
                     {abwesend.length > 0 && (

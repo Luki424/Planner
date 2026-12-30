@@ -1,3 +1,5 @@
+import { Icon } from '../app/Icon';
+import { SYMBOLE } from '../domain/symbole';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { erinnerungsText, faelligeErinnerungen, type Erinnerung } from '../domain/reminders';
 import type { AppState } from '../domain/types';
@@ -96,7 +98,9 @@ export function ReminderBar({ state, today }: { state: AppState; today: string }
        */
       style={amUnterenRand(sichtfeld, sichtfeld.scale > 1.02 ? 12 : 140, 12)}
     >
-      <span aria-hidden="true">⏰</span>
+      <span aria-hidden="true">
+            <Icon d={SYMBOLE.wecker} />
+          </span>
       <div className="reminder-texts">
         {offen.map((e) => (
           <span key={e.id} className="reminder-text">

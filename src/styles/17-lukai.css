@@ -1,0 +1,750 @@
+/*
+ * Look nach dem LukAI-Dashboard: fast schwarzer Grund mit Lichtschein,
+ * Glaskarten, Linien-Icons, Seitenleiste am großen Bildschirm.
+ * Die Token-Blöcke folgen derselben Reihenfolge wie in 01-grundlagen.css.
+ */
+:root,
+:root[data-theme='dark'] {
+  --bg: #07080b;
+  --bg-elev: #0f1218;
+  --bg-elev-2: #171b24;
+  --border: #262b36;
+  --border-soft: rgb(255 255 255 / 9%);
+  --text: #f4f5f7;
+  --text-dim: #a4a8b3;
+  --accent-ui: #4da3ff;
+  --on-accent: #07101d;
+  --accent-soft: #12233a;
+  --danger: #ff6266;
+  --warn: #ff9a3d;
+  --ok: #3fe0a0;
+  --shadow: 0 10px 30px rgb(0 0 0 / 55%);
+  --lift: inset 0 1px 0 rgb(255 255 255 / 5%);
+  --glas: linear-gradient(170deg, rgb(255 255 255 / 6%), rgb(255 255 255 / 2%) 60%), #0b0e14;
+  --glow: rgb(77 163 255 / 18%);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f2f4f9;
+    --bg-elev: #ffffff;
+    --bg-elev-2: #e8ecf4;
+    --border: #d6dce8;
+    --border-soft: rgb(20 30 60 / 10%);
+    --text: #121624;
+    --text-dim: #4b546e;
+    --accent-ui: #1b5fc7;
+    --on-accent: #ffffff;
+    --accent-soft: #e3edfc;
+    --danger: #ae2b36;
+    --warn: #855000;
+    --ok: #0a6a47;
+    --shadow: 0 10px 28px rgb(20 30 60 / 16%);
+    --lift: 0 1px 2px rgb(20 30 60 / 6%), 0 6px 18px rgb(20 30 60 / 6%);
+    --glas: #ffffff;
+    --glow: rgb(77 163 255 / 20%);
+    color-scheme: light;
+  }
+}
+
+:root[data-theme='light'] {
+  --bg: #f2f4f9;
+  --bg-elev: #ffffff;
+  --bg-elev-2: #e8ecf4;
+  --border: #d6dce8;
+  --border-soft: rgb(20 30 60 / 10%);
+  --text: #121624;
+  --text-dim: #4b546e;
+  --accent-ui: #1b5fc7;
+  --on-accent: #ffffff;
+  --accent-soft: #e3edfc;
+  --danger: #ae2b36;
+  --warn: #855000;
+  --ok: #0a6a47;
+  --shadow: 0 10px 28px rgb(20 30 60 / 16%);
+  --lift: 0 1px 2px rgb(20 30 60 / 6%), 0 6px 18px rgb(20 30 60 / 6%);
+  --glas: #ffffff;
+  --glow: rgb(77 163 255 / 20%);
+  color-scheme: light;
+}
+
+:root {
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --radius: var(--r-md);
+}
+
+body {
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+
+.app {
+  background:
+    radial-gradient(900px 480px at 8% -8%, var(--glow), transparent 70%),
+    radial-gradient(800px 460px at 98% -10%, rgb(167 139 255 / 12%), transparent 70%),
+    var(--bg);
+}
+
+.topbar,
+.tabbar {
+  background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+  border-color: var(--border-soft);
+}
+
+.subbar {
+  background: transparent;
+  border-color: var(--border-soft);
+}
+
+.panel {
+  background: var(--glas);
+  border-color: var(--border-soft);
+  border-radius: var(--r-lg);
+  box-shadow: var(--lift);
+}
+
+.tabs {
+  background: transparent;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  border: 1px solid transparent;
+}
+
+.tab.on,
+.tabbar button.on {
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent-ui) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-ui) 45%, transparent);
+}
+
+.tabbar button {
+  border-radius: var(--r-md);
+}
+
+.ic {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tabbar .ic {
+  width: 21px;
+  height: 21px;
+}
+
+.tabbar-icon {
+  display: flex;
+}
+
+.topbar-right .icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Das Logo: drei versetzte Zeitblöcke. */
+.logo {
+  width: 28px;
+  height: 28px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='5' y='9' width='36' height='12' rx='6' fill='%234da3ff'/%3E%3Crect x='19' y='26' width='40' height='12' rx='6' fill='%23ff956b'/%3E%3Crect x='11' y='43' width='28' height='12' rx='6' fill='%23a78bff'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  border-radius: 0;
+}
+
+.logo.big {
+  width: 56px;
+  height: 56px;
+  border-radius: 0;
+}
+
+.btn.primary,
+.badge {
+  font-weight: 650;
+}
+
+.block {
+  border-radius: var(--r-sm);
+}
+
+/* ------------------------------------------------------- Tagesüberblick */
+
+.kacheln {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-5) 0;
+}
+
+.kachel {
+  --q: #a78bff;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-lg);
+  box-shadow: var(--lift);
+  background:
+    radial-gradient(70% 140% at 100% 0, color-mix(in srgb, var(--q) 20%, transparent), transparent),
+    var(--glas);
+}
+
+.kachel.erledigt {
+  --q: #3fe0a0;
+}
+
+.kachel.verplant {
+  --q: #ff956b;
+}
+
+.kachel-ring {
+  width: 62px;
+  height: 62px;
+  flex: none;
+}
+
+.kachel-ring line {
+  stroke: var(--border);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.kachel-ring line.an {
+  stroke: var(--q);
+}
+
+.kachel-text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.kachel-text strong {
+  font-size: var(--fs-2xl);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.kachel-titel,
+.kachel-fuss {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ------------------------------------------- Seitenleiste am großen Schirm */
+
+@media (min-width: 1100px) {
+  .app:not(.compact) {
+    padding-left: 216px;
+  }
+
+  .app:not(.compact) .topbar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 5;
+    width: 216px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    padding: var(--sp-5) var(--sp-3);
+    border-bottom: 0;
+    border-right: 1px solid var(--border-soft);
+    overflow-y: auto;
+  }
+
+  .app:not(.compact) .brand {
+    padding: 0 var(--sp-2);
+  }
+
+  .app:not(.compact) .tabs {
+    flex-direction: column;
+    padding: 0;
+    gap: var(--sp-1);
+  }
+
+  .app:not(.compact) .tab {
+    gap: var(--sp-3);
+    padding: var(--sp-3);
+    text-align: left;
+  }
+
+  .app:not(.compact) .tab .tab-badge {
+    position: static;
+    margin-left: auto;
+  }
+
+  .app:not(.compact) .topbar-right {
+    margin: auto 0 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* ----------------------------------------------------------------- Handy */
+
+@media (max-width: 860px) {
+  .kacheln {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--sp-2) var(--sp-4) 0;
+  }
+
+  .kachel.erledigt,
+  .kachel.verplant,
+  .kachel-ring {
+    display: none;
+  }
+
+  /* Eine Zeile: die Zeitachse darunter soll ihren Platz behalten. */
+  .kachel {
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: var(--r-md);
+  }
+
+  .kachel-text {
+    flex: 1;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--sp-3);
+    align-items: baseline;
+  }
+
+  .kachel-titel {
+    display: none;
+  }
+
+  .kachel-text strong {
+    font-size: var(--fs-md);
+  }
+}
+
+/* Quer gehaltenes Handy: jede Zeile Höhe zählt. */
+@media (max-height: 500px) {
+  .kacheln {
+    display: none;
+  }
+}
+
+/* Schmales Rechnerfenster: flache Kacheln, damit die Zeitachse Platz behält. */
+@media (min-width: 861px) and (max-width: 1099px), (min-width: 861px) and (max-height: 760px) {
+  .kachel {
+    padding-block: var(--sp-2);
+  }
+
+  .kachel-ring {
+    display: none;
+  }
+
+  .kachel-text strong {
+    font-size: var(--fs-lg);
+  }
+}
+
+/*
+ * Handy: Kopf, Filter und Hinweise füllten kleine Bildschirme, die Zeitachse
+ * schrumpfte auf einen Streifen und die Navigation rutschte aus dem Bild.
+ * Jetzt scrollt die Seite, die Navigation bleibt unten stehen, und der Inhalt
+ * behält eine Mindesthöhe. Die Großansicht bleibt, wie sie ist.
+ */
+@media (max-width: 860px) {
+  .app.compact:not(.gross) {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .app.compact:not(.gross) > * {
+    flex-shrink: 0;
+  }
+
+  .app.compact:not(.gross) > .content {
+    flex: 1 0 auto;
+  }
+
+  .app.compact:not(.gross) > .content.view-week {
+    flex: none;
+    height: max(430px, calc(100dvh - 190px));
+  }
+
+  /* Erst die Zeitachse in voller Höhe, darunter die Inbox. */
+  .app.compact:not(.gross) > .content.view-day {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    overflow: visible;
+  }
+
+  .app.compact:not(.gross) .content.view-day > .day-column {
+    flex: none;
+    height: max(430px, calc(100dvh - 230px));
+  }
+
+  .app.compact:not(.gross) .content.view-day > .backlog {
+    flex: none;
+    overflow: visible;
+  }
+
+  .app.compact:not(.gross) > .tabbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+    margin-top: auto;
+    background: var(--bg-elev);
+  }
+}
+
+/* Niedriges Rechnerfenster: eine Zeile je Kachel; ist es auch schmal, entfallen sie. */
+@media (min-width: 861px) and (max-height: 760px) {
+  .kachel-text {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-3);
+  }
+
+  .kachel-fuss {
+    display: none;
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1099px) and (max-height: 760px) {
+  .kacheln {
+    display: none;
+  }
+}
+
+/* ----------------------------------------------- Woche, Inbox, Mehr */
+
+@media (min-width: 861px) {
+  .content.view-day {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  }
+}
+
+.wochenleiste {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-5) 0;
+}
+
+.wochenleiste {
+  touch-action: pan-y;
+}
+
+.wochenleiste button {
+  display: grid;
+  justify-items: center;
+  min-height: 48px;
+  padding: 4px 0;
+  line-height: 1.2;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-md);
+  background: var(--glas);
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+}
+
+.wochenleiste strong {
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.wochenleiste .heute strong {
+  color: var(--accent-ui);
+}
+
+.wochenleiste .on {
+  border-color: color-mix(in srgb, var(--accent-ui) 60%, transparent);
+  background: color-mix(in srgb, var(--accent-ui) 20%, transparent);
+}
+
+.wochenleiste i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.wochenleiste i.punkt {
+  background: #ff956b;
+}
+
+.mehr-bereiche {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4) 0;
+}
+
+.mehr-bereiche .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  min-height: 52px;
+}
+
+@media (max-width: 860px) {
+  .wochenleiste {
+    gap: 4px;
+    padding: var(--sp-2) var(--sp-4) 0;
+  }
+}
+
+@media (min-width: 861px) and (max-height: 760px) {
+  .wochenleiste {
+    padding-top: var(--sp-2);
+  }
+
+  .wochenleiste button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 36px;
+  }
+}
+
+/* Kleines Handy: Wiederholtes weglassen, damit der Tag ohne Scrollen beginnt. */
+@media (max-width: 860px) and (max-height: 700px) {
+  .kacheln,
+  .app.compact .day-stats {
+    display: none;
+  }
+
+  .wochenleiste button {
+    min-height: 40px;
+  }
+
+  .wochenleiste button span {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------- Symbole */
+
+.ic {
+  vertical-align: -0.2em;
+  stroke-width: 1.6;
+}
+
+.btn.mic,
+.gross-schalter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* Symbole in der Heute-Karte sitzen in einer ruhigen, getönten Fläche. */
+.heute-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  color: var(--accent-ui);
+  background: color-mix(in srgb, var(--accent-ui) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-ui) 30%, transparent);
+}
+
+.heute-icon .ic {
+  width: 16px;
+  height: 16px;
+}
+
+/* ------------------------------ Feinschliff nach der Runde mit dem Team */
+
+/* Eine kräftige Aktion: „+ Termin“. Alles andere bleibt ruhig. */
+.day-toolbar > .btn:first-child {
+  background: var(--accent-ui);
+  border-color: var(--accent-ui);
+  color: var(--on-accent);
+  font-weight: 650;
+}
+
+.subbar .btn,
+.subbar .icon-btn,
+.day-toolbar .btn {
+  min-height: 44px;
+}
+
+.btn.mic:not(.listening),
+.gross-schalter,
+.app .assistant-fab:not(.schreibt) {
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.gross-schalter {
+  justify-content: center;
+  min-width: 44px;
+}
+
+/* Heute-Hinweise: eine flache Zeile statt einer hohen Karte. */
+.heute-karte {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+  margin-bottom: 0;
+  padding-block: var(--sp-2);
+}
+
+.heute-kopf {
+  display: none;
+}
+
+.heute-zeilen {
+  display: flex;
+  flex: 1;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-5);
+  min-width: 0;
+  margin: 0;
+}
+
+/* Farbe in die Termine. */
+.block,
+.block.fixed {
+  background: color-mix(in srgb, var(--accent, var(--accent-ui)) 24%, var(--bg-elev));
+  border-left-width: 4px;
+}
+
+.timeline-scroll,
+.app {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.kachel-ring line {
+  stroke: color-mix(in srgb, var(--q) 28%, transparent);
+}
+
+.kachel.naechstes {
+  border-color: color-mix(in srgb, var(--accent-ui) 45%, transparent);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, #4da3ff 24%, transparent), color-mix(in srgb, #a78bff 18%, transparent)),
+    var(--bg-elev);
+}
+
+@media (min-width: 861px) {
+  .kacheln {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .kachel {
+    padding-block: var(--sp-2);
+  }
+}
+
+.wochenleiste .on {
+  background: var(--accent-ui);
+  border-color: var(--accent-ui);
+  color: var(--on-accent);
+}
+
+.wochenleiste .on strong {
+  color: var(--on-accent);
+}
+
+/* Handy: Diktieren, Datum und Großansicht in einer Zeile, Filter darunter. */
+@media (max-width: 860px) {
+  .app .subbar:not(.bare) {
+    gap: var(--sp-2);
+    padding-block: var(--sp-2);
+  }
+
+  .app .subbar:not(.bare) .mic-label {
+    display: none;
+  }
+
+  .app .subbar:not(.bare) .date-nav {
+    flex: 1 1 190px;
+    flex-wrap: wrap;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .app .subbar .filter-strip {
+    flex-basis: 100%;
+  }
+
+  .app .assistant-fab {
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+  }
+
+  .app .assistant-fab:not(.schreibt) .assistant-fab-label {
+    display: none;
+  }
+}
+
+/* Am großen Schirm sitzt der Assistent in der Seitenleiste und verdeckt nichts. */
+@media (min-width: 1100px) {
+  .app:not(.compact) .topbar {
+    padding-bottom: 80px;
+  }
+
+  .app:not(.compact) .assistant-fab {
+    top: auto !important;
+    right: auto !important;
+    bottom: 16px !important;
+    left: 12px !important;
+    transform: none !important;
+    justify-content: center;
+    width: 192px;
+    box-shadow: none;
+    opacity: 1;
+  }
+}
+
+/*
+ * Niedriges Rechnerfenster: Kopf, Ganztägiges und Hinweise ließen der
+ * Zeitachse keinen Platz. Der Tag behält eine Mindesthöhe, die Seite scrollt.
+ */
+@media (min-width: 861px) {
+  .app:not(.compact) {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .app:not(.compact) > * {
+    flex-shrink: 0;
+  }
+
+  .app:not(.compact) > .content {
+    flex: 1 0 0;
+  }
+
+  .app:not(.compact) > .content.view-day {
+    min-height: 460px;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .app:not(.compact) .day-column > .timeline {
+    min-height: 260px;
+  }
+
+  .app:not(.compact) .day-column {
+    overflow-y: auto;
+  }
+}

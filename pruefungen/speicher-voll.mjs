@@ -71,7 +71,6 @@ async function lauf(name, { vollerSpeicher }) {
   await page.waitForTimeout(1500);
 
   // Irgendetwas eintragen – erst dann wird geschrieben.
-  await page.locator('button', { hasText: 'Pool (' }).first().click();
   await page.waitForSelector('.quick-add input');
   await page.locator('.quick-add input').first().fill('Prüfung Speicher');
   await page.locator('.quick-add button[type="submit"]').click();

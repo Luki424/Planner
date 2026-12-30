@@ -1,3 +1,5 @@
+import { Icon } from '../app/Icon';
+import { SYMBOLE } from '../domain/symbole';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { beiEinstellungswechsel, ladeWeckwort } from '../ai/zugang';
 import { useWakeWord } from '../hooks/useWakeWord';
@@ -82,7 +84,9 @@ export function AssistantBubble({ offen, onOeffnen }: Props) {
       title="Assistent fragen (k)"
       style={inDerEckeUntenRechts(sichtfeld, abstandUnten, 16)}
     >
-      <span aria-hidden="true">💬</span>
+      <span aria-hidden="true">
+        <Icon d={SYMBOLE.nachricht} />
+      </span>
       {/*
         Beschriftet, nicht nur bebildert: Ein Symbol allein am Rand wurde
         beim Mikrofon schon einmal für Verzierung gehalten. Am Handy tritt
@@ -91,7 +95,7 @@ export function AssistantBubble({ offen, onOeffnen }: Props) {
       <span className="assistant-fab-label">Assistent</span>
       {weckwort && (
         <span className="assistant-fab-ear" aria-hidden="true" title="hört auf Hey Planer">
-          👂
+          <Icon d={SYMBOLE.ohr} />
         </span>
       )}
     </button>

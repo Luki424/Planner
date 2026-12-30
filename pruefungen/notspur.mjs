@@ -78,7 +78,6 @@ await page.evaluate(() => {
     throw new DOMException('Tab wird geschlossen', 'AbortError');
   };
 });
-await page.locator('button', { hasText: 'Pool (' }).first().click();
 await page.waitForSelector('.quick-add input');
 await page.locator('.quick-add input').first().fill(TITEL);
 await page.locator('.quick-add button[type="submit"]').click();

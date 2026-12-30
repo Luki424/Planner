@@ -85,7 +85,8 @@ pruefe(
 );
 pruefe(
   'die Zeitachse ist deutlich höher',
-  nachher > vorher * 1.5 && nachher > bildhoehe * 0.55,
+  // Die normale Ansicht ist selbst höher geworden, deshalb zählt der Gewinn in px.
+  nachher >= vorher + 100 && nachher > bildhoehe * 0.65,
   `${Math.round(vorher)} → ${Math.round(nachher)} px von ${bildhoehe}`,
 );
 const rand = await page

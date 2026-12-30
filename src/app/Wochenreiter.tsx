@@ -1,15 +1,13 @@
 import { Backlog } from '../components/Backlog';
-import { BalanceView } from '../components/BalanceView';
 import { MonthView } from '../components/MonthView';
 import { WeekView } from '../components/WeekView';
 import type { AppState, Block, ID, Task } from '../domain/types';
 import type { Dispatch, SetStateAction } from 'react';
 import type { View, Dialog, WeekPane } from './typen';
 
-/** Der Reiter „Woche“ mit seinen drei Karteikarten Woche, Monat und Bilanz. */
+/** Der Reiter „Woche“ mit den Karteikarten Woche und Monat. */
 export function Wochenreiter({
   monatsansicht,
-  bilanzansicht,
   weekPane,
   setWeekPane,
   weekPoolOpen,
@@ -27,7 +25,6 @@ export function Wochenreiter({
   setView,
 }: {
   monatsansicht: boolean;
-  bilanzansicht: boolean;
   weekPane: WeekPane;
   setWeekPane: (pane: WeekPane) => void;
   weekPoolOpen: boolean;
@@ -55,7 +52,7 @@ export function Wochenreiter({
         Eingeplant wird im Tag und auf der Liste; ein Klick auf den
         Wochentag führt dorthin.
       */}
-      <div className={`week-wrap${monatsansicht || bilanzansicht ? ' is-month' : ''}`}>
+      <div className={`week-wrap${monatsansicht ? ' is-month' : ''}`}>
         <div className="segmented inline week-tabs" role="tablist">
           <button
             className={weekPane === 'woche' ? 'on' : ''}
@@ -73,38 +70,26 @@ export function Wochenreiter({
           >
             Monat
           </button>
-          {/*
-            Dritte Karte: dieselbe Frage in noch gröberer Auflösung –
-            nicht „was steht an", sondern „wohin ging die Zeit".
-          */}
-          <button
-            className={weekPane === 'bilanz' ? 'on' : ''}
-            role="tab"
-            aria-selected={weekPane === 'bilanz'}
-            onClick={() => setWeekPane('bilanz')}
-          >
-            Bilanz
-          </button>
         </div>
 
         {/*
           Nur in der Woche: dort zieht man Aufgaben auf einen Tag.
           Im Monat gibt es keine Ablagefläche dafür.
         */}
-        {!monatsansicht && !bilanzansicht && (
+        {!monatsansicht && (
           <button
             className="btn ghost week-pool-toggle"
             aria-expanded={weekPoolOpen}
             onClick={() => setWeekPoolOpen((offen) => !offen)}
           >
-            {weekPoolOpen ? '▴' : '▾'} Aufgabenpool
+            {weekPoolOpen ? '▴' : '▾'} Inbox
             {!weekPoolOpen && pool.length > 0 && (
               <span className="chip-count">{pool.length}</span>
             )}
           </button>
         )}
 
-        {!monatsansicht && !bilanzansicht && weekPoolOpen && (
+        {!monatsansicht && weekPoolOpen && (
           <Backlog
             tasks={pool}
             contexts={state.contexts}
@@ -118,14 +103,7 @@ export function Wochenreiter({
           />
         )}
 
-        {bilanzansicht ? (
-          <BalanceView
-            state={state}
-            blocks={visibleBlocks}
-            today={today}
-            activeContexts={activeContexts}
-          />
-        ) : monatsansicht ? (
+        {monatsansicht ? (
           <MonthView
             state={state}
             blocks={visibleBlocks}

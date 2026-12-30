@@ -1,3 +1,5 @@
+import { Icon } from './app/Icon';
+import { SYMBOLE } from './domain/symbole';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Backlog } from './components/Backlog';
 import { SettingsView } from './components/SettingsView';
@@ -22,13 +24,15 @@ import { Kopfleiste } from './app/Kopfleiste';
 import { Tagesansicht } from './app/Tagesansicht';
 import { Wochenreiter } from './app/Wochenreiter';
 import { Listenreiter } from './app/Listenreiter';
+import { MehrBereiche } from './app/MehrBereiche';
+import { WochenLeiste } from './app/WochenLeiste';
+import { TagKacheln } from './app/TagKacheln';
 import { Tableiste } from './app/Tableiste';
 import { Dialoge } from './app/Dialoge';
 import {
   addDays,
   formatDateLong,
   formatDateShort,
-  formatDuration,
   isoWeekNumber,
   today as todayISO,
   weekDates,
@@ -90,7 +94,6 @@ export default function App() {
   const [hiddenContexts, setHiddenContexts] = useState<Set<ID>>(new Set());
   const [hiddenMembers, setHiddenMembers] = useState<Set<ID>>(new Set());
   const [dialog, setDialog] = useState<Dialog>(null);
-  const [dayPane, setDayPane] = useState<'plan' | 'pool'>('plan');
   /*
    * Serien sind wiederkehrende Aufgaben und gehören deshalb zur Aufgabenliste,
    * nicht in einen eigenen Reiter – so bleibt die Navigation bei sechs Punkten.
@@ -296,9 +299,7 @@ export default function App() {
   }, []);
 
   const monatsansicht = view === 'week' && weekPane === 'monat';
-  const bilanzansicht = view === 'week' && weekPane === 'bilanz';
-  // Die Bilanz hat keine Datumsleiste und damit keinen Knopf zum Zurückschalten.
-  const gross = compact && grossWahl && (view === 'day' || view === 'week') && !bilanzansicht;
+  const gross = compact && grossWahl && (view === 'day' || view === 'week');
 
   /** Ein Klick auf ‹ oder › springt um das, was gerade zu sehen ist. */
   const blaettern = useCallback(
@@ -313,7 +314,11 @@ export default function App() {
 
   const visibleDates = useMemo(
     () =>
-      monatsansicht ? monthGrid(date).flat() : view === 'week' ? weekDates(date) : [date, today],
+      monatsansicht
+        ? monthGrid(date).flat()
+        : view === 'week'
+          ? weekDates(date)
+          : [...weekDates(date), today],
     [monatsansicht, view, date, today],
   );
 
@@ -440,9 +445,8 @@ export default function App() {
         dueDate: parsed.date,
         memberIds: parsed.memberIds,
       });
-      if (compact) setDayPane('pool');
     },
-    [state.contexts, sync.displayName, compact],
+    [state.contexts, sync.displayName],
   );
 
   /* ----------------------------------------------------------- Kennzahlen */
@@ -480,7 +484,6 @@ export default function App() {
   );
 
   const planned = plannedMinutes(dayBlocks);
-  const load = Math.round((planned / state.settings.capacityMin) * 100);
   const dayTasks = dayBlocks
     .map((b) => (b.taskId ? state.tasks.find((t) => t.id === b.taskId) : undefined))
     .filter((t): t is Task => Boolean(t));
@@ -534,7 +537,7 @@ export default function App() {
           : 'Kalender bildschirmfüllend zeigen'
       }
     >
-      <span aria-hidden="true">{gross ? '⤡' : '⤢'}</span>
+      <span aria-hidden="true"><Icon d={gross ? SYMBOLE.klein : SYMBOLE.gross} /></span>
       <span className="gross-wort">{gross ? 'Normal' : 'Großansicht'}</span>
     </button>
   );
@@ -583,22 +586,24 @@ export default function App() {
               onAccept={acceptVoice}
               label={view === 'todo' ? 'Erledigung diktieren' : 'Termin oder Aufgabe diktieren'}
             />
-            {compact && !gross && view !== 'todo' && !bilanzansicht && grossKnopf}
-            {/*
-              In der Bilanz gibt es nichts zu blättern – der Zeitraum wird
-              dort gewählt, und „KW 32" wäre schlicht falsch.
-            */}
-            {view !== 'todo' && !bilanzansicht && (
+            {compact && !gross && view !== 'todo' && grossKnopf}
+            {view !== 'todo' && (
               <div className="date-nav">
-                <button className="icon-btn" onClick={() => blaettern(-1)} aria-label="Zurück">
-                  ‹
-                </button>
-                <button className="btn ghost" onClick={() => setDate(today)}>
-                  Heute
-                </button>
-                <button className="icon-btn" onClick={() => blaettern(1)} aria-label="Weiter">
-                  ›
-                </button>
+                {(view !== 'day' || gross) && (
+                  <button className="icon-btn" onClick={() => blaettern(-1)} aria-label="Zurück">
+                    ‹
+                  </button>
+                )}
+                {(view !== 'day' || gross || date !== today) && (
+                  <button className="btn ghost" onClick={() => setDate(today)}>
+                    Heute
+                  </button>
+                )}
+                {(view !== 'day' || gross) && (
+                  <button className="icon-btn" onClick={() => blaettern(1)} aria-label="Weiter">
+                    ›
+                  </button>
+                )}
                 <strong className="current-date">
                   {monatsansicht
                     ? compact
@@ -610,7 +615,7 @@ export default function App() {
                         ? `${formatDateShort(date)}`
                         : formatDateLong(date)}
                 </strong>
-                {date === today && <span className="badge">heute</span>}
+                {date === today && view !== 'day' && <span className="badge">heute</span>}
                 {gross && (hiddenContexts.size > 0 || hiddenMembers.size > 0) && (
                   <span className="badge leise" title="Ein Teil ist ausgeblendet">
                     gefiltert
@@ -681,43 +686,9 @@ export default function App() {
               )}
             </div>
 
-            {view === 'day' && (
-              <div className="day-stats">
-                <div className="load-bar wide" title={`${load}% der Tageskapazität verplant`}>
-                  <div
-                    className={`load-fill${planned > state.settings.capacityMin ? ' over' : ''}`}
-                    style={{ width: `${Math.min(100, load)}%` }}
-                  />
-                </div>
-                <span className="muted small">
-                  {formatDuration(planned)} von {formatDuration(state.settings.capacityMin)} ·{' '}
-                  {doneCount} erledigt · {openCount} offen
-                </span>
-              </div>
-            )}
           </div>
         )}
 
-        {compact && view === 'day' && !gross && (
-          <div className="segmented" role="tablist">
-            <button
-              className={dayPane === 'plan' ? 'on' : ''}
-              role="tab"
-              aria-selected={dayPane === 'plan'}
-              onClick={() => setDayPane('plan')}
-            >
-              Tagesplan
-            </button>
-            <button
-              className={dayPane === 'pool' ? 'on' : ''}
-              role="tab"
-              aria-selected={dayPane === 'pool'}
-              onClick={() => setDayPane('pool')}
-            >
-              Pool ({pool.length})
-            </button>
-          </div>
-        )}
 
         {ready && einstieg?.art === 'geteilt' && (
           <GeteiltDialog
@@ -742,6 +713,7 @@ export default function App() {
           <HeuteKarte
             state={state}
             today={today}
+            ohneTermine={view === 'day'}
             onOpen={(ziel) => {
               setView(ziel.view);
               if (ziel.view === 'day') setDate(today);
@@ -758,11 +730,33 @@ export default function App() {
             if (ziel.view === 'shopping') setShoppingKarte('liste');
           }}
         />
+        {view === 'day' && !gross && (
+          <WochenLeiste
+            date={date}
+            today={today}
+            belegt={
+              new Set(
+                visibleBlocks.filter((b) => activeContexts.has(b.contextId)).map((b) => b.date),
+              )
+            }
+            onWahl={setDate}
+          />
+        )}
+        {view === 'day' && !gross && (
+          <TagKacheln
+            bloecke={dayBlocks.filter((b) => activeContexts.has(b.contextId))}
+            aufgaben={state.tasks}
+            istHeute={date === today}
+            erledigt={doneCount}
+            offen={openCount}
+            verplantMin={planned}
+            kapazitaetMin={state.settings.capacityMin}
+          />
+        )}
         <main className={`content view-${view}`}>
           {view === 'day' && (
             <Tagesansicht
               compact={compact}
-              dayPane={dayPane}
               gross={gross}
               backlog={backlog}
               setDialog={setDialog}
@@ -782,7 +776,6 @@ export default function App() {
           {view === 'week' && (
             <Wochenreiter
               monatsansicht={monatsansicht}
-              bilanzansicht={bilanzansicht}
               weekPane={weekPane}
               setWeekPane={setWeekPane}
               weekPoolOpen={weekPoolOpen}
@@ -847,7 +840,16 @@ export default function App() {
             />
           )}
 
-          {view === 'settings' && <SettingsView state={state} sync={sync} theme={theme} />}
+          {view === 'settings' && (
+            <SettingsView
+              state={state}
+              sync={sync}
+              theme={theme}
+              bereiche={
+                compact && <MehrBereiche setView={setView} openShopping={openShopping} />
+              }
+            />
+          )}
         </main>
 
         {compact && (

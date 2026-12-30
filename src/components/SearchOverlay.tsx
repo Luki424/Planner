@@ -1,3 +1,5 @@
+import { Icon } from '../app/Icon';
+import { SYMBOLE } from '../domain/symbole';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ART_ICONS, ART_LABELS, search, type Treffer, type Ziel } from '../domain/search';
 import type { AppState } from '../domain/types';
@@ -73,7 +75,7 @@ export function SearchOverlay({ state, today, onClose, onOpen }: Props) {
         onKeyDown={taste}
       >
         <div className="search-head">
-          <span aria-hidden="true">🔍</span>
+          <span aria-hidden="true"><Icon d={SYMBOLE.suche} /></span>
           <input
             ref={eingabeRef}
             value={query}
@@ -110,7 +112,7 @@ export function SearchOverlay({ state, today, onClose, onOpen }: Props) {
                     onMouseEnter={() => setGewaehlt(i)}
                   >
                     <span className="search-kind" title={ART_LABELS[t.art]}>
-                      <span aria-hidden="true">{ART_ICONS[t.art]}</span>
+                      <span aria-hidden="true"><Icon d={ART_ICONS[t.art]} /></span>
                       <span className="muted small">{ART_LABELS[t.art]}</span>
                     </span>
                     <span className="search-text">

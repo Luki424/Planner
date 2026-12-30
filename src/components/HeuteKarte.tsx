@@ -1,3 +1,5 @@
+import { Icon } from '../app/Icon';
+import { SYMBOLE } from '../domain/symbole';
 import { useEffect, useMemo, useState } from 'react';
 import { formatDateLong } from '../domain/dates';
 import { hatInhalt, heuteUeberblick } from '../domain/heute';
@@ -43,10 +45,13 @@ export function HeuteKarte({
   state,
   today,
   onOpen,
+  ohneTermine = false,
 }: {
   state: AppState;
   today: string;
   onOpen: (ziel: HeuteZiel) => void;
+  /** Im Reiter „Tag“ stehen die Termine schon darunter. */
+  ohneTermine?: boolean;
 }) {
   const [gelesen, setGelesen] = useState<string | null>(gelesenAm);
   // Minütlich neu, damit „als Nächstes" nicht an einem vergangenen Termin hängt.
@@ -59,6 +64,10 @@ export function HeuteKarte({
   const u = useMemo(() => heuteUeberblick(state, today, minute), [state, today, minute]);
 
   if (gelesen === today || !hatInhalt(u)) return null;
+  const nurTermine =
+    u.abwesend.length + u.jahrestage.length + u.essen.length === 0 &&
+    u.heuteFaellig + u.ueberfaellig + u.einkaufOffen === 0;
+  if (ohneTermine && nurTermine) return null;
 
   const weg = () => {
     merken(today);
@@ -81,21 +90,25 @@ export function HeuteKarte({
       <ul className="heute-zeilen">
         {u.abwesend.length > 0 && (
           <li>
-            <span className="heute-icon" aria-hidden>🌴</span>
+            <span className="heute-icon" aria-hidden>
+              <Icon d={SYMBOLE.palme} />
+            </span>
             <span>Nicht da: {u.abwesend.join(', ')}</span>
           </li>
         )}
         {u.jahrestage.map((j) => (
           <li key={j.text}>
             <span className="heute-icon" aria-hidden>
-              {j.icon}
+              <Icon d={j.icon} />
             </span>
             <span>{j.text}</span>
           </li>
         ))}
-        {u.termine.length > 0 && (
+        {!ohneTermine && u.termine.length > 0 && (
           <li>
-            <span className="heute-icon" aria-hidden>📅</span>
+            <span className="heute-icon" aria-hidden>
+              <Icon d={SYMBOLE.kalender} />
+            </span>
             <button className="link" onClick={() => oeffne({ view: 'day' })}>
               {offeneTermine.length === 0
                 ? 'Alle Termine sind vorbei'
@@ -108,7 +121,9 @@ export function HeuteKarte({
         )}
         {aufgaben > 0 && (
           <li>
-            <span className="heute-icon" aria-hidden>✅</span>
+            <span className="heute-icon" aria-hidden>
+              <Icon d={SYMBOLE.haken} />
+            </span>
             <button className="link" onClick={() => oeffne({ view: 'todo' })}>
               {u.heuteFaellig > 0 &&
                 `${u.heuteFaellig} ${u.heuteFaellig === 1 ? 'Aufgabe' : 'Aufgaben'} fällig`}
@@ -119,7 +134,9 @@ export function HeuteKarte({
         )}
         {u.essen.length > 0 && (
           <li>
-            <span className="heute-icon" aria-hidden>🍽️</span>
+            <span className="heute-icon" aria-hidden>
+              <Icon d={SYMBOLE.besteck} />
+            </span>
             <button className="link" onClick={() => oeffne({ view: 'shopping', karte: 'essen' })}>
               {u.essen.map((e) => `${e.slot}: ${e.titel}`).join(' · ')}
             </button>
@@ -127,7 +144,9 @@ export function HeuteKarte({
         )}
         {u.einkaufOffen > 0 && (
           <li>
-            <span className="heute-icon" aria-hidden>🛒</span>
+            <span className="heute-icon" aria-hidden>
+              <Icon d={SYMBOLE.korb} />
+            </span>
             <button className="link" onClick={() => oeffne({ view: 'shopping', karte: 'liste' })}>
               {u.einkaufOffen} {u.einkaufOffen === 1 ? 'Sache' : 'Sachen'} auf der Einkaufsliste
             </button>

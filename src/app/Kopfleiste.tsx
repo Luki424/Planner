@@ -2,6 +2,7 @@ import { SyncBar } from '../components/SyncBar';
 import { nextChoice } from '../domain/theme';
 import type { useSync } from '../sync/useSync';
 import type { useTheme } from '../hooks/useTheme';
+import { Icon } from './Icon';
 import { TABS, type View, type Dialog } from './typen';
 
 /** Die Kopfzeile: Marke, Reiter am Rechner, Suche, Synchron-Anzeige, Hell/Dunkel und Kurzhilfe. */
@@ -33,12 +34,13 @@ export function Kopfleiste({
 
       {!compact && (
         <nav className="tabs" aria-label="Ansicht">
-          {TABS.map(([key, label]) => (
+          {TABS.map(([key, label, icon]) => (
             <button
               key={key}
               className={`tab${view === key ? ' on' : ''}`}
               onClick={() => setView(key)}
             >
+              <Icon d={icon} />
               {label}
               {key === 'shopping' && openShopping > 0 && (
                 <span className="tab-badge">{openShopping}</span>
@@ -59,7 +61,7 @@ export function Kopfleiste({
           title="Suchen (/)"
           aria-label="Suchen"
         >
-          🔍
+          <Icon d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.3 15.3 20 20" />
         </button>
         <SyncBar sync={sync} compact={compact} />
         <button
@@ -70,7 +72,13 @@ export function Kopfleiste({
             theme.mode === 'dark' ? 'dunkel' : 'hell'
           }`}
         >
-          {theme.mode === 'dark' ? '☀' : '☾'}
+          <Icon
+            d={
+              theme.mode === 'dark'
+                ? 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'
+                : 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'
+            }
+          />
         </button>
         <button
           className="btn ghost"

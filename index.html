@@ -12,8 +12,8 @@
       wird. Genau das ist beim Wechsel auf die warmen Grundtöne passiert.
       Gleichlautend in --bg (siehe src/styles/01-grundlagen.css) und im Skript unten.
     -->
-    <meta name="theme-color" content="#17130f" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f1eae0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#07080b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f2f4f9" media="(prefers-color-scheme: light)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Planer" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -31,7 +31,7 @@
           var wahl = localStorage.getItem('planner:theme');
           if (wahl === 'light' || wahl === 'dark') {
             document.documentElement.setAttribute('data-theme', wahl);
-            var farbe = wahl === 'dark' ? '#17130f' : '#f1eae0';
+            var farbe = wahl === 'dark' ? '#07080b' : '#f2f4f9';
             var tags = document.querySelectorAll('meta[name="theme-color"]');
             for (var i = 0; i < tags.length; i++) {
               tags[i].setAttribute('content', farbe);
