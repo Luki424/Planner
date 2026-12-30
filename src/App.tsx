@@ -300,9 +300,7 @@ export default function App() {
   }, []);
 
   const monatsansicht = view === 'week' && weekPane === 'monat';
-  const bilanzansicht = view === 'week' && weekPane === 'bilanz';
-  // Die Bilanz hat keine Datumsleiste und damit keinen Knopf zum Zurückschalten.
-  const gross = compact && grossWahl && (view === 'day' || view === 'week') && !bilanzansicht;
+  const gross = compact && grossWahl && (view === 'day' || view === 'week');
 
   /** Ein Klick auf ‹ oder › springt um das, was gerade zu sehen ist. */
   const blaettern = useCallback(
@@ -590,12 +588,8 @@ export default function App() {
               onAccept={acceptVoice}
               label={view === 'todo' ? 'Erledigung diktieren' : 'Termin oder Aufgabe diktieren'}
             />
-            {compact && !gross && view !== 'todo' && !bilanzansicht && grossKnopf}
-            {/*
-              In der Bilanz gibt es nichts zu blättern – der Zeitraum wird
-              dort gewählt, und „KW 32" wäre schlicht falsch.
-            */}
-            {view !== 'todo' && !bilanzansicht && (
+            {compact && !gross && view !== 'todo' && grossKnopf}
+            {view !== 'todo' && (
               <div className="date-nav">
                 <button className="icon-btn" onClick={() => blaettern(-1)} aria-label="Zurück">
                   ‹
@@ -791,7 +785,6 @@ export default function App() {
           {view === 'week' && (
             <Wochenreiter
               monatsansicht={monatsansicht}
-              bilanzansicht={bilanzansicht}
               weekPane={weekPane}
               setWeekPane={setWeekPane}
               weekPoolOpen={weekPoolOpen}

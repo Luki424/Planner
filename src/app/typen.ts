@@ -35,6 +35,6 @@ export const UNTER_MEHR: View[] = ['shopping', 'vacation'];
 export const HANDY_TABS = TABS.filter(([key]) => !UNTER_MEHR.includes(key));
 
 /** Karteikarten im Reiter „Woche“. */
-export type WeekPane = 'woche' | 'monat' | 'bilanz';
+export type WeekPane = 'woche' | 'monat';
 /** Karteikarten im Reiter „Liste“. */
 export type TodoPane = 'offen' | 'serien' | 'bucket';
