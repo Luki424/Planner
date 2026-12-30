@@ -1,4 +1,5 @@
-import { formatDateLong, parseISODate, weekDates } from '../domain/dates';
+import { useRef } from 'react';
+import { addDays, formatDateLong, parseISODate, weekDates } from '../domain/dates';
 
 const TAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
@@ -14,8 +15,22 @@ export function WochenLeiste({
   belegt: Set<string>;
   onWahl: (date: string) => void;
 }) {
+  // Waagerecht wischen blättert eine Woche weiter oder zurück.
+  const startX = useRef<number | null>(null);
+
   return (
-    <nav className="wochenleiste" aria-label="Tag wählen">
+    <nav
+      className="wochenleiste"
+      aria-label="Tag wählen"
+      onTouchStart={(e) => {
+        startX.current = e.touches[0].clientX;
+      }}
+      onTouchEnd={(e) => {
+        const weg = startX.current === null ? 0 : e.changedTouches[0].clientX - startX.current;
+        startX.current = null;
+        if (Math.abs(weg) > 50) onWahl(addDays(date, weg < 0 ? 7 : -7));
+      }}
+    >
       {weekDates(date).map((tag, i) => (
         <button
           key={tag}

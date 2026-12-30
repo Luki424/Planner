@@ -439,6 +439,10 @@ body {
   padding: var(--sp-3) var(--sp-5) 0;
 }
 
+.wochenleiste {
+  touch-action: pan-y;
+}
+
 .wochenleiste button {
   display: grid;
   justify-items: center;
