@@ -97,7 +97,7 @@ export function Wochenreiter({
             aria-expanded={weekPoolOpen}
             onClick={() => setWeekPoolOpen((offen) => !offen)}
           >
-            {weekPoolOpen ? '▴' : '▾'} Aufgabenpool
+            {weekPoolOpen ? '▴' : '▾'} Inbox
             {!weekPoolOpen && pool.length > 0 && (
               <span className="chip-count">{pool.length}</span>
             )}

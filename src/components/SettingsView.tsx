@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatTime, parseTime, today as todayISO } from '../domain/dates';
 import { THEME_LABELS, type ThemeChoice, type ThemeMode } from '../domain/theme';
@@ -78,10 +79,13 @@ export function SettingsView({
   state,
   sync,
   theme,
+  bereiche,
 }: {
   state: AppState;
   sync: SyncApi;
   theme: ThemeApi;
+  /** Sprünge zu Bereichen, die am Handy keinen eigenen Reiter haben. */
+  bereiche?: ReactNode;
 }) {
   const { offen, umschalten, alle } = useOffeneAbschnitte();
   const a = (id: string) => ({ id, offen: offen.has(id), umschalten });
@@ -150,6 +154,8 @@ export function SettingsView({
           {offen.size > 0 ? 'Alle zuklappen' : 'Alle aufklappen'}
         </button>
       </header>
+
+      {bereiche}
 
       <h3 className="mehr-gruppe">Haushalt</h3>
 

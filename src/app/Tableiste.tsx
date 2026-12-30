@@ -1,4 +1,5 @@
-import { TABS, type View } from './typen';
+import { Icon } from './Icon';
+import { HANDY_TABS, UNTER_MEHR, type View } from './typen';
 
 /** Die untere Navigationsleiste am Handy. */
 export function Tableiste({
@@ -12,22 +13,25 @@ export function Tableiste({
 }) {
   return (
     <nav className="tabbar" aria-label="Ansicht">
-      {TABS.map(([key, label, icon]) => (
+      {HANDY_TABS.map(([key, label, icon]) => {
+        const aktiv = view === key || (key === 'settings' && UNTER_MEHR.includes(view));
+        return (
         <button
           key={key}
-          className={view === key ? 'on' : ''}
+          className={aktiv ? 'on' : ''}
           onClick={() => setView(key)}
-          aria-current={view === key}
+          aria-current={aktiv}
         >
           <span className="tabbar-icon" aria-hidden>
-            {icon}
+            <Icon d={icon} />
           </span>
           {label}
-          {key === 'shopping' && openShopping > 0 && (
+          {key === 'settings' && openShopping > 0 && (
             <span className="tab-badge">{openShopping}</span>
           )}
         </button>
-      ))}
+        );
+      })}
     </nav>
   );
 }

@@ -70,7 +70,7 @@ export function Backlog({
   return (
     <section className={`backlog panel${variant === 'strip' ? ' strip' : ''}`}>
       <header className="panel-head">
-        <h2>Aufgabenpool</h2>
+        <h2>Inbox</h2>
         <span className="muted">
           {visible.length} offen · {formatDuration(totalMin)}
         </span>
@@ -180,7 +180,7 @@ export function Backlog({
 
       {visible.length === 0 && (
         <p className="empty">
-          Nichts im Pool.{' '}
+          Nichts in der Inbox.{' '}
           <button className="link" onClick={onNewTask}>
             Aufgabe anlegen
           </button>

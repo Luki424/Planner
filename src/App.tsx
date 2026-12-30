@@ -22,6 +22,9 @@ import { Kopfleiste } from './app/Kopfleiste';
 import { Tagesansicht } from './app/Tagesansicht';
 import { Wochenreiter } from './app/Wochenreiter';
 import { Listenreiter } from './app/Listenreiter';
+import { MehrBereiche } from './app/MehrBereiche';
+import { WochenLeiste } from './app/WochenLeiste';
+import { TagKacheln } from './app/TagKacheln';
 import { Tableiste } from './app/Tableiste';
 import { Dialoge } from './app/Dialoge';
 import {
@@ -90,7 +93,6 @@ export default function App() {
   const [hiddenContexts, setHiddenContexts] = useState<Set<ID>>(new Set());
   const [hiddenMembers, setHiddenMembers] = useState<Set<ID>>(new Set());
   const [dialog, setDialog] = useState<Dialog>(null);
-  const [dayPane, setDayPane] = useState<'plan' | 'pool'>('plan');
   /*
    * Serien sind wiederkehrende Aufgaben und gehören deshalb zur Aufgabenliste,
    * nicht in einen eigenen Reiter – so bleibt die Navigation bei sechs Punkten.
@@ -313,7 +315,11 @@ export default function App() {
 
   const visibleDates = useMemo(
     () =>
-      monatsansicht ? monthGrid(date).flat() : view === 'week' ? weekDates(date) : [date, today],
+      monatsansicht
+        ? monthGrid(date).flat()
+        : view === 'week'
+          ? weekDates(date)
+          : [...weekDates(date), today],
     [monatsansicht, view, date, today],
   );
 
@@ -440,9 +446,8 @@ export default function App() {
         dueDate: parsed.date,
         memberIds: parsed.memberIds,
       });
-      if (compact) setDayPane('pool');
     },
-    [state.contexts, sync.displayName, compact],
+    [state.contexts, sync.displayName],
   );
 
   /* ----------------------------------------------------------- Kennzahlen */
@@ -698,26 +703,6 @@ export default function App() {
           </div>
         )}
 
-        {compact && view === 'day' && !gross && (
-          <div className="segmented" role="tablist">
-            <button
-              className={dayPane === 'plan' ? 'on' : ''}
-              role="tab"
-              aria-selected={dayPane === 'plan'}
-              onClick={() => setDayPane('plan')}
-            >
-              Tagesplan
-            </button>
-            <button
-              className={dayPane === 'pool' ? 'on' : ''}
-              role="tab"
-              aria-selected={dayPane === 'pool'}
-              onClick={() => setDayPane('pool')}
-            >
-              Pool ({pool.length})
-            </button>
-          </div>
-        )}
 
         {ready && einstieg?.art === 'geteilt' && (
           <GeteiltDialog
@@ -758,11 +743,33 @@ export default function App() {
             if (ziel.view === 'shopping') setShoppingKarte('liste');
           }}
         />
+        {view === 'day' && !gross && (
+          <WochenLeiste
+            date={date}
+            today={today}
+            belegt={
+              new Set(
+                state.blocks.filter((b) => activeContexts.has(b.contextId)).map((b) => b.date),
+              )
+            }
+            onWahl={setDate}
+          />
+        )}
+        {view === 'day' && !gross && (
+          <TagKacheln
+            bloecke={dayBlocks.filter((b) => activeContexts.has(b.contextId))}
+            aufgaben={state.tasks}
+            istHeute={date === today}
+            erledigt={doneCount}
+            offen={openCount}
+            verplantMin={planned}
+            kapazitaetMin={state.settings.capacityMin}
+          />
+        )}
         <main className={`content view-${view}`}>
           {view === 'day' && (
             <Tagesansicht
               compact={compact}
-              dayPane={dayPane}
               gross={gross}
               backlog={backlog}
               setDialog={setDialog}
@@ -847,7 +854,16 @@ export default function App() {
             />
           )}
 
-          {view === 'settings' && <SettingsView state={state} sync={sync} theme={theme} />}
+          {view === 'settings' && (
+            <SettingsView
+              state={state}
+              sync={sync}
+              theme={theme}
+              bereiche={
+                compact && <MehrBereiche setView={setView} openShopping={openShopping} />
+              }
+            />
+          )}
         </main>
 
         {compact && (
