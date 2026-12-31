@@ -13,6 +13,7 @@ try {
     if(route.request().url().startsWith(target+'/')) return route.continue();
     unexpected.push(route.request().url().split('/').slice(0,3).join('/')); return route.abort();
   });
+  await page.clock.install();
   await page.goto(target+'/pruefungen/sync-rueckkopplung/');
   await page.waitForFunction(()=>window.test?.ready('meta/settings') && window.test.collections.every(n=>window.test.ready(n)));
   await page.evaluate(()=>{
@@ -26,6 +27,33 @@ try {
   });
   await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='live:false');
   assert.equal(await page.evaluate(()=>window.test.writes.length),0);
+  // Ein neuer Verbindungsversuch kann die Cache-Meldung über 15 s hinaus verzögern.
+  // Auch das unveränderte „live:false“ aus der Zeit vor dem Abriss ist kein Nachweis.
+  const pill = page.locator('.sync-pill');
+  await page.waitForSelector('.sync-pill.ok');
+  await page.context().setOffline(true);
+  await page.waitForFunction(() => document.querySelector('.sync-text')?.textContent === 'Ohne Netz');
+  await page.clock.runFor(3000);
+  await page.context().setOffline(false);
+  await page.waitForFunction(() => navigator.onLine && document.querySelector('.sync-text')?.textContent !== 'Ohne Netz');
+  await page.clock.runFor(16000);
+  assert.doesNotMatch(await pill.getAttribute('aria-label'), /Synchronisiert|vom Server bestätigt/i);
+  assert.match(await pill.getAttribute('class'), /\bruhig\b/);
+  assert.match(await pill.innerText(), /Stand unbestätigt/);
+  await page.clock.runFor(4000);
+  const metadaten = (cache, offen) => page.evaluate(([cache, offen]) => {
+    const t = window.test;
+    t.emitCollection('shopping', t.getState().shopping, 0, cache, offen);
+  }, [cache, offen]);
+  await metadaten(true, false);
+  await page.waitForSelector('.sync-pill.warn');
+  await metadaten(false, true);
+  await page.clock.runFor(60000);
+  assert.match(await pill.innerText(), /Abgleich ausstehend/);
+  await metadaten(false, false);
+  await page.waitForSelector('.sync-pill.ok');
+  assert.match(await pill.innerText(), /Synchronisiert/);
+  assert.equal(await page.evaluate(() => window.test.writes.length), 0);
   const item={id:'synthetic-item',name:'Testmilch',quantity:1,unit:'',estimatedCents:null,done:false,note:'',createdAt:'2026-01-01',doneAt:null,createdBy:null};
   await page.evaluate(i=>window.test.emitCollection('shopping',[i],1),item);
   assert.equal(await page.evaluate(()=>window.test.writes.length),0);

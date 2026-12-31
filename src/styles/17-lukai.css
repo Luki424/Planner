@@ -293,6 +293,19 @@ body {
     flex-wrap: wrap;
     justify-content: center;
   }
+
+  /* Schmale Seitenleiste: an Wortgrenzen umbrechen, nie mitten in „Synchronisiert“. */
+  .app:not(.compact) .sync-pill {
+    flex: 1 0 100%;
+    justify-content: center;
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .app:not(.compact) .sync-text {
+    white-space: normal;
+    overflow-wrap: normal;
+  }
 }
 
 /* ----------------------------------------------------------------- Handy */

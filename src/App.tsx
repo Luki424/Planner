@@ -573,6 +573,12 @@ export default function App() {
         */}
         <SyncError sync={sync} />
 
+        {/*
+          Eigener Streifen im Fluss, nicht über Rückgängig, Hilfe oder dem
+          Listenende. Laden bleibt ein Tipp auf „Jetzt laden“.
+        */}
+        <UpdateBanner update={update} />
+
         {(view === 'day' || view === 'week' || view === 'todo') && (
           <div className={`subbar${view === 'todo' ? ' bare' : ''}`}>
             {/*
@@ -860,7 +866,6 @@ export default function App() {
           />
         )}
 
-        <UpdateBanner update={update} />
         <UndoBar state={state} />
 
         {sucheOffen && (

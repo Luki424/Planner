@@ -912,3 +912,31 @@
     min-height: 40px;
   }
 }
+
+/*
+ * Ab 320 px bleibt der Abgleich ein Satz, kein Punkt am Rand.
+ * Marke und Knöpfe teilen sich eine Zeile, der Status steht als schmale
+ * Textzeile darunter. Im DOM steht er hinter Suche, Erscheinungsbild und
+ * Hilfe, damit die zugängliche Reihenfolge der sichtbaren entspricht.
+ */
+@media (max-width: 480px) {
+  .topbar {
+    gap: 2px var(--sp-2);
+  }
+
+  .topbar-right {
+    display: contents;
+  }
+
+  .topbar-right > .icon-btn:first-child {
+    margin-left: auto;
+  }
+
+  .topbar .sync-pill {
+    order: 1;
+    flex: 1 0 100%;
+    justify-content: flex-start;
+    padding: 0 2px;
+    border: 0;
+  }
+}

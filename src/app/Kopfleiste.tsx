@@ -63,7 +63,6 @@ export function Kopfleiste({
         >
           <Icon d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.3 15.3 20 20" />
         </button>
-        <SyncBar sync={sync} compact={compact} />
         <button
           className="icon-btn theme-toggle"
           onClick={() => theme.setChoice(nextChoice(theme.choice, theme.mode === 'light'))}
@@ -87,6 +86,8 @@ export function Kopfleiste({
         >
           ?
         </button>
+        {/* Hinter den Knöpfen, wie am schmalen Bildschirm sichtbar: die Lesereihenfolge folgt dem DOM. */}
+        <SyncBar sync={sync} compact={compact} />
       </div>
     </header>
   );
