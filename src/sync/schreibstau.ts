@@ -44,7 +44,11 @@ const IM_VERSAND = 10;
  */
 const LEBENSZEICHEN_MS = 2 * 60_000;
 
-/** Danach startet der Planer auch so. Bei 1,8 Mio. Stapeln dauerte es 2 Sekunden und 2 Minuten. */
+/**
+ * Fristen je Versuch: das Nachsehen und das Aufräumen. Bei 1,8 Mio. Stapeln
+ * dauerte das 2 Sekunden und 2 Minuten. Scheitert ein Versuch, versucht es
+ * `main.tsx` erneut – erst danach startet der Planer.
+ */
 const FRIST_NACHSEHEN_MS = 10_000;
 const FRIST_AUFRAEUMEN_MS = 10 * 60_000;
 
@@ -70,20 +74,99 @@ type Dokument = {
   verworfen: number;
 };
 
+/*
+ * Wie groß ein Dokument in Firestore ist, rechnet die Doku vor
+ * (firebase.google.com/docs/firestore/storage-size): Dokumentname (jede
+ * Sammlungs- und Dokument-Kennung als UTF-8 + 1, dazu 16), je Feld der Name
+ * (UTF-8 + 1) und der Wert, dazu 32 für das Dokument. Text zählt UTF-8 + 1,
+ * Zahlen/Zeit 8, Wahrheitswerte/null 1, Punkt 16, Bytes ihre Länge, Referenz
+ * der Dokumentname, eine Map wie ein Dokument (mit 32), ein Array nur die
+ * Summe seiner Werte. Über 1 MiB lehnt der Server das Dokument ab – und ein
+ * Set, das er ablehnt, überschreibt nichts.
+ */
+const textBytes = (s: string) => new TextEncoder().encode(s).length;
+
+function nameGroesse(name: string): number {
+  const stelle = name.indexOf('/documents/');
+  const teile = (stelle >= 0 ? name.slice(stelle + '/documents/'.length) : name).split('/');
+  return teile.reduce((summe, teil) => summe + textBytes(teil) + 1, 16);
+}
+
+function wertGroesse(wert: unknown): number {
+  if (wert === null || wert === undefined) return 1;
+  if (typeof wert === 'string') return textBytes(wert) + 1;
+  if (typeof wert === 'number' || typeof wert === 'bigint') return 8;
+  if (typeof wert === 'boolean') return 1;
+  if (Array.isArray(wert)) return wert.reduce<number>((summe, w) => summe + wertGroesse(w), 0);
+  if (typeof wert !== 'object') return 0;
+  const v = wert as Record<string, unknown>;
+  if ('stringValue' in v) return textBytes(String(v.stringValue)) + 1;
+  if ('integerValue' in v || 'doubleValue' in v || 'timestampValue' in v) return 8;
+  if ('booleanValue' in v || 'nullValue' in v) return 1;
+  if ('geoPointValue' in v) return 16;
+  if ('referenceValue' in v) return nameGroesse(String(v.referenceValue));
+  if ('bytesValue' in v) return Math.floor((String(v.bytesValue).length * 3) / 4);
+  if ('arrayValue' in v) {
+    const werte = (v.arrayValue as { values?: unknown[] } | null)?.values ?? [];
+    return werte.reduce<number>((summe, w) => summe + wertGroesse(w), 0);
+  }
+  if ('mapValue' in v) {
+    const innen = (v.mapValue as { fields?: Record<string, unknown> } | null)?.fields ?? {};
+    return felderGroesse(innen) + 32;
+  }
+  return felderGroesse(v) + 32;
+}
+
+function felderGroesse(felder: Record<string, unknown>): number {
+  let summe = 0;
+  for (const [name, wert] of Object.entries(felder)) {
+    summe += textBytes(name) + 1 + wertGroesse(wert);
+  }
+  return summe;
+}
+
+/** Feldnamen dürfen höchstens 1.500 Byte lang sein – auch in Maps und Arrays. */
+function zuLangerFeldname(wert: unknown): boolean {
+  if (wert === null || typeof wert !== 'object') return false;
+  if (Array.isArray(wert)) return wert.some(zuLangerFeldname);
+  const v = wert as Record<string, unknown>;
+  if ('mapValue' in v) {
+    const innen = (v.mapValue as { fields?: Record<string, unknown> } | null)?.fields ?? {};
+    if (feldnamenZuLang(innen)) return true;
+    return Object.values(innen).some(zuLangerFeldname);
+  }
+  if ('arrayValue' in v) {
+    const werte = (v.arrayValue as { values?: unknown[] } | null)?.values ?? [];
+    return werte.some(zuLangerFeldname);
+  }
+  return false;
+}
+
+function feldnamenZuLang(felder: Record<string, unknown>): boolean {
+  for (const [name, wert] of Object.entries(felder)) {
+    if (textBytes(name) > 1500) return true;
+    if (zuLangerFeldname(wert)) return true;
+  }
+  return false;
+}
+
 /**
  * Überschreibt dieser Schreibvorgang ein Dokument vollständig und sicher?
  *
  * Nur dann darf er überholen, was davor für dasselbe Dokument offen ist. Ein
- * Set, das der Server ablehnt – etwa weil das Dokument die 1-MiB-Grenze reißt –
- * überschreibt nämlich nichts; die früheren Schreibvorgänge müssen bleiben.
+ * Set, das der Server ablehnt – weil das Dokument die 1-MiB-Grenze reißt oder
+ * ein Feldname zu lang ist – überschreibt nämlich nichts; die früheren
+ * Schreibvorgänge müssen bleiben.
  */
 function ueberschreibt(m: StauMutation): boolean {
   if (m.updateMask || m.updateTransforms?.length || m.currentDocument) return false;
   if (m.delete) return true;
-  if (!m.update) return false;
+  const felder = m.update?.fields;
+  if (!felder || typeof felder !== 'object') return false;
   try {
-    // Etwas mehr als der reine Inhalt: Die Grenze zählt die kodierte Form.
-    return new TextEncoder().encode(JSON.stringify(m.update)).length < 1_048_576;
+    const f = felder as Record<string, unknown>;
+    if (feldnamenZuLang(f)) return false;
+    return nameGroesse(m.update!.name) + felderGroesse(f) + 32 < 1_048_576;
   } catch {
     return false;
   }
@@ -196,11 +279,20 @@ async function befristet<T>(arbeit: Promise<T>, ms: number): Promise<T> {
 async function vorhandeneAblage(name: string): Promise<IDBDatabase | null> {
   const r = indexedDB.open(name);
   r.onupgradeneeded = () => r.transaction?.abort();
-  const offen = anfrage(r).catch(() => null);
+  const offen = anfrage(r).catch((fehler: unknown) => {
+    // Nur die nachweislich fehlende Ablage ist unkritisch: Der Abbruch des
+    // Upgrades meldet sich als AbortError. Jeder andere Fehler muss weiter-
+    // reichen, sonst hielte man einen unlesbaren Stau für „keinen Stau“.
+    if ((fehler as { name?: string } | null)?.name === 'AbortError') return null;
+    throw fehler;
+  });
   try {
     return await befristet(offen, FRIST_NACHSEHEN_MS);
   } catch (fehler) {
-    void offen.then((db) => db?.close()); // Kommt sie doch noch, bleibt keine Verbindung liegen.
+    void offen.then(
+      (db) => db?.close(), // Kommt sie doch noch, bleibt keine Verbindung liegen.
+      () => {},
+    );
     throw fehler;
   }
 }

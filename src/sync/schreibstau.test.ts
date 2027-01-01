@@ -89,6 +89,30 @@ describe('was überholt ist', () => {
     assert.deepEqual(behalten(reihe(setze('a'), zuGross)), [1, 2]);
   });
 
+  test('die dokumentierte Speichergröße zählt, nicht die JSON-Länge', () => {
+    // Als JSON 1.048.563 Byte (unter 1 MiB), nach Firestore-Rechnung 1.048.659 –
+    // die 32 leeren Maps in der Liste wiegen je 32 Byte.
+    const maps = Array.from({ length: 32 }, () => ({ mapValue: { fields: {} } }));
+    const knapp: StauMutation = {
+      update: {
+        name: name('a'),
+        fields: {
+          titel: { stringValue: 'x'.repeat(1_047_556) },
+          k: { arrayValue: { values: maps } },
+        },
+      },
+    };
+    assert.ok(JSON.stringify(knapp.update).length < 1_048_576);
+    assert.deepEqual(behalten(reihe(loesche('a'), knapp)), [1, 2]);
+  });
+
+  test('ein Feldname über 1.500 Byte überholt nichts', () => {
+    const zuLang: StauMutation = {
+      update: { name: name('a'), fields: { ['f'.repeat(1_501)]: { stringValue: 'x' } } },
+    };
+    assert.deepEqual(behalten(reihe(loesche('a'), zuLang)), [1, 2]);
+  });
+
   test('Konten werden getrennt gezählt', () => {
     assert.deepEqual(
       behalten([
@@ -479,6 +503,22 @@ describe('wenn etwas schiefgeht', () => {
       assert.deepEqual(await stand(), vorher);
     },
   );
+
+  test('ein Öffnungsfehler zählt nicht als „keine Ablage“', { timeout: 5000 }, async (t) => {
+    await imTab((db) => schleife(db, 'x', 15));
+    t.mock.method(indexedDB, 'open', () => {
+      const r: { onsuccess?: () => void; onerror?: () => void; error?: unknown } = {};
+      queueMicrotask(() => {
+        r.error = new DOMException('kaputt', 'UnknownError');
+        r.onerror?.();
+      });
+      return r as unknown as IDBOpenDBRequest;
+    });
+    await assert.rejects(
+      raeumeSchreibstau('probe', undefined, 20),
+      (e: { name?: string }) => e?.name === 'UnknownError',
+    );
+  });
 
   test(
     'passt der Index nicht zu den Stapeln, wird gar nichts angefasst',

@@ -51,6 +51,7 @@ const starten = () => createRoot(wurzel).render(
  */
 const projekt = readConfig()?.projectId;
 let stauBekannt = false;
+let fehlversuche = 0;
 const warten = (ms: number) => new Promise<void>((fertig) => setTimeout(fertig, ms));
 
 async function aufraeumenUndStarten() {
@@ -59,12 +60,22 @@ async function aufraeumenUndStarten() {
       await raeumeSchreibstau(projekt, () => {
         stauBekannt = true;
         wurzel.textContent =
-          'Der Abgleich wird aufgeräumt. Das kann bis zu 10 Minuten dauern. Bitte diesen Tab so lange offen lassen.';
+          'Der Abgleich wird aufgeräumt. Das kann einige Minuten dauern. Bitte diesen Tab so lange offen lassen.';
       });
       break;
     } catch (fehler) {
       console.error('Schreibstau nicht abgebaut', fehler);
       if (!stauBekannt) break;
+      fehlversuche += 1;
+      if (fehlversuche >= 12) {
+        /*
+         * Rund eine Minute ohne Erfolg: Die Seite bleibt gesperrt – sonst
+         * schickte Firestore den alten Stau beim Start doch noch hinaus.
+         */
+        wurzel.textContent =
+          'Der Abgleich konnte nicht aufgeräumt werden. Der Planer bleibt deshalb gesperrt. Bitte die Seite neu laden und andere Planer-Tabs schließen.';
+        return;
+      }
       wurzel.textContent =
         'Der Abgleich wird noch aufgeräumt. Bitte andere Planer-Tabs schließen und diesen Tab offen lassen – es geht gleich weiter.';
       await warten(5_000);
