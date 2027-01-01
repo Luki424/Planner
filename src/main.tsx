@@ -43,16 +43,34 @@ const starten = () => createRoot(wurzel).render(
 /*
  * Vor dem ersten Zugriff von Firestore: einen Schreibstau abbauen (siehe
  * `sync/schreibstau.ts`). Ohne Stau kostet das nur einen Blick in die Ablage.
- * Scheitert es oder arbeitet ein anderer Tab damit, startet der Planer wie
- * gewohnt, und der nächste Start versucht es wieder.
+ *
+ * Ist ein Stau nachgewiesen und lässt er sich gerade nicht abbauen (anderer
+ * Tab, Frist abgelaufen), bleibt der Planer stehen und versucht es erneut.
+ * Ließe man Firestore jetzt starten, nähme es die alten Stapel und schickte
+ * sie hinaus – das Tageskontingent wäre wieder in Minuten weg.
  */
 const projekt = readConfig()?.projectId;
-void (projekt
-  ? raeumeSchreibstau(projekt, () => {
+let stauBekannt = false;
+const warten = (ms: number) => new Promise<void>((fertig) => setTimeout(fertig, ms));
+
+async function aufraeumenUndStarten() {
+  while (projekt) {
+    try {
+      await raeumeSchreibstau(projekt, () => {
+        stauBekannt = true;
+        wurzel.textContent =
+          'Der Abgleich wird aufgeräumt. Das kann bis zu 10 Minuten dauern. Bitte diesen Tab so lange offen lassen.';
+      });
+      break;
+    } catch (fehler) {
+      console.error('Schreibstau nicht abgebaut', fehler);
+      if (!stauBekannt) break;
       wurzel.textContent =
-        'Der Abgleich wird aufgeräumt. Das kann bis zu 2 Minuten dauern. Bitte diesen Tab so lange offen lassen.';
-    })
-  : Promise.resolve(null)
-)
-  .catch((fehler) => console.error('Schreibstau nicht abgebaut', fehler))
-  .finally(starten);
+        'Der Abgleich wird noch aufgeräumt. Bitte andere Planer-Tabs schließen und diesen Tab offen lassen – es geht gleich weiter.';
+      await warten(5_000);
+    }
+  }
+  starten();
+}
+
+void aufraeumenUndStarten();

@@ -79,6 +79,16 @@ describe('was überholt ist', () => {
     assert.deepEqual(behalten(reihe(setze('a'), bedingt, umgerechnet)), [1, 2, 3]);
   });
 
+  test('ein zu großes Set überholt nichts: Der Server lehnt es ab', () => {
+    const zuGross: StauMutation = {
+      update: { name: name('a'), fields: { titel: 'x'.repeat(1_048_577) } },
+    };
+    // Die gültige Löschung davor bleibt stehen …
+    assert.deepEqual(behalten(reihe(loesche('a'), zuGross)), [1, 2]);
+    // … und ein normales Set davor ebenso.
+    assert.deepEqual(behalten(reihe(setze('a'), zuGross)), [1, 2]);
+  });
+
   test('Konten werden getrennt gezählt', () => {
     assert.deepEqual(
       behalten([
@@ -265,13 +275,18 @@ const stand = () =>
     >,
   }));
 
-/** Stapelnummern – und die Zusicherung, auf die sich das SDK verlässt: je Mutation genau ein Indexeintrag. */
+/** Stapelnummern – und die Zusicherung, auf die sich das SDK verlässt: je Dokument eines Stapels ein Indexeintrag. */
 async function nummern() {
   const { stapel, index } = await stand();
   const sortiert = (n: number[]) => n.sort((a, b) => a - b);
+  const soll = sortiert(
+    stapel.flatMap((s) =>
+      [...new Set(s.mutations.map((m) => m.delete ?? m.update?.name))].map(() => s.batchId),
+    ),
+  );
   assert.deepEqual(
     sortiert(index.map((k) => k[2])),
-    sortiert(stapel.flatMap((s) => s.mutations.map(() => s.batchId))),
+    soll,
   );
   return stapel.map((s) => s.batchId);
 }

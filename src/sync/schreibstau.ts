@@ -70,6 +70,25 @@ type Dokument = {
   verworfen: number;
 };
 
+/**
+ * Überschreibt dieser Schreibvorgang ein Dokument vollständig und sicher?
+ *
+ * Nur dann darf er überholen, was davor für dasselbe Dokument offen ist. Ein
+ * Set, das der Server ablehnt – etwa weil das Dokument die 1-MiB-Grenze reißt –
+ * überschreibt nämlich nichts; die früheren Schreibvorgänge müssen bleiben.
+ */
+function ueberschreibt(m: StauMutation): boolean {
+  if (m.updateMask || m.updateTransforms?.length || m.currentDocument) return false;
+  if (m.delete) return true;
+  if (!m.update) return false;
+  try {
+    // Etwas mehr als der reine Inhalt: Die Grenze zählt die kodierte Form.
+    return new TextEncoder().encode(JSON.stringify(m.update)).length < 1_048_576;
+  } catch {
+    return false;
+  }
+}
+
 /** Nimmt die Stapel in aufsteigender Reihenfolge entgegen. */
 export function stauSammler() {
   const dokumente = new Map<string, Dokument>();
@@ -120,7 +139,7 @@ export function stauSammler() {
 
       const [d] = betroffen;
       const [m] = mutations;
-      if (!m.updateMask && !m.updateTransforms?.length && !m.currentDocument) {
+      if (ueberschreibt(m)) {
         d.verworfen += d.offen.length;
         d.offen = [];
       }
