@@ -14,6 +14,7 @@
  *
  * Greift in das Ablageformat des SDK ein (`mutations`, `documentMutations`,
  * Firestore 4.x) und muss laufen, **bevor** Firestore die Ablage öffnet.
+ * Arbeitet schon ein anderer Tab damit, bleibt alles liegen.
  */
 export type StauMutation = {
   update?: { name: string; fields?: unknown };
@@ -27,49 +28,124 @@ export type Stapel = { batchId: number; userId: string; mutations: StauMutation[
 /** So viele offene Stapel sind im Alltag unerreichbar; darunter bleibt alles liegen. */
 const GRENZE = 1000;
 
-/** `households/…` – so steht ein Dokument im Schreibvorgang wie im Index. */
-const pfadAusName = (name: string) => name.slice(name.indexOf('/documents/') + '/documents/'.length);
+/**
+ * So viele Stapel hält ein Tab zum Senden im Arbeitsspeicher, immer die ältesten
+ * seines Kontos (`MAX_PENDING_WRITES` im SDK). Fehlt davon einer in der Ablage,
+ * wenn seine Bestätigung kommt, steigt das SDK in diesem Tab aus. Einen
+ * eingefrorenen Tab verrät kein Lebenszeichen – deshalb bleiben diese immer liegen.
+ */
+const IM_VERSAND = 10;
 
-export function dokumentPfad(kodiert: string): string {
-  return kodiert.split('\u0001\u0001').filter(Boolean).join('/');
-}
+/**
+ * So lange zählt das Lebenszeichen eines anderen Tabs. Das SDK gibt alle 4
+ * Sekunden eines und rechnet mit 5. Das ist hier zu knapp: Während einer langen
+ * Transaktion kommt keines, und im Hintergrund darf der Browser Zeitgeber bis
+ * auf einmal je Minute drosseln.
+ */
+const LEBENSZEICHEN_MS = 2 * 60_000;
 
-const dokument = (userId: string, pfad: string) => `${userId}\n${pfad}`;
+/** Danach startet der Planer auch so. Bei 1,8 Mio. Stapeln dauerte es 2 Sekunden und 2 Minuten. */
+const FRIST_NACHSEHEN_MS = 10_000;
+const FRIST_AUFRAEUMEN_MS = 10 * 60_000;
+
+const ABLAGEN = ['owner', 'clientMetadata', 'mutations', 'documentMutations'];
+
+/** Der Pfad, wie ihn das SDK in den Index schreibt (`encodeResourcePath`). */
+const indexPfad = (teile: string[]) =>
+  teile
+    .map(
+      (teil) =>
+        `${teil.replaceAll('\u0001', '\u0001\u0011').replaceAll('\u0000', '\u0001\u0010')}\u0001\u0001`,
+    )
+    .join('');
+
+type Dokument = {
+  userId: string;
+  pfad: string;
+  /** Ein Eintrag in einer Sammlung des Haushalts – nicht der Haushalt selbst oder ein Profil. */
+  eintrag: boolean;
+  behalten: number[];
+  /** Was das nächste bedingungslose Setzen oder Löschen überholt. */
+  offen: number[];
+  verworfen: number;
+};
 
 /** Nimmt die Stapel in aufsteigender Reihenfolge entgegen. */
 export function stauSammler() {
-  const jeDokument = new Map<string, number[]>();
-  const sammelstapel: Stapel[] = [];
-  const ueberschrieben = new Map<string, number>();
-  let gesamt = 0;
+  const dokumente = new Map<string, Dokument>();
+  const jeKonto = new Map<string, number>();
+
+  const dokument = (userId: string, m: StauMutation) => {
+    const name = m.delete ?? m.update?.name;
+    if (!name) throw new Error('Unbekannter Schreibvorgang in der Firestore-Ablage');
+    const schluessel = `${userId}\n${name}`;
+    let d = dokumente.get(schluessel);
+    if (!d) {
+      const teile = name.split('/').slice(5); // projects/…/databases/…/documents/
+      d = {
+        userId,
+        pfad: indexPfad(teile),
+        eintrag: teile.length === 4,
+        behalten: [],
+        offen: [],
+        verworfen: 0,
+      };
+      dokumente.set(schluessel, d);
+    }
+    return d;
+  };
 
   return {
-    dazu(stapel: Stapel) {
-      gesamt += 1;
-      const [m] = stapel.mutations;
-      const name = m?.delete ?? m?.update?.name;
-      if (stapel.mutations.length !== 1 || !name) {
-        sammelstapel.push(stapel);
+    dazu({ batchId, userId, mutations }: Stapel) {
+      if (mutations.length === 0)
+        throw new Error('Unbekannter Schreibvorgang in der Firestore-Ablage');
+      const betroffen = mutations.map((m) => dokument(userId, m));
+      const nummer = (jeKonto.get(userId) ?? 0) + 1;
+      jeKonto.set(userId, nummer);
+
+      /*
+       * Manche Stapel sind eine Sperre: Sie bleiben, und mit ihnen alles, was
+       * für ihre Dokumente davor noch gilt. Ein Sammelstapel gelingt ganz oder
+       * gar nicht – fehlte ihm der Stand, auf dem er aufbaut, ginge auch der
+       * Rest verloren. Am Haushalt hängen die Zugriffsregeln aller anderen.
+       */
+      if (mutations.length > 1 || !betroffen[0].eintrag || nummer <= IM_VERSAND) {
+        for (const d of betroffen) {
+          for (const id of d.offen) d.behalten.push(id);
+          d.behalten.push(batchId);
+          d.offen = [];
+        }
         return;
       }
-      const key = dokument(stapel.userId, pfadAusName(name));
-      const ganz = !m.updateMask && !m.updateTransforms?.length && !m.currentDocument;
-      if (ganz) {
-        jeDokument.set(key, [stapel.batchId]);
-        ueberschrieben.set(key, stapel.batchId);
-        return;
+
+      const [d] = betroffen;
+      const [m] = mutations;
+      if (!m.updateMask && !m.updateTransforms?.length && !m.currentDocument) {
+        d.verworfen += d.offen.length;
+        d.offen = [];
       }
-      const liste = jeDokument.get(key);
-      if (liste) liste.push(stapel.batchId);
-      else jeDokument.set(key, [stapel.batchId]);
+      d.offen.push(batchId);
     },
     ergebnis() {
-      const behalten = [...jeDokument.values()].flat();
-      for (const s of sammelstapel) behalten.push(s.batchId);
-      behalten.sort((a, b) => a - b);
-      return { behalten, verworfen: gesamt - behalten.length, ueberschrieben, sammelstapel };
+      const behalten = new Set<number>();
+      const betroffen = [];
+      for (const { userId, pfad, behalten: fest, offen, verworfen } of dokumente.values()) {
+        const bleibt = [...fest, ...offen];
+        for (const id of bleibt) behalten.add(id);
+        if (verworfen > 0) betroffen.push({ userId, pfad, behalten: bleibt, verworfen });
+      }
+      return { behalten: [...behalten].sort((a, b) => a - b), dokumente: betroffen };
     },
   };
+}
+
+/** Die Bereiche zwischen den behaltenen Nummern – hinter der letzten liegt nie etwas Überholtes. */
+function* luecken(behalten: number[]): Generator<[von: number, bis: number]> {
+  let von = 0;
+  for (const id of behalten) {
+    if (id > von) yield [von, id];
+    von = id + 1;
+  }
 }
 
 const anfrage = <T>(r: IDBRequest<T>) =>
@@ -78,86 +154,131 @@ const anfrage = <T>(r: IDBRequest<T>) =>
     r.onerror = () => reject(r.error);
   });
 
-/** Öffnet nur, was schon da ist – eine leer angelegte Ablage würde das SDK stolpern lassen. */
-function vorhandeneAblage(name: string): Promise<IDBDatabase | null> {
-  return new Promise((resolve) => {
-    const r = indexedDB.open(name);
-    r.onupgradeneeded = () => r.transaction?.abort();
-    r.onsuccess = () => resolve(r.result);
-    r.onerror = () => resolve(null);
-    r.onblocked = () => resolve(null);
+const abgeschlossen = (tx: IDBTransaction) =>
+  new Promise<void>((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error ?? new Error('Aufräumen abgebrochen'));
   });
+
+/** Wartet höchstens `ms`: Was hier hängt, hielte den Start des Planers auf. */
+async function befristet<T>(arbeit: Promise<T>, ms: number): Promise<T> {
+  let wecker: ReturnType<typeof setTimeout> | undefined;
+  const frist = new Promise<never>((_, reject) => {
+    wecker = setTimeout(() => reject(new Error('Die Firestore-Ablage antwortet nicht')), ms);
+  });
+  try {
+    return await Promise.race([arbeit, frist]);
+  } finally {
+    clearTimeout(wecker);
+  }
 }
 
+/** Öffnet nur, was schon da ist – eine leer angelegte Ablage würde das SDK stolpern lassen. */
+async function vorhandeneAblage(name: string): Promise<IDBDatabase | null> {
+  const r = indexedDB.open(name);
+  r.onupgradeneeded = () => r.transaction?.abort();
+  const offen = anfrage(r).catch(() => null);
+  try {
+    return await befristet(offen, FRIST_NACHSEHEN_MS);
+  } catch (fehler) {
+    void offen.then((db) => db?.close()); // Kommt sie doch noch, bleibt keine Verbindung liegen.
+    throw fehler;
+  }
+}
+
+/** Arbeitet ein anderer Tab mit der Ablage? Dieselben Merkmale prüft das SDK, ehe es sie übernimmt. */
+async function andererTab(tx: IDBTransaction, ablage: string): Promise<boolean> {
+  const besitzer = await anfrage<Array<{ ownerId: string; leaseTimestampMs: number }>>(
+    tx.objectStore('owner').getAll(),
+  );
+  const clients = await anfrage<Array<{ clientId: string; updateTimeMs: number }>>(
+    tx.objectStore('clientMetadata').getAll(),
+  );
+  const jetzt = Date.now();
+  return [
+    ...besitzer.map((b) => ({ id: b.ownerId, zuletzt: b.leaseTimestampMs })),
+    ...clients.map((c) => ({ id: c.clientId, zuletzt: c.updateTimeMs })),
+  ].some(
+    ({ id, zuletzt }) =>
+      Math.abs(jetzt - zuletzt) < LEBENSZEICHEN_MS &&
+      // Beim Schließen hinterlässt ein Tab hier, dass seine Zeichen nicht mehr gelten.
+      localStorage.getItem(`firestore_zombie_${ablage}_${id}`) === null,
+  );
+}
+
+async function aufraeumen(tx: IDBTransaction, ablage: string) {
+  if (await andererTab(tx, ablage))
+    throw new Error('Ein anderer Tab arbeitet mit der Firestore-Ablage');
+  const mutations = tx.objectStore('mutations');
+  const index = tx.objectStore('documentMutations');
+
+  const sammler = stauSammler();
+  let gesamt = 0;
+  for (let ab = 0; ;) {
+    const stapel = await anfrage<Stapel[]>(mutations.getAll(IDBKeyRange.lowerBound(ab), 10_000));
+    if (stapel.length === 0) break;
+    for (const s of stapel) sammler.dazu(s);
+    gesamt += stapel.length;
+    ab = stapel[stapel.length - 1].batchId + 1;
+  }
+  const { behalten, dokumente } = sammler.ergebnis();
+
+  for (const d of dokumente) {
+    let eintraege = 0;
+    for (const [von, bis] of luecken(d.behalten)) {
+      const bereich = IDBKeyRange.bound(
+        [d.userId, d.pfad, von],
+        [d.userId, d.pfad, bis],
+        false,
+        true,
+      );
+      eintraege += await anfrage(index.count(bereich));
+      index.delete(bereich);
+    }
+    // Zu jedem verworfenen Stapel gehört genau ein Eintrag. Sonst lieber alles zurück.
+    if (eintraege !== d.verworfen) throw new Error('Index und Stapel passen nicht zusammen');
+  }
+  for (const [von, bis] of luecken(behalten))
+    mutations.delete(IDBKeyRange.bound(von, bis, false, true));
+
+  await abgeschlossen(tx);
+  return { behalten: behalten.length, verworfen: gesamt - behalten.length };
+}
+
+/**
+ * Kommt immer zurück, notfalls nach einer Frist. Die Ablage ist dann entweder
+ * ganz aufgeräumt oder unverändert.
+ */
 export async function raeumeSchreibstau(
   projektId: string,
   beiBeginn?: () => void,
   grenze = GRENZE,
 ): Promise<{ behalten: number; verworfen: number } | null> {
   if (typeof indexedDB === 'undefined') return null;
-  const db = await vorhandeneAblage(`firestore/[DEFAULT]/${projektId}/main`);
+  const ablage = `firestore/[DEFAULT]/${projektId}/`;
+  const db = await vorhandeneAblage(`${ablage}main`);
   if (!db) return null;
+  let tx: IDBTransaction | undefined;
   try {
-    const stores = ['mutations', 'documentMutations'];
-    if (!stores.every((s) => db.objectStoreNames.contains(s))) return null;
-    const offen = await anfrage(db.transaction('mutations').objectStore('mutations').count());
+    if (!ABLAGEN.every((s) => db.objectStoreNames.contains(s))) return null;
+    const offen = await befristet(
+      anfrage(db.transaction('mutations').objectStore('mutations').count()),
+      FRIST_NACHSEHEN_MS,
+    );
     if (offen <= grenze) return null;
     beiBeginn?.();
 
-    // Eine einzige Transaktion: entweder ganz aufgeräumt oder gar nicht.
-    const tx = db.transaction(stores, 'readwrite');
-    const fertig = new Promise<void>((resolve, reject) => {
-      tx.oncomplete = () => resolve();
-      tx.onabort = () => reject(tx.error);
-    });
-    const mutations = tx.objectStore('mutations');
-    const index = tx.objectStore('documentMutations');
-
-    const sammler = stauSammler();
-    for (let ab = 0; ; ) {
-      const stapel = await anfrage<Stapel[]>(mutations.getAll(IDBKeyRange.lowerBound(ab), 10_000));
-      if (stapel.length === 0) break;
-      for (const s of stapel) sammler.dazu(s);
-      ab = stapel[stapel.length - 1].batchId + 1;
+    // Eine einzige Transaktion: entweder ganz aufgeräumt oder gar nicht. Das SDK
+    // braucht für jeden Zugriff dieselben Ablagen und wartet so lange, in jedem Tab.
+    tx = db.transaction(ABLAGEN, 'readwrite');
+    return await befristet(aufraeumen(tx, ablage), FRIST_AUFRAEUMEN_MS);
+  } catch (fehler) {
+    try {
+      tx?.abort();
+    } catch {
+      // Schon beendet.
     }
-    const { behalten, verworfen, ueberschrieben, sammelstapel } = sammler.ergebnis();
-
-    // Alles zwischen zwei behaltenen Stapeln in einem Zug.
-    let ab = 0;
-    for (const id of behalten) {
-      if (id > ab) mutations.delete(IDBKeyRange.bound(ab, id, false, true));
-      ab = id + 1;
-    }
-
-    // Der Index ist nach Dokument sortiert: je Dokument ein Bereich, dann weiterspringen.
-    const kodiert = new Map<string, IDBValidKey>();
-    await new Promise<void>((resolve, reject) => {
-      const r = index.openKeyCursor();
-      r.onerror = () => reject(r.error);
-      r.onsuccess = () => {
-        const cursor = r.result;
-        if (!cursor) return resolve();
-        const [userId, pfad, batchId] = cursor.primaryKey as [string, string, number];
-        const key = dokument(userId, dokumentPfad(pfad));
-        kodiert.set(key, pfad);
-        const bis = ueberschrieben.get(key);
-        if (bis === undefined || batchId >= bis) return cursor.continue();
-        index.delete(IDBKeyRange.bound([userId, pfad, batchId], [userId, pfad, bis], false, true));
-        cursor.continue([userId, pfad, bis]);
-      };
-    });
-    // Sammelstapel bleiben – ihre Indexeinträge dürfen nicht im Bereich mit verschwinden.
-    for (const s of sammelstapel) {
-      for (const m of s.mutations) {
-        const name = m.delete ?? m.update?.name;
-        if (!name) continue;
-        const pfad = kodiert.get(dokument(s.userId, pfadAusName(name)));
-        if (pfad !== undefined) index.put({}, [s.userId, pfad, s.batchId]);
-      }
-    }
-
-    await fertig;
-    return { behalten: behalten.length, verworfen };
+    throw fehler;
   } finally {
     db.close();
   }

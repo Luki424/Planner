@@ -43,12 +43,14 @@ const starten = () => createRoot(wurzel).render(
 /*
  * Vor dem ersten Zugriff von Firestore: einen Schreibstau abbauen (siehe
  * `sync/schreibstau.ts`). Ohne Stau kostet das nur einen Blick in die Ablage.
- * Scheitert es, startet der Planer wie gewohnt.
+ * Scheitert es oder arbeitet ein anderer Tab damit, startet der Planer wie
+ * gewohnt, und der nächste Start versucht es wieder.
  */
 const projekt = readConfig()?.projectId;
 void (projekt
   ? raeumeSchreibstau(projekt, () => {
-      wurzel.textContent = 'Der Abgleich wird aufgeräumt. Bitte diesen Tab offen lassen.';
+      wurzel.textContent =
+        'Der Abgleich wird aufgeräumt. Das kann bis zu 2 Minuten dauern. Bitte diesen Tab so lange offen lassen.';
     })
   : Promise.resolve(null)
 )
