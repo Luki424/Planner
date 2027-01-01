@@ -625,9 +625,16 @@ body {
 
 /* „Gelesen“ steht rechts neben den Hinweisen und bekommt dort eigenen Platz.
    Vorher lag der Knopf absolut über der Karte und verdeckte bei einem langen
-   „Als Nächstes …“ den Text (Rundgang: kleines Android). */
+   „Als Nächstes …“ den Text (Rundgang: kleines Android).
+
+   `position: relative`, nicht `static`: Am Handy streckt `.btn::after` die
+   Trefferfläche des Knopfs nach oben und unten (10-handy.css). Als statisches
+   Element hätte das ::after keinen Bezug zum Knopf mehr und läge über der
+   ganzen Karte – ein Tipp auf einen Hinweis hätte „Gelesen“ ausgelöst.
+   `inset: auto` hebt `top`/`right` aus 15-heute.css auf. */
 .heute-weg {
-  position: static;
+  position: relative;
+  inset: auto;
   flex: none;
 }
 

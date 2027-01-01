@@ -40,6 +40,9 @@
   gap: var(--sp-2);
   align-items: baseline;
   min-width: 0;
+  /* Auch ein Hinweis ohne Link (Jahrestag, Aufgabe …) muss umbrechen können:
+     „Firmengründungsjubiläum“ lief sonst unter „Gelesen“ hindurch. */
+  overflow-wrap: anywhere;
 }
 
 .heute-zeilen .link {

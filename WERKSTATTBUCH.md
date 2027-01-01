@@ -435,29 +435,44 @@ kleinem Android (360 px, dunkel):
     überdecken sich: button.link „Als Nächstes 14:00: CHARGE | RSM2 Worksh" ↔ button.btn „Gelesen"
 
 Das Bildschirmfoto zeigte mehr: Der Anfang der Karte fehlte („… in 12 Tagen)"),
-und der Knopf lag mitten auf dem Termin-Link. Zwei Ursachen, beide aus dem
-LukAI-Look (#83):
+und der Knopf lag mitten auf dem Termin-Link. Drei Ursachen:
 
 - Der Knopf stand absolut in der Ecke (`.heute-weg`). Im alten Aufbau reservierte
-  die Kopfzeile „Heute" mit `padding-right: 88px` den Platz; im neuen Look ist
-  die Kopfzeile ausgeblendet, die Hinweisliste nimmt die volle Breite. Bei einem
-  langen „Als Nächstes …" lief sie unter dem Knopf hindurch. Jetzt ist der Knopf
-  ein eigenes Flex-Element rechts und die Hinweise hören davor auf.
+  die Kopfzeile „Heute" mit `padding-right: 88px` den Platz; im LukAI-Look (#83)
+  ist die Kopfzeile ausgeblendet, die Hinweisliste nimmt die volle Breite. Bei
+  einem langen „Als Nächstes …" lief sie unter dem Knopf hindurch. Jetzt ist der
+  Knopf ein eigenes Flex-Element rechts und die Hinweise hören davor auf.
 - Am Handy ist die Karte auf 28 vh begrenzt und scrollbar (`.app.compact`). Der
   Inhalt stand mit `align-items: center` mittig; war er höher als die Karte,
-  ragte er oben und unten gleich weit heraus – 62 px oben waren nicht einmal zu
+  ragte er oben und unten gleich weit heraus – oben 62 px, nicht einmal zu
   scrollen. Jetzt beginnt der Inhalt am Handy oben.
+- Ein langes, untrennbares Wort in einem Hinweis ohne Link
+  („Firmengründungsjubiläum") lief aus seinem Kasten unter den Knopf
+  (7 × 22 px), ohne dass sich die Zeilenkästen überlappten. Jetzt bricht jede
+  Zeile der Karte um (`overflow-wrap: anywhere`).
 
-Warum es erst jetzt auffiel: Nur wenn der nächste Termin einen langen Titel hat
-(„CHARGE | RSM2 Workshop …"), wächst die Karte über 28 vh und der Link reicht
-bis unter den Knopf. Morgens steht dort „Oberderdingen Christoph Wacker" – der
-Lauf am 31.12. war grün.
+**Der erste Fix war selbst ein Fehler.** `.heute-weg` wurde zuerst auf
+`position: static` gestellt. Damit verlor das `::after` des Knopfs – die am
+Handy gestreckte Trefferfläche aus `10-handy.css` („42 sieht man, 48 trifft
+man") – seinen Bezug und lag über der ganzen Karte: 332 × 211 statt 71 × 48 px.
+Ein Tipp auf „Als Nächstes" löste „Gelesen" aus und blieb in der Woche. Die
+unabhängige Prüfung fand es; die Rechteck-Messung der neuen Prüfung hatte es
+übersehen. Seitdem steht dort `position: relative; inset: auto`, und
+`pruefungen/heute-karte.mjs` fragt `elementFromPoint`, tippt wirklich auf den
+Link und scrollt mit dem Rad.
 
-`pruefungen/heute-karte.mjs` hält beides fest und nimmt dafür alle heutigen
+Warum es so spät auffiel: Die Überdeckung mit dem Link gibt es nur, wenn der
+nächste Termin einen langen Titel hat – morgens steht dort „Oberderdingen
+Christoph Wacker", dann war der Lauf grün. Der abgeschnittene Anfang war auch
+morgens schon da (36 px), fiel aber keinem Check auf: Der Rundgang sucht
+Abschneiden nur an Kästen mit `overflow: hidden`.
+
+`pruefungen/heute-karte.mjs` hält alles fest und nimmt dafür alle heutigen
 Termine mit Uhrzeit weg; es bleibt einer von jetzt bis Mitternacht mit langem
-Titel – „Als Nächstes" zu jeder Uhrzeit. Gegen den alten Stand fallen die
-Zusicherungen zur Überdeckung (65 × 8 px) und zum abgeschnittenen Anfang
-(erster Hinweis bei 200,5 statt 262,6 px).
+Titel – „Als Nächstes" zu jeder Uhrzeit, die Uhr steht dabei. Gegen den alten
+Stand (#84) fallen drei Zusicherungen (Überdeckung, Text unter dem Knopf,
+abgeschnittener Anfang bei 169 statt 262,6 px), gegen den ersten Fix
+(57638c9) ebenfalls drei (Trefferfläche, echter Tipp, langes Wort).
 
 ## Fehler und Speicher
 
