@@ -465,7 +465,8 @@ Warum es so spät auffiel: Die Überdeckung mit dem Link gibt es nur, wenn der
 nächste Termin einen langen Titel hat – morgens steht dort „Oberderdingen
 Christoph Wacker", dann war der Lauf grün. Der abgeschnittene Anfang war auch
 morgens schon da (36 px), fiel aber keinem Check auf: Der Rundgang sucht
-Abschneiden nur an Kästen mit `overflow: hidden`.
+Abschneiden nur an Kästen mit `overflow: hidden` oder `clip` – nicht an einer
+scrollbaren Karte (`overflow-y: auto`).
 
 `pruefungen/heute-karte.mjs` hält alles fest und nimmt dafür alle heutigen
 Termine mit Uhrzeit weg; es bleibt einer von jetzt bis Mitternacht mit langem

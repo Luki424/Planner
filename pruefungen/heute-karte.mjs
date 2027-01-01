@@ -86,8 +86,9 @@ const context = await browser.newContext({
 });
 await mitDaten(context, daten);
 const page = await context.newPage();
-// Die Uhr steht: Zwischen Datenerstellung und Seitenstart darf kein Datumswechsel liegen.
-await page.clock.install({ time: jetzt });
+// Die Uhr steht: Zwischen Datenerstellung und Seitenstart darf kein Datumswechsel
+// liegen. setFixedTime friert nur das Datum ein – die Timer der App laufen weiter.
+await page.clock.setFixedTime(jetzt);
 await page.goto(ZIEL);
 await page.waitForSelector('.tabbar');
 await page.waitForTimeout(800);
@@ -283,7 +284,7 @@ await page.evaluate(() => {
   document.querySelector('.heute-karte').scrollTop = 0;
 });
 await page.waitForTimeout(200);
-await page.mouse.click(m.linkMitte.x, m.linkMitte.y);
+await page.touchscreen.tap(m.linkMitte.x, m.linkMitte.y);
 await page.waitForTimeout(400);
 const nachTipp = await page.evaluate(() => ({
   aktiv: (document.querySelector('.tabbar button.on')?.innerText || '').replace(/\s+/g, ' ').trim(),
