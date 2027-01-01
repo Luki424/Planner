@@ -25,6 +25,7 @@ node pruefungen/speicher-voll.mjs
 | Skript | prüft |
 | --- | --- |
 | `rundgang.mjs` | jede Ansicht und Unteransicht, zwei Handygrößen und Rechner, hell und dunkel: Überlauf, abgeschnittener oder überlaufender Text, überdeckte Knöpfe, Schrift unter 12 px, Fehler in der Konsole |
+| `heute-karte.mjs` | Heute-Karte am kleinen Handy (360 px): „Gelesen" überdeckt keinen Hinweis, der Anfang der scrollbaren Karte ist nicht abgeschnitten – mit langem „Als Nächstes"-Titel zu jeder Uhrzeit |
 | `karten.mjs` | was der Rundgang gefunden hat, als einzelne Zusicherungen |
 | `zeitachse.mjs` | dass die Zeitachse bei „jetzt" bzw. beim ersten Termin aufgeht, auch an Tagen mit Ganztägigem |
 | `kalender-einlesen.mjs` | Kalender einlesen über Datei und über eingefügten Text |

@@ -427,6 +427,38 @@ Hand gepflegt – `index.html`, das Skript darin und `manifest.webmanifest` –
 und ist damit die erste, die beim Umfärben vergessen wird. Genau das war
 passiert.
 
+### Die Heute-Karte verdeckt nichts mehr
+
+Der Lauf zur Veröffentlichung am 1.1.2027 wurde rot. Der Rundgang meldete auf
+kleinem Android (360 px, dunkel):
+
+    überdecken sich: button.link „Als Nächstes 14:00: CHARGE | RSM2 Worksh" ↔ button.btn „Gelesen"
+
+Das Bildschirmfoto zeigte mehr: Der Anfang der Karte fehlte („… in 12 Tagen)"),
+und der Knopf lag mitten auf dem Termin-Link. Zwei Ursachen, beide aus dem
+LukAI-Look (#83):
+
+- Der Knopf stand absolut in der Ecke (`.heute-weg`). Im alten Aufbau reservierte
+  die Kopfzeile „Heute" mit `padding-right: 88px` den Platz; im neuen Look ist
+  die Kopfzeile ausgeblendet, die Hinweisliste nimmt die volle Breite. Bei einem
+  langen „Als Nächstes …" lief sie unter dem Knopf hindurch. Jetzt ist der Knopf
+  ein eigenes Flex-Element rechts und die Hinweise hören davor auf.
+- Am Handy ist die Karte auf 28 vh begrenzt und scrollbar (`.app.compact`). Der
+  Inhalt stand mit `align-items: center` mittig; war er höher als die Karte,
+  ragte er oben und unten gleich weit heraus – 62 px oben waren nicht einmal zu
+  scrollen. Jetzt beginnt der Inhalt am Handy oben.
+
+Warum es erst jetzt auffiel: Nur wenn der nächste Termin einen langen Titel hat
+(„CHARGE | RSM2 Workshop …"), wächst die Karte über 28 vh und der Link reicht
+bis unter den Knopf. Morgens steht dort „Oberderdingen Christoph Wacker" – der
+Lauf am 31.12. war grün.
+
+`pruefungen/heute-karte.mjs` hält beides fest und nimmt dafür alle heutigen
+Termine mit Uhrzeit weg; es bleibt einer von jetzt bis Mitternacht mit langem
+Titel – „Als Nächstes" zu jeder Uhrzeit. Gegen den alten Stand fallen die
+Zusicherungen zur Überdeckung (65 × 8 px) und zum abgeschnittenen Anfang
+(erster Hinweis bei 200,5 statt 262,6 px).
+
 ## Fehler und Speicher
 
 ### Ein Fehler, der nicht stumm bleibt

@@ -623,6 +623,21 @@ body {
   display: none;
 }
 
+/* „Gelesen“ steht rechts neben den Hinweisen und bekommt dort eigenen Platz.
+   Vorher lag der Knopf absolut über der Karte und verdeckte bei einem langen
+   „Als Nächstes …“ den Text (Rundgang: kleines Android). */
+.heute-weg {
+  position: static;
+  flex: none;
+}
+
+/* Am Handy ist die Karte auf 28 vh begrenzt (.app.compact, 15-heute.css).
+   Dann muss der Inhalt oben beginnen: mittig gestellt ragte er oben und unten
+   heraus, und der Anfang war nicht einmal zu scrollen. */
+.app.compact .heute-karte {
+  align-items: flex-start;
+}
+
 .heute-zeilen {
   display: flex;
   flex: 1;
