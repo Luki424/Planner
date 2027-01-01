@@ -49,94 +49,25 @@ const reihe = (...m: Array<StauMutation | StauMutation[]>): Stapel[] =>
   m.map((x, i) => ({ batchId: i + 1, userId: 'u', mutations: [x].flat() }));
 
 describe('was überholt ist', () => {
-  test('die Rückkopplung (4 Blöcke löschen und neu setzen) schrumpft auf einen Stapel je Block', () => {
+  test('die Rückkopplung (4 Blöcke löschen und neu setzen) schrumpft auf Löschen und Setzen je Block', () => {
     const runde = [...'abcd'].map((id) => loesche(id)).concat([...'abcd'].map((id) => setze(id)));
     const stau = reihe(...Array.from({ length: 1000 }, () => runde).flat());
     assert.equal(stau.length, 8000);
-    assert.deepEqual(behalten(stau), [7997, 7998, 7999, 8000]);
+    // Jedes Löschen wirft alles davor Offene weg; das Setzen danach bleibt liegen.
+    assert.deepEqual(behalten(stau), [7993, 7994, 7995, 7996, 7997, 7998, 7999, 8000]);
   });
 
-  test('echte Änderungen bleiben: was nach dem letzten Überschreiben kommt, geht mit', () => {
-    // 1 überholt, 2 überholt, 3 letzter Ganzschreiber, 4 Änderung danach; 5 nur Änderungen.
-    assert.deepEqual(
-      behalten(
-        reihe(
-          setze('a'),
-          aendere('a', 2),
-          setze('a', 3),
-          aendere('a', 4),
-          aendere('b', 1),
-          aendere('b', 2),
-        ),
-      ),
-      [3, 4, 5, 6],
-    );
+  test('nur ein Löschen überholt: Sets allein werden nie verworfen', () => {
+    // Ein Set kann an Größen- oder Indexgrenzen scheitern; ein Löschen nicht.
+    assert.deepEqual(behalten(reihe(setze('a'), setze('a', 2), setze('a', 3))), [1, 2, 3]);
+    assert.deepEqual(behalten(reihe(setze('a'), loesche('a'))), [2]);
+    assert.deepEqual(behalten(reihe(loesche('a'), setze('a'), loesche('a'))), [3]);
   });
 
   test('bedingte Schreiber überholen nichts', () => {
-    const bedingt = { ...setze('a'), currentDocument: { exists: false } };
-    const umgerechnet = { ...setze('a'), updateTransforms: [{}] };
+    const bedingt = { ...loesche('a'), currentDocument: { exists: true } };
+    const umgerechnet = { ...loesche('a'), updateTransforms: [{}] };
     assert.deepEqual(behalten(reihe(setze('a'), bedingt, umgerechnet)), [1, 2, 3]);
-  });
-
-  test('ein zu großes Set überholt nichts: Der Server lehnt es ab', () => {
-    const zuGross: StauMutation = {
-      update: { name: name('a'), fields: { titel: 'x'.repeat(1_048_577) } },
-    };
-    // Die gültige Löschung davor bleibt stehen …
-    assert.deepEqual(behalten(reihe(loesche('a'), zuGross)), [1, 2]);
-    // … und ein normales Set davor ebenso.
-    assert.deepEqual(behalten(reihe(setze('a'), zuGross)), [1, 2]);
-  });
-
-  test('die dokumentierte Speichergröße zählt, nicht die JSON-Länge', () => {
-    // Als JSON 1.048.563 Byte (unter 1 MiB), nach Firestore-Rechnung 1.048.659 –
-    // die 32 leeren Maps in der Liste wiegen je 32 Byte.
-    const maps = Array.from({ length: 32 }, () => ({ mapValue: { fields: {} } }));
-    const knapp: StauMutation = {
-      update: {
-        name: name('a'),
-        fields: {
-          titel: { stringValue: 'x'.repeat(1_047_556) },
-          k: { arrayValue: { values: maps } },
-        },
-      },
-    };
-    assert.ok(JSON.stringify(knapp.update).length < 1_048_576);
-    assert.deepEqual(behalten(reihe(loesche('a'), knapp)), [1, 2]);
-  });
-
-  test('ein Feldname über 1.500 Byte überholt nichts', () => {
-    const zuLang: StauMutation = {
-      update: { name: name('a'), fields: { ['f'.repeat(1_501)]: { stringValue: 'x' } } },
-    };
-    assert.deepEqual(behalten(reihe(loesche('a'), zuLang)), [1, 2]);
-  });
-
-  test('ein zu großer Feldwert überholt nichts (1 MiB − 89)', () => {
-    const zuGross: StauMutation = {
-      update: { name: name('a'), fields: { t: { stringValue: 'x'.repeat(1_048_488) } } },
-    };
-    assert.deepEqual(behalten(reihe(loesche('a'), zuGross)), [1, 2]);
-  });
-
-  test('ein zu langer Feldpfad überholt nichts', () => {
-    const a = 'a'.repeat(800);
-    const b = 'b'.repeat(700); // zusammen mit dem Punkt 1.501 Byte
-    const tief: StauMutation = {
-      update: {
-        name: name('a'),
-        fields: { [a]: { mapValue: { fields: { [b]: { stringValue: 'x' } } } } },
-      },
-    };
-    assert.deepEqual(behalten(reihe(loesche('a'), tief)), [1, 2]);
-  });
-
-  test('zu tief verschachtelt überholt nichts', () => {
-    let wert: Record<string, unknown> = { stringValue: 'x' };
-    for (let i = 0; i < 22; i += 1) wert = { mapValue: { fields: { e: wert } } };
-    const tief: StauMutation = { update: { name: name('a'), fields: { oben: wert } } };
-    assert.deepEqual(behalten(reihe(loesche('a'), tief)), [1, 2]);
   });
 
   test('Konten werden getrennt gezählt', () => {
@@ -166,7 +97,7 @@ describe('was überholt ist', () => {
       setze('a'),
       loesche('a'),
     );
-    assert.deepEqual(behalten(stau), [2, 3, 6]);
+    assert.deepEqual(behalten(stau), [1, 2, 3, 6]);
   });
 
   test('der Haushalt selbst bleibt liegen: An ihm hängen die Zugriffsregeln der übrigen Schreiber', () => {
@@ -178,7 +109,7 @@ describe('was überholt ist', () => {
 
   test('die ersten zehn Stapel je Konto bleiben: Ein anderer Tab hat sie womöglich schon im Versand', () => {
     const s = stauSammler();
-    for (const b of reihe(...Array.from({ length: 30 }, (_, i) => setze('a', i)))) s.dazu(b);
+    for (const b of reihe(...Array.from({ length: 30 }, () => loesche('a')))) s.dazu(b);
     assert.deepEqual(s.ergebnis().behalten, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 30]);
   });
 
@@ -350,27 +281,33 @@ describe('in der Ablage des echten SDK', () => {
       void updateDoc(block(db, 'x'), { notiz: 'danach' });
     });
     assert.deepEqual(await raeumeSchreibstau('probe', undefined, 20), {
-      behalten: 12,
-      verworfen: 29,
+      behalten: 13,
+      verworfen: 28,
     });
-    assert.deepEqual(await nummern(), [...bis(10), 40, 41]);
+    assert.deepEqual(await nummern(), [...bis(10), 39, 40, 41]);
     await imTab(async (db) => {
       const x = await getDocFromCache(block(db, 'x'));
       assert.deepEqual(x.data(), { wert: 20, notiz: 'danach' });
       assert.equal(x.metadata.hasPendingWrites, true);
       await new Promise((r) => setImmediate(r, void setDoc(block(db, 'y'), { wert: 1 })));
     });
-    assert.deepEqual(await nummern(), [...bis(10), 40, 41, 42]);
+    assert.deepEqual(await nummern(), [...bis(10), 39, 40, 41, 42]);
   });
 
   test('auch Kennungen mit Steuerzeichen, wie sie ein Import mitbringen kann', async () => {
     const kennungen = ['a', 'mit\u0000null', 'mit\u0001eins', '\u0001\u0000\u0001\u0001'];
     await imTab((db) => {
       for (let i = 0; i < 12; i++)
-        for (const id of kennungen) void setDoc(block(db, id), { wert: i });
+        for (const id of kennungen) {
+          void deleteDoc(block(db, id));
+          void setDoc(block(db, id), { wert: i });
+        }
     });
     await raeumeSchreibstau('probe', undefined, 20);
-    assert.deepEqual(await nummern(), [...bis(10), 45, 46, 47, 48]);
+    assert.deepEqual(
+      await nummern(),
+      [...bis(10), 89, 90, 91, 92, 93, 94, 95, 96],
+    );
   });
 
   test('ein Sammelstapel behält, worauf er aufbaut', async () => {
@@ -384,7 +321,7 @@ describe('in der Ablage des echten SDK', () => {
       void deleteDoc(block(db, 'a'));
     });
     await raeumeSchreibstau('probe', undefined, 20);
-    assert.deepEqual(await nummern(), [...bis(10), 20, 21, 22, 23]);
+    assert.deepEqual(await nummern(), [...bis(10), 19, 20, 21, 22, 23]);
   });
 
   test('bis zur Grenze wird nur gelesen, und eine fehlende Ablage nicht angelegt', async (t) => {
@@ -458,8 +395,8 @@ describe('andere Tabs', () => {
       await eintragen(store, 1000);
       merker.set(`firestore_zombie_${ABLAGE}_fremd`, '1');
       assert.deepEqual(await raeumeSchreibstau('probe', undefined, 20), {
-        behalten: 11,
-        verworfen: 19,
+        behalten: 12,
+        verworfen: 18,
       });
     });
 
@@ -467,8 +404,8 @@ describe('andere Tabs', () => {
       await imTab((db) => schleife(db, 'x', 15));
       await eintragen(store, 5 * MINUTE);
       assert.deepEqual(await raeumeSchreibstau('probe', undefined, 20), {
-        behalten: 11,
-        verworfen: 19,
+        behalten: 12,
+        verworfen: 18,
       });
     });
   }
@@ -481,11 +418,11 @@ describe('andere Tabs', () => {
         raeumeSchreibstau('probe', undefined, 20),
       ]),
       [
-        { behalten: 11, verworfen: 19 },
-        { behalten: 11, verworfen: 0 },
+        { behalten: 12, verworfen: 18 },
+        { behalten: 12, verworfen: 0 },
       ],
     );
-    assert.deepEqual(await nummern(), [...bis(10), 30]);
+    assert.deepEqual(await nummern(), [...bis(10), 29, 30]);
   });
 });
 

@@ -74,117 +74,18 @@ type Dokument = {
   verworfen: number;
 };
 
-/*
- * Wie groß ein Dokument in Firestore ist, rechnet die Doku vor
- * (firebase.google.com/docs/firestore/storage-size): Dokumentname (jede
- * Sammlungs- und Dokument-Kennung als UTF-8 + 1, dazu 16), je Feld der Name
- * (UTF-8 + 1) und der Wert, dazu 32 für das Dokument. Text zählt UTF-8 + 1,
- * Zahlen/Zeit 8, Wahrheitswerte/null 1, Punkt 16, Bytes ihre Länge, Referenz
- * der Dokumentname, eine Map wie ein Dokument (mit 32), ein Array nur die
- * Summe seiner Werte. Über 1 MiB lehnt der Server das Dokument ab – und ein
- * Set, das er ablehnt, überschreibt nichts.
- */
-const textBytes = (s: string) => new TextEncoder().encode(s).length;
-
-function nameGroesse(name: string): number {
-  const stelle = name.indexOf('/documents/');
-  const teile = (stelle >= 0 ? name.slice(stelle + '/documents/'.length) : name).split('/');
-  return teile.reduce((summe, teil) => summe + textBytes(teil) + 1, 16);
-}
-
-function wertGroesse(wert: unknown): number {
-  if (wert === null || wert === undefined) return 1;
-  if (typeof wert === 'string') return textBytes(wert) + 1;
-  if (typeof wert === 'number' || typeof wert === 'bigint') return 8;
-  if (typeof wert === 'boolean') return 1;
-  if (Array.isArray(wert)) return wert.reduce<number>((summe, w) => summe + wertGroesse(w), 0);
-  if (typeof wert !== 'object') return 0;
-  const v = wert as Record<string, unknown>;
-  if ('stringValue' in v) return textBytes(String(v.stringValue)) + 1;
-  if ('integerValue' in v || 'doubleValue' in v || 'timestampValue' in v) return 8;
-  if ('booleanValue' in v || 'nullValue' in v) return 1;
-  if ('geoPointValue' in v) return 16;
-  if ('referenceValue' in v) return nameGroesse(String(v.referenceValue));
-  if ('bytesValue' in v) return Math.floor((String(v.bytesValue).length * 3) / 4);
-  if ('arrayValue' in v) {
-    const werte = (v.arrayValue as { values?: unknown[] } | null)?.values ?? [];
-    return werte.reduce<number>((summe, w) => summe + wertGroesse(w), 0);
-  }
-  if ('mapValue' in v) {
-    const innen = (v.mapValue as { fields?: Record<string, unknown> } | null)?.fields ?? {};
-    return felderGroesse(innen) + 32;
-  }
-  return felderGroesse(v) + 32;
-}
-
-function felderGroesse(felder: Record<string, unknown>): number {
-  let summe = 0;
-  for (const [name, wert] of Object.entries(felder)) {
-    summe += textBytes(name) + 1 + wertGroesse(wert);
-  }
-  return summe;
-}
-
 /**
- * Weitere Grenzen aus der Doku (firebase.google.com/docs/firestore/quotas):
- * ein Feldwert höchstens 1.048.487 Byte (= 1 MiB − 89), Feldname und Feldpfad
- * je höchstens 1.500 Byte, höchstens 20 Ebenen tief verschachtelt. Alles
- * andere lehnt der Server ab – ein solches Set überschreibt also nichts.
- * Ein Durchlauf je Dokument statt zweier (sonst verdoppelt sich die Arbeit
- * mit jeder Verschachtelungsebene).
- */
-const FELDWERT_GRENZE = 1_048_487;
-const FELDNAME_GRENZE = 1500;
-const TIEFE_GRENZE = 20;
-
-function felderErlaubt(felder: Record<string, unknown>, praefix = '', tiefe = 1): boolean {
-  if (tiefe > TIEFE_GRENZE) return false;
-  for (const [name, wert] of Object.entries(felder)) {
-    if (textBytes(name) > FELDNAME_GRENZE) return false;
-    const pfad = praefix ? `${praefix}.${name}` : name;
-    if (textBytes(pfad) > FELDNAME_GRENZE) return false;
-    if (!wertErlaubt(wert, pfad, tiefe)) return false;
-  }
-  return true;
-}
-
-function wertErlaubt(wert: unknown, pfad: string, tiefe: number): boolean {
-  if (tiefe > TIEFE_GRENZE) return false;
-  if (Array.isArray(wert)) {
-    if (!wert.every((w) => wertErlaubt(w, pfad, tiefe + 1))) return false;
-  } else if (wert !== null && typeof wert === 'object') {
-    const v = wert as Record<string, unknown>;
-    if ('mapValue' in v) {
-      const innen = (v.mapValue as { fields?: Record<string, unknown> } | null)?.fields ?? {};
-      if (!felderErlaubt(innen, pfad, tiefe + 1)) return false;
-    } else if ('arrayValue' in v) {
-      const werte = (v.arrayValue as { values?: unknown[] } | null)?.values ?? [];
-      if (!werte.every((w) => wertErlaubt(w, pfad, tiefe + 1))) return false;
-    }
-  }
-  return wertGroesse(wert) <= FELDWERT_GRENZE;
-}
-
-/**
- * Überschreibt dieser Schreibvorgang ein Dokument vollständig und sicher?
+ * Darf dieser Schreibvorgang überholen, was davor für dasselbe Dokument offen ist?
  *
- * Nur dann darf er überholen, was davor für dasselbe Dokument offen ist. Ein
- * Set, das der Server ablehnt – weil das Dokument die 1-MiB-Grenze reißt, ein
- * Feldwert zu groß, ein Feldname oder -pfad zu lang oder zu tief verschachtelt
- * ist – überschreibt nämlich nichts; die früheren Schreibvorgänge bleiben.
+ * Nur ein bedingungsloses Löschen. Ein Set kann am Server an einer Grenze
+ * scheitern, die man ihm von außen nicht sicher ansieht (1 MiB je Dokument,
+ * Feldwert, Feldpfad, Verschachtelungstiefe, 40.000 Indexeinträge …) – ein
+ * abgelehntes Set überschreibt aber nichts, und das davor bliebe dann fälschlich
+ * verworfen. Die Rückkopplung besteht ohnehin zur Hälfte aus Löschungen; die
+ * räumen jetzt auf, die Sets dazwischen bleiben, bis ein Löschen kommt.
  */
 function ueberschreibt(m: StauMutation): boolean {
-  if (m.updateMask || m.updateTransforms?.length || m.currentDocument) return false;
-  if (m.delete) return true;
-  const felder = m.update?.fields;
-  if (!felder || typeof felder !== 'object') return false;
-  try {
-    const f = felder as Record<string, unknown>;
-    if (!felderErlaubt(f)) return false;
-    return nameGroesse(m.update!.name) + felderGroesse(f) + 32 < 1_048_576;
-  } catch {
-    return false;
-  }
+  return Boolean(m.delete) && !m.updateMask && !m.updateTransforms?.length && !m.currentDocument;
 }
 
 /** Nimmt die Stapel in aufsteigender Reihenfolge entgegen. */

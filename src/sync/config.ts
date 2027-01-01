@@ -48,9 +48,19 @@ function fromStorage(): FirebaseConfig | null {
   }
 }
 
-/** Beim Bauen eingebettete Werte haben Vorrang; sonst das, was eingetragen wurde. */
+let gelesen: FirebaseConfig | null | undefined;
+
+/**
+ * Beim Bauen eingebettete Werte haben Vorrang; sonst das, was eingetragen
+ * wurde. Der Wert wird je Seitenaufruf EINMAL gelesen und gemerkt: Das
+ * Aufräumen vor dem Firestore-Start und der Sync müssen dieselbe Konfiguration
+ * sehen. Scheitert der erste Zugriff auf localStorage einmalig, bekäme der
+ * Sync sonst eine Konfiguration, deren Ablage nie aufgeräumt wurde. Ein
+ * Wechsel der Konfiguration lädt die Seite ohnehin neu.
+ */
 export function readConfig(): FirebaseConfig | null {
-  return fromEnvironment() ?? fromStorage();
+  if (gelesen === undefined) gelesen = fromEnvironment() ?? fromStorage();
+  return gelesen;
 }
 
 /** Wurden die Werte fest eingebaut? Dann sind sie in den Einstellungen nur lesbar. */
