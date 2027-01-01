@@ -779,6 +779,23 @@ fallen drei seiner acht Zusicherungen.
 entfallener, ein eigener und ein vergangener Termin, dazu Abwählen und der
 kurze Text ohne Zusage. Gegen den alten Stand fallen neun Zusicherungen.
 
+## Schreibstau in der Firestore-Ablage
+
+Die Rückkopplung vor #82 endete nicht mit dem Update. Firestore hebt jeden
+unbestätigten Schreibvorgang in IndexedDB auf, und „Quota exceeded“ gilt dem SDK
+als vorübergehend: Nichts wird verworfen, nichts abgelehnt. Auf dem Rechner lagen
+noch am 1.1.2027 1,8 Millionen Stapel – vier Termine vom 26.12., abwechselnd
+gelöscht und neu gesetzt. Nach jedem Zurücksetzen gingen davon rund 40.000 hinaus
+(20.000 Schreib-, 20.000 Löschvorgänge), dann war der Tag vorbei.
+
+`src/sync/schreibstau.ts` räumt das beim Start auf, bevor Firestore die Ablage
+öffnet: Verworfen wird nur, was ein späteres Setzen oder Löschen desselben
+Dokuments ohnehin überschreibt. Echte, noch offene Änderungen bleiben.
+
+**Merke:** Bei „Kontingent weg, am Server nichts zu sehen“ zuerst auf jedem Gerät
+die Größe der Firestore-Ablage ansehen. Löschen eines fehlenden und erneutes
+Setzen eines gleichen Dokuments hinterlassen dort keine Spur.
+
 ## Bilanz
 
 ### Balken ohne Fläche

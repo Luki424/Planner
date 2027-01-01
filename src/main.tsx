@@ -4,6 +4,8 @@ import App from './App.tsx';
 import { Fehlergrenze, Fehlerstreifen } from './components/Fehlerfang';
 import { Speicherwarnung } from './components/Speicherwarnung';
 import { bitteUmDauerhaft } from './storage/dauerhaft';
+import { readConfig } from './sync/config';
+import { raeumeSchreibstau } from './sync/schreibstau';
 import './styles.css';
 
 /*
@@ -21,7 +23,9 @@ import './styles.css';
  */
 void bitteUmDauerhaft();
 
-createRoot(document.getElementById('root')!).render(
+const wurzel = document.getElementById('root')!;
+
+const starten = () => createRoot(wurzel).render(
   <StrictMode>
     {/*
       Der Streifen steht außerhalb der Grenze: Fällt die Anwendung beim
@@ -35,3 +39,18 @@ createRoot(document.getElementById('root')!).render(
     </Fehlergrenze>
   </StrictMode>,
 );
+
+/*
+ * Vor dem ersten Zugriff von Firestore: einen Schreibstau abbauen (siehe
+ * `sync/schreibstau.ts`). Ohne Stau kostet das nur einen Blick in die Ablage.
+ * Scheitert es, startet der Planer wie gewohnt.
+ */
+const projekt = readConfig()?.projectId;
+void (projekt
+  ? raeumeSchreibstau(projekt, () => {
+      wurzel.textContent = 'Der Abgleich wird aufgeräumt. Bitte diesen Tab offen lassen.';
+    })
+  : Promise.resolve(null)
+)
+  .catch((fehler) => console.error('Schreibstau nicht abgebaut', fehler))
+  .finally(starten);
