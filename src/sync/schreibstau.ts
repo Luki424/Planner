@@ -125,38 +125,53 @@ function felderGroesse(felder: Record<string, unknown>): number {
   return summe;
 }
 
-/** Feldnamen dürfen höchstens 1.500 Byte lang sein – auch in Maps und Arrays. */
-function zuLangerFeldname(wert: unknown): boolean {
-  if (wert === null || typeof wert !== 'object') return false;
-  if (Array.isArray(wert)) return wert.some(zuLangerFeldname);
-  const v = wert as Record<string, unknown>;
-  if ('mapValue' in v) {
-    const innen = (v.mapValue as { fields?: Record<string, unknown> } | null)?.fields ?? {};
-    if (feldnamenZuLang(innen)) return true;
-    return Object.values(innen).some(zuLangerFeldname);
+/**
+ * Weitere Grenzen aus der Doku (firebase.google.com/docs/firestore/quotas):
+ * ein Feldwert höchstens 1.048.487 Byte (= 1 MiB − 89), Feldname und Feldpfad
+ * je höchstens 1.500 Byte, höchstens 20 Ebenen tief verschachtelt. Alles
+ * andere lehnt der Server ab – ein solches Set überschreibt also nichts.
+ * Ein Durchlauf je Dokument statt zweier (sonst verdoppelt sich die Arbeit
+ * mit jeder Verschachtelungsebene).
+ */
+const FELDWERT_GRENZE = 1_048_487;
+const FELDNAME_GRENZE = 1500;
+const TIEFE_GRENZE = 20;
+
+function felderErlaubt(felder: Record<string, unknown>, praefix = '', tiefe = 1): boolean {
+  if (tiefe > TIEFE_GRENZE) return false;
+  for (const [name, wert] of Object.entries(felder)) {
+    if (textBytes(name) > FELDNAME_GRENZE) return false;
+    const pfad = praefix ? `${praefix}.${name}` : name;
+    if (textBytes(pfad) > FELDNAME_GRENZE) return false;
+    if (!wertErlaubt(wert, pfad, tiefe)) return false;
   }
-  if ('arrayValue' in v) {
-    const werte = (v.arrayValue as { values?: unknown[] } | null)?.values ?? [];
-    return werte.some(zuLangerFeldname);
-  }
-  return false;
+  return true;
 }
 
-function feldnamenZuLang(felder: Record<string, unknown>): boolean {
-  for (const [name, wert] of Object.entries(felder)) {
-    if (textBytes(name) > 1500) return true;
-    if (zuLangerFeldname(wert)) return true;
+function wertErlaubt(wert: unknown, pfad: string, tiefe: number): boolean {
+  if (tiefe > TIEFE_GRENZE) return false;
+  if (Array.isArray(wert)) {
+    if (!wert.every((w) => wertErlaubt(w, pfad, tiefe + 1))) return false;
+  } else if (wert !== null && typeof wert === 'object') {
+    const v = wert as Record<string, unknown>;
+    if ('mapValue' in v) {
+      const innen = (v.mapValue as { fields?: Record<string, unknown> } | null)?.fields ?? {};
+      if (!felderErlaubt(innen, pfad, tiefe + 1)) return false;
+    } else if ('arrayValue' in v) {
+      const werte = (v.arrayValue as { values?: unknown[] } | null)?.values ?? [];
+      if (!werte.every((w) => wertErlaubt(w, pfad, tiefe + 1))) return false;
+    }
   }
-  return false;
+  return wertGroesse(wert) <= FELDWERT_GRENZE;
 }
 
 /**
  * Überschreibt dieser Schreibvorgang ein Dokument vollständig und sicher?
  *
  * Nur dann darf er überholen, was davor für dasselbe Dokument offen ist. Ein
- * Set, das der Server ablehnt – weil das Dokument die 1-MiB-Grenze reißt oder
- * ein Feldname zu lang ist – überschreibt nämlich nichts; die früheren
- * Schreibvorgänge müssen bleiben.
+ * Set, das der Server ablehnt – weil das Dokument die 1-MiB-Grenze reißt, ein
+ * Feldwert zu groß, ein Feldname oder -pfad zu lang oder zu tief verschachtelt
+ * ist – überschreibt nämlich nichts; die früheren Schreibvorgänge bleiben.
  */
 function ueberschreibt(m: StauMutation): boolean {
   if (m.updateMask || m.updateTransforms?.length || m.currentDocument) return false;
@@ -165,7 +180,7 @@ function ueberschreibt(m: StauMutation): boolean {
   if (!felder || typeof felder !== 'object') return false;
   try {
     const f = felder as Record<string, unknown>;
-    if (feldnamenZuLang(f)) return false;
+    if (!felderErlaubt(f)) return false;
     return nameGroesse(m.update!.name) + felderGroesse(f) + 32 < 1_048_576;
   } catch {
     return false;
@@ -278,12 +293,19 @@ async function befristet<T>(arbeit: Promise<T>, ms: number): Promise<T> {
 /** Öffnet nur, was schon da ist – eine leer angelegte Ablage würde das SDK stolpern lassen. */
 async function vorhandeneAblage(name: string): Promise<IDBDatabase | null> {
   const r = indexedDB.open(name);
-  r.onupgradeneeded = () => r.transaction?.abort();
+  let selbstAbgebrochen = false;
+  r.onupgradeneeded = () => {
+    // Die Ablage gibt es nicht: Das Upgrade wird abgebrochen.
+    selbstAbgebrochen = true;
+    r.transaction?.abort();
+  };
   const offen = anfrage(r).catch((fehler: unknown) => {
-    // Nur die nachweislich fehlende Ablage ist unkritisch: Der Abbruch des
-    // Upgrades meldet sich als AbortError. Jeder andere Fehler muss weiter-
-    // reichen, sonst hielte man einen unlesbaren Stau für „keinen Stau“.
-    if ((fehler as { name?: string } | null)?.name === 'AbortError') return null;
+    /*
+     * Nur der selbst ausgelöste Upgrade-Abbruch heißt „keine Ablage“. Einen
+     * AbortError gibt es auch, wenn der Browser die Verbindung erzwingt
+     * schließt – dann ist die Ablage da und darf nicht als leer gelten.
+     */
+    if (selbstAbgebrochen && (fehler as { name?: string } | null)?.name === 'AbortError') return null;
     throw fehler;
   });
   try {

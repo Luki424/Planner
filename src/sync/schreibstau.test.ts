@@ -113,6 +113,32 @@ describe('was überholt ist', () => {
     assert.deepEqual(behalten(reihe(loesche('a'), zuLang)), [1, 2]);
   });
 
+  test('ein zu großer Feldwert überholt nichts (1 MiB − 89)', () => {
+    const zuGross: StauMutation = {
+      update: { name: name('a'), fields: { t: { stringValue: 'x'.repeat(1_048_488) } } },
+    };
+    assert.deepEqual(behalten(reihe(loesche('a'), zuGross)), [1, 2]);
+  });
+
+  test('ein zu langer Feldpfad überholt nichts', () => {
+    const a = 'a'.repeat(800);
+    const b = 'b'.repeat(700); // zusammen mit dem Punkt 1.501 Byte
+    const tief: StauMutation = {
+      update: {
+        name: name('a'),
+        fields: { [a]: { mapValue: { fields: { [b]: { stringValue: 'x' } } } } },
+      },
+    };
+    assert.deepEqual(behalten(reihe(loesche('a'), tief)), [1, 2]);
+  });
+
+  test('zu tief verschachtelt überholt nichts', () => {
+    let wert: Record<string, unknown> = { stringValue: 'x' };
+    for (let i = 0; i < 22; i += 1) wert = { mapValue: { fields: { e: wert } } };
+    const tief: StauMutation = { update: { name: name('a'), fields: { oben: wert } } };
+    assert.deepEqual(behalten(reihe(loesche('a'), tief)), [1, 2]);
+  });
+
   test('Konten werden getrennt gezählt', () => {
     assert.deepEqual(
       behalten([
@@ -503,6 +529,22 @@ describe('wenn etwas schiefgeht', () => {
       assert.deepEqual(await stand(), vorher);
     },
   );
+
+  test('ein AbortError ohne eigenes Upgrade heißt nicht „keine Ablage“', { timeout: 5000 }, async (t) => {
+    await imTab((db) => schleife(db, 'x', 15));
+    t.mock.method(indexedDB, 'open', () => {
+      const r: { onsuccess?: () => void; onerror?: () => void; error?: unknown } = {};
+      queueMicrotask(() => {
+        r.error = new DOMException('Verbindung geschlossen', 'AbortError');
+        r.onerror?.();
+      });
+      return r as unknown as IDBOpenDBRequest;
+    });
+    await assert.rejects(
+      raeumeSchreibstau('probe', undefined, 20),
+      (e: { name?: string }) => e?.name === 'AbortError',
+    );
+  });
 
   test('ein Öffnungsfehler zählt nicht als „keine Ablage“', { timeout: 5000 }, async (t) => {
     await imTab((db) => schleife(db, 'x', 15));

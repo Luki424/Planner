@@ -65,19 +65,20 @@ async function aufraeumenUndStarten() {
       break;
     } catch (fehler) {
       console.error('Schreibstau nicht abgebaut', fehler);
-      if (!stauBekannt) break;
       fehlversuche += 1;
       if (fehlversuche >= 12) {
         /*
-         * Rund eine Minute ohne Erfolg: Die Seite bleibt gesperrt – sonst
+         * Rund eine Minute ohne Erfolg (gleich ob ein Stau nachgewiesen ist
+         * oder das Lesen schon scheitert): Die Seite bleibt gesperrt – sonst
          * schickte Firestore den alten Stau beim Start doch noch hinaus.
          */
         wurzel.textContent =
           'Der Abgleich konnte nicht aufgeräumt werden. Der Planer bleibt deshalb gesperrt. Bitte die Seite neu laden und andere Planer-Tabs schließen.';
         return;
       }
-      wurzel.textContent =
-        'Der Abgleich wird noch aufgeräumt. Bitte andere Planer-Tabs schließen und diesen Tab offen lassen – es geht gleich weiter.';
+      wurzel.textContent = stauBekannt
+        ? 'Der Abgleich wird noch aufgeräumt. Bitte andere Planer-Tabs schließen und diesen Tab offen lassen – es geht gleich weiter.'
+        : 'Der Speicher des Planers antwortet gerade nicht. Bitte diesen Tab offen lassen – es geht gleich weiter.';
       await warten(5_000);
     }
   }
